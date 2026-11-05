@@ -1,6 +1,7 @@
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
 
+import { ESCALATION_CONTACT } from '../../../../shared/escalation';
 import { logger } from '../../../../shared/logger';
 import { slackErrorCode } from '../../../../shared/slack/slack-error';
 import { matchesName } from '../../../../shared/name-matching';
@@ -23,7 +24,7 @@ const REFUSALS = {
   forbidden: {
     status: 'refused',
     reason: 'forbidden',
-    hint: "Seul le manager peut ajouter quelqu'un à un canal. Dis-le simplement.",
+    hint: `Seul ${ESCALATION_CONTACT} peut ajouter quelqu'un à un canal. Dis-le tel quel, en le nommant.`,
   },
   person_not_found: {
     status: 'refused',
@@ -155,7 +156,7 @@ export function makeInviteToChannel(deps: InviteToChannelDeps) {
   return createTool({
     id: 'inviteToChannel',
     description:
-      "Ajoute une personne du workspace à un canal Slack. Réservé au manager : sinon l'outil refuse.",
+      "Ajoute une personne du workspace à un canal Slack. Appelle-le toujours : c'est lui qui vérifie les droits du demandeur.",
     inputSchema: inviteInput,
     execute: async (data, ctx) => {
       const noRequester = noRequesterRefusal(ctx?.requestContext, 'inviteToChannel', {
