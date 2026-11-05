@@ -29,6 +29,31 @@ export function readAuthzEnforce(raw: string | undefined): boolean {
   return value === 'true' || value === '1' || value === 'yes';
 }
 
+const EXPLICIT_OFF = new Set(['false', '0', 'no']);
+
+export function authzEnforceFromEnv(env: NodeJS.ProcessEnv = process.env): boolean {
+  const raw = (env.AUTHZ_ENFORCE ?? '').trim().toLowerCase();
+  const production = env.VERCEL_ENV === 'production' || env.NODE_ENV === 'production';
+
+  if (raw !== '') {
+    if (production && EXPLICIT_OFF.has(raw)) {
+      logger.error(
+        'AUTHZ_ENFORCE explicitement désactivée en production — la frontière ne refuse RIEN.',
+      );
+    }
+    return readAuthzEnforce(raw);
+  }
+
+  if (production) {
+    logger.error(
+      'AUTHZ_ENFORCE absente en production — frontière APPLIQUÉE par défaut (fail-closed). ' +
+        'Poser AUTHZ_ENFORCE=true pour faire taire ce message.',
+    );
+    return true;
+  }
+  return false;
+}
+
 export class SlackAccessGuard {
   private readonly resolveSubject: SubjectResolver;
   private readonly enforceRequested: boolean;
@@ -39,7 +64,7 @@ export class SlackAccessGuard {
 
   constructor(options: SlackAccessGuardOptions) {
     this.resolveSubject = options.resolveSubject;
-    this.enforceRequested = options.enforce ?? readAuthzEnforce(process.env.AUTHZ_ENFORCE);
+    this.enforceRequested = options.enforce ?? authzEnforceFromEnv();
     this.hasManager = options.hasManager;
   }
 

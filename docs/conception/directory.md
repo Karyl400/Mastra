@@ -1749,3 +1749,21 @@ des campagnes qui décrivent un produit qui n'existe pas.
 Comparaison BINAIRE, celle de l'`ORDER BY` de SQLite sur une colonne `text`.
 `localeCompare` s'en écarterait — et deux implémentations qui trient différemment finiraient
 par faire diverger un test de la production sur un détail que personne ne relit.
+
+## `AUTHZ_ENFORCE` absente en production : la frontière s'applique (fail-closed, 2026-11-05)
+
+### `src/features/directory/application/services/access-guard.ts`
+
+**Avant `export function authzEnforceFromEnv(`**
+
+La variable était le seul interrupteur, et son ABSENCE valait « observation » partout : en
+production, oublier de la poser (nouveau projet Vercel, environnement recréé, variable supprimée
+par erreur) rendait `full` à tout le monde, sans autre symptôme qu'une ligne `info`. Ce dépôt a
+déjà vécu dix jours avec cet interrupteur inactif faute d'un fait sur lequel décider.
+
+Désormais : absente **et** `VERCEL_ENV=production` ou `NODE_ENV=production` ⇒ appliquée, avec une
+ligne `error`. Une valeur EXPLICITE reste respectée — y compris `false`, qui garde un moyen de
+couper la frontière en urgence — mais elle est signalée en `error` en production. Hors production,
+rien ne change : l'absence vaut observation, ce qui protège les tests et le développement.
+⚠️ Le garde-fou « aucun manager désigné ⇒ ne pas appliquer » reste au-dessus de cette règle :
+appliquer sans manager rétrograderait l'organisation entière.
