@@ -6,6 +6,7 @@ export const AGENT_TOOLS: Readonly<Record<string, readonly string[]>> = {
     'updateOnboardingStatus',
     'generateDocument',
     'findExpertise',
+    'inviteToChannel',
   ],
   notificationAgent: [
     'findEmployeeByEmail',
@@ -45,6 +46,7 @@ export const TOOL_EFFECTS: Readonly<Record<string, ToolEffect>> = {
   scheduleReminder: 'write',
   updateOnboardingStatus: 'write',
   scheduleCandidateInterview: 'write',
+  inviteToChannel: 'write',
 };
 
 export function agentHasTool(agentId: string, toolName: string): boolean {

@@ -1,4 +1,5 @@
 import { DISPLAY_TIMEZONE, frenchDayLabel } from '../../../../shared/french-datetime';
+import { ESCALATION_CONTACT } from '../../../../shared/escalation';
 
 export const FOREIGN_TURN_PREFIX = '[autre agent] ';
 
@@ -53,6 +54,7 @@ export function buildContextPreamble(input: {
     lines.push(
       `Interlocuteur : ${who}. « tu » désigne cette personne, et elle seule ; toute autre personne nommée est un tiers.`,
     );
+    lines.push(`Manager (le seul) : ${ESCALATION_CONTACT}.`);
 
     const email = safeIdentifier(input.email, EMAIL_SHAPE);
     const employeeId = safeIdentifier(input.employeeId, UUID_SHAPE);

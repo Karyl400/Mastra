@@ -6,6 +6,7 @@ import { makeGenerateDocument } from '../features/document/application/tools/gen
 import { makeSendNotification } from '../features/notification/application/tools/send-notification';
 import { makeScheduleReminder } from '../features/notification/application/tools/schedule-reminder';
 import { makeGetNotificationHistory } from '../features/notification/application/tools/get-notification-history';
+import { makeInviteToChannel } from '../features/notification/application/tools/invite-to-channel';
 import { makeGetUserConversations } from '../features/knowledge/application/tools/get-user-conversations';
 import { makeGetChannelHistory } from '../features/knowledge/application/tools/get-channel-history';
 import { makeSearchKnowledge } from '../features/knowledge/application/tools/search-knowledge';
@@ -148,5 +149,6 @@ export function buildAgentTools(deps: RuntimeDependencies) {
     searchKnowledge,
     listChannels,
     scheduleCandidateInterview,
+    inviteToChannel: makeInviteToChannel(slackWorkspace),
   };
 }

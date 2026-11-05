@@ -5,6 +5,7 @@ import { makeGenerateDocument } from '../../../src/features/document/application
 import { makeSendNotification } from '../../../src/features/notification/application/tools/send-notification';
 import { makeScheduleReminder } from '../../../src/features/notification/application/tools/schedule-reminder';
 import { makeUpdateOnboardingStatus } from '../../../src/features/onboarding/application/tools/update-onboarding-status';
+import { makeInviteToChannel } from '../../../src/features/notification/application/tools/invite-to-channel';
 import { makeScheduleCandidateInterview } from '../../../src/features/recruitment/application/tools/schedule-candidate-interview';
 import { OnboardingStatus } from '../../../src/shared/types';
 
@@ -62,6 +63,10 @@ const BUILDERS: Record<string, (spy: () => never) => Built> = {
       directoryRepo: spy(),
     } as never) as never,
     input: { candidateEmail: 'jean@exemple.com', startsAt: '2099-01-01T09:00:00Z' },
+  }),
+  inviteToChannel: (spy) => ({
+    tool: makeInviteToChannel(spy()) as never,
+    input: { person: 'Alvira', channel: 'kisso-hq' },
   }),
 };
 

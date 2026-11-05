@@ -71,6 +71,7 @@ const {
   searchKnowledge,
   listChannels,
   scheduleCandidateInterview,
+  inviteToChannel,
 } = buildAgentTools(deps);
 
 const onboardingOrchestrator = makeOnboardingOrchestrator({
@@ -80,6 +81,7 @@ const onboardingOrchestrator = makeOnboardingOrchestrator({
   updateOnboardingStatus,
   generateDocument,
   findExpertise,
+  inviteToChannel,
 });
 
 const notificationAgent = makeNotificationAgent({

@@ -46,6 +46,18 @@ const APOS = "['’`´]";
 const LB = '(?<![\\p{L}])';
 const RB = '(?![\\p{L}])';
 
+const INVITE_VERB = new RegExp(
+  `${LB}(?:r?ajoute[rsz]?|invite[rsz]?|int[eè]gre[rsz]?|int[eé]grer|fais\\s+entrer)${RB}`,
+  'u',
+);
+
+const CHANNEL_MENTION =
+  /<#[CG][A-Z0-9]+|#[\w-]{2,}|(?<!\p{L})(?:canal|canaux|salon|channel)(?!\p{L})/iu;
+
+function asksForAChannelInvite(lowerText: string): boolean {
+  return INVITE_VERB.test(lowerText) && CHANNEL_MENTION.test(lowerText);
+}
+
 const REMINDER_ADDRESSEE = new RegExp(`${LB}rappelle[\\s-](?:moi|lui|nous|leur|les)${RB}`, 'iu');
 
 const WHEN_WORDS = [
@@ -179,6 +191,10 @@ export function routeToAgent(text: string, stickyAgentId?: string): string {
     if (matchesAny(keywords)) {
       return agentId;
     }
+  }
+
+  if (asksForAChannelInvite(lowerText)) {
+    return 'onboardingOrchestrator';
   }
 
   const structural = CHANNEL_TOKEN_PATTERN.test(lowerText)

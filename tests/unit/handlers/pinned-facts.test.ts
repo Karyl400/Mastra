@@ -186,6 +186,7 @@ describe('buildContextPreamble — restitution des faits', () => {
     });
 
     const tokens = Math.round(preamble.length / 3.5);
-    expect(tokens, `préambule de ${tokens} tokens`).toBeLessThan(300);
+    // 300 → 315 le 2026-11-05 : la ligne du manager (≈ 10 tokens), voir slack-events.handler.test.ts.
+    expect(tokens, `préambule de ${tokens} tokens`).toBeLessThan(315);
   });
 });

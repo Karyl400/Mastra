@@ -1823,11 +1823,16 @@ describe('SlackEventsHandler — identité du demandeur dans la fenêtre du mod�
     // le FAIT seul, sans consigne : « calcule toute date relative à partir de là » a été écrit
     // puis retiré, `AGENT_ANTI_INVENTION_BLOCK` interdisant déjà d'inventer.
     //
+    // ⚠️ Relevées de 10 tokens le 2026-11-05 : « Manager (le seul) : Nazer AMINOU, le General
+    // Manager. » Mesuré par le holdout (ho-02) : sans ce fait, « qui est le manager ? » rendait
+    // « je n'ai pas trouvé d'information » — une réponse fausse, donc un message de plus
+    // (≈ 1 500 à 2 500 tokens) pour 10 tokens par étape.
+    //
     // ⚠️ Et les trois passent désormais `now`, donc mesurent le préambule RÉEL. Sans lui, ce
     // test verrouillait le coût d'une forme qui ne se produit jamais en production.
     expect(
       tok(buildContextPreamble({ slackUserId: HUMAN, displayName: 'Karyl Sadan', now: NOW })),
-    ).toBeLessThanOrEqual(62);
+    ).toBeLessThanOrEqual(72);
     expect(
       tok(
         buildContextPreamble({
@@ -1837,7 +1842,7 @@ describe('SlackEventsHandler — identité du demandeur dans la fenêtre du mod�
           now: NOW,
         }),
       ),
-    ).toBeLessThanOrEqual(102);
+    ).toBeLessThanOrEqual(112);
     // Avec l'identité résolue. Le surcoût est réel — et il est le MOINS CHER des deux termes :
     // sans lui, le modèle devine une adresse, la recherche échoue, et il recommence. La
     // production du 2026-08-12 a mesuré 38 `findEmployeeByEmail` en 1,5 s sur un seul tour,
@@ -1852,7 +1857,7 @@ describe('SlackEventsHandler — identité du demandeur dans la fenêtre du mod�
           now: NOW,
         }),
       ),
-    ).toBeLessThanOrEqual(122);
+    ).toBeLessThanOrEqual(132);
   });
 
   /* --------------------------------------------------------------------- *

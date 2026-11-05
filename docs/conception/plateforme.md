@@ -3109,7 +3109,12 @@ variable d'environnement ne doit pas priver quelqu'un de tout numéro. Même arb
 
 ### `src/shared/escalation.ts`
 
-**Avant `const DEFAULT_ESCALATION_NAME = 'Nazer';`**
+**Avant `const DEFAULT_ESCALATION_NAME = 'Nazer AMINOU';`**
+
+⚠️ Nom complet depuis le 2026-11-05, confirmé par le propriétaire : « Mr Nazer AMINOU est le
+manager, le seul ». Le même contact entre désormais dans le préambule de chaque tour
+(`context-preamble.ts`), parce que le holdout a montré que « qui est le manager ? » restait sans
+réponse alors que le code le connaissait.
 
 ⚠️ « L'ÉQUIPE RH » N'EXISTE PAS DANS CETTE ENTREPRISE — c'était une promesse creuse de plus.
 

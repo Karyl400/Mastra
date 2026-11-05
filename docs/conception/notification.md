@@ -7980,3 +7980,37 @@ d'outils (sérialisée), le message de l'utilisateur, l'historique du fil, l'adr
 (le préambule d'identité la lui donne) et ses faits épinglés. L'annuaire n'est PAS relu : une
 adresse que le modèle n'a vue nulle part, même réelle, est une adresse qu'il a devinée.
 La journalisation ne porte que le DOMAINE des adresses retirées, jamais l'adresse.
+
+## AJOUTER QUELQU'UN À UN CANAL — RÉSERVÉ AU MANAGER (2026-11-05)
+
+Demandé par le propriétaire. L'outil précédent (`discoverSlackWorkspace`, action
+`inviteToChannel`) avait été supprimé le 2026-08-18 parce qu'il n'avait AUCUNE garde : n'importe
+qui pouvait faire entrer n'importe qui dans n'importe quel canal. Celui-ci est construit autour de
+cette leçon.
+
+### `src/features/notification/application/tools/invite-to-channel.ts`
+
+**Avant `export function makeInviteToChannel(`**
+
+- **Réservé au niveau `full`** (`canPerformSideEffects` sans dossier cible), refus rendu AVANT
+  toute lecture d'annuaire : pas d'oracle sur l'existence d'une personne ou d'un canal.
+- **Personne résolue par le CODE**, jamais par un identifiant que le modèle fournirait : mention
+  `<@U…>`, email exact, ou nom (`matchesName`) parmi les comptes vivants non-bots. Ambiguïté ⇒
+  refus sans aucun identifiant, même règle que `findPersonByName`.
+- **Canal résolu par jeton `<#C…>` ou nom exact.** Archivé, bot non membre : motifs distincts, lus
+  depuis le code d'erreur Slack (`slackErrorCode`), parce que la réponse humaine diffère.
+- **Idempotent par l'ÉTAT, sans garde de run** : l'appartenance est relue avant d'agir, un second
+  appel rend `already_member`. Leçon 06 : un registre d'idempotence serait de la surconception
+  quand l'effet est un état que Slack expose.
+- ⚠️ **Porté par `onboardingOrchestrator`, JAMAIS par `knowledgeAgent`** : l'agent qui LIT les
+  canaux ne doit pas pouvoir en OUVRIR un — une injection dans un message archivé pourrait sinon
+  faire entrer un tiers dans un canal privé (§4.2). Un test verrouille cette absence.
+
+### `src/features/notification/domain/services/agent-routing.ts`
+
+**Avant `function asksForAChannelInvite(`**
+
+« Ajoute X à #canal » contient un jeton de canal, que la bande structurelle envoyait au
+`knowledgeAgent`. Règle prioritaire, après les échappements : un verbe d'ajout ET une mention de
+canal. Les DEUX sont exigés — « ajoute » seul avait été retiré du routage le 2026-08-11 (« ajoute
+une question à choix multiple »), et un test garde ce cas.

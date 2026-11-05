@@ -54,8 +54,12 @@ const ctx = (eventTs?: string) => ({
 
 describe('les CINQ outils agissants sont couverts par un garde de run', () => {
   it('la liste des outils agissants est dérivée, pas recopiée ici', () => {
+    // `inviteToChannel` n'a PAS de garde de run, à dessein : son effet est un ÉTAT (être membre
+    // du canal), relu avant d'agir — un second appel rend `already_member` sans rien refaire.
+    // Prouvé par « deux appels de suite » dans tests/unit/notification/invite-to-channel.test.ts.
     expect([...toolsWithEffect('write')]).toEqual([
       'generateDocument',
+      'inviteToChannel',
       'scheduleCandidateInterview',
       'scheduleReminder',
       'sendNotification',

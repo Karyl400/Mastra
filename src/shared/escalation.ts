@@ -1,4 +1,4 @@
-const DEFAULT_ESCALATION_NAME = 'Nazer';
+const DEFAULT_ESCALATION_NAME = 'Nazer AMINOU';
 const DEFAULT_ESCALATION_ROLE = 'General Manager';
 
 export function escalationName(env: NodeJS.ProcessEnv = process.env): string {
