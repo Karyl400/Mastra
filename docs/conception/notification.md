@@ -7945,3 +7945,38 @@ Placé après l'enregistrement du tour `user` et avant tout appel de modèle : l
 reste cohérente (la question et sa réponse y figurent), et aucun token n'est dépensé. Le budget
 du message a déjà été débité à ce stade — coût d'un message sur 200 par jour, accepté pour ne pas
 faire remonter la décision de routage avant la frontière d'autorisation.
+
+## UNE ADRESSE NE SORT QUE SI UNE DONNÉE LA PORTE — CONTRÔLE FACTUEL (2026-11-05)
+
+Réponse observée en production le 2026-10-29 : « *Email :* karyls2? [Veuillez vérifier] ». Rien
+ne comparait la phrase finale aux données : `sanitizeAgentOutput` filtre les marqueurs et les
+liens, jamais les FAITS. Une adresse est le fait le plus dangereux à inventer — elle sert à écrire
+à quelqu'un.
+
+### `src/features/notification/domain/services/email-fact-check.ts`
+
+**Avant `export function factCheckEmails(`**
+
+Deux règles, toutes deux sans modèle :
+1. **Une adresse doit figurer dans les preuves du tour**, sinon elle est remplacée par
+   `UNVERIFIED_EMAIL_PLACEHOLDER` (lien `<mailto:…|…>` compris). On RETIRE et on le DIT, comme pour
+   un lien hors liste blanche ; la réponse n'est pas bloquée.
+2. **Une valeur étiquetée « Email : » qui n'est pas une adresse** devient « non disponible », sauf
+   absence déclarée honnêtement (« non renseigné », « inconnu »…). C'est cette règle qui attrape
+   « karyls2? » : ce n'est même pas une adresse, la première règle ne la verrait pas.
+L'étiquette n'est reconnue qu'en TÊTE de ligne (puces et gras tolérés) : « je peux te l'envoyer
+par email : dis-moi » est de la prose.
+⚠️ Preuves illisibles (`null`) ⇒ la règle 1 se tait. Même doctrine que la réconciliation
+FAIT/NARRATION : `null` n'est pas `[]`, on ne dément pas sans preuve.
+Parcours caractère par caractère plutôt que regex : une regex d'email à quantificateurs imbriqués
+est signalée en retour arrière super-linéaire, et elle s'appliquerait à toute sortie de modèle.
+
+### `src/features/notification/infrastructure/handlers/answer-fact-check.ts`
+
+**Avant `export function answerEvidence(`**
+
+Les preuves sont tout ce que le modèle a légitimement vu : la trace des étapes et des résultats
+d'outils (sérialisée), le message de l'utilisateur, l'historique du fil, l'adresse du demandeur
+(le préambule d'identité la lui donne) et ses faits épinglés. L'annuaire n'est PAS relu : une
+adresse que le modèle n'a vue nulle part, même réelle, est une adresse qu'il a devinée.
+La journalisation ne porte que le DOMAINE des adresses retirées, jamais l'adresse.

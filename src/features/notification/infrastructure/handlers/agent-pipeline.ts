@@ -32,6 +32,7 @@ import { requalifyClaims } from './claim-requalification';
 import { composeAnswer } from './response-notices';
 import { reportAgentTurn } from './agent-turn-epilogue';
 import { managerOnlyRefusal } from '../../domain/services/manager-only-agents';
+import { answerEvidence, checkAnswerFacts, type EvidenceSources } from './answer-fact-check';
 
 function tryGetAgent(self: SlackHandlerInternals, agentId: string) {
   try {
@@ -92,6 +93,7 @@ async function publishAnswer(
     response: Awaited<ReturnType<ResolvedAgent['agent']['generate']>>;
     requestContext: ReturnType<typeof buildSlackRequestContext>;
     remember: Remember;
+    evidence: EvidenceSources;
   },
 ): Promise<StepOutcome> {
   const {
@@ -103,7 +105,7 @@ async function publishAnswer(
     pendingEmailReminder,
     onboardingReminder,
   } = ctx;
-  const { agentId, response, requestContext, remember } = run;
+  const { agentId, response, requestContext, remember, evidence } = run;
   const durationMs = Date.now() - state.startedAt;
 
   state.phase = 'sanitize';
@@ -112,25 +114,30 @@ async function publishAnswer(
 
   logSanitizerVerdicts(safeOutput, { agentId, channel });
 
+  const answer = checkAnswerFacts(safeOutput.text, answerEvidence(response, evidence), {
+    agentId,
+    channel,
+  });
+
   logResponseShape(shape, {
     agentId,
     channel,
     durationMs,
     steps: readSteps(response),
-    length: safeOutput.text.length,
+    length: answer.length,
   });
 
   const toolCalls = readToolCallNames(response);
   const acted = readLoanDelivered(requestContext) !== undefined;
   const { unsupportedClaim, deliveryPromise } = requalifyClaims(
-    { toolCalls, acted, answer: safeOutput.text },
+    { toolCalls, acted, answer },
     { agentId, channel, conversationId },
   );
 
   await remember(self, {
     conversationId,
     role: 'assistant',
-    content: safeOutput.text,
+    content: answer,
     agentId,
     slackUserId: null,
   });
@@ -140,7 +147,7 @@ async function publishAnswer(
 
   await progress.resolve(
     composeAnswer({
-      answer: safeOutput.text,
+      answer,
       requestContext,
       text,
       agentId,
@@ -240,5 +247,11 @@ export async function runAgentTurn(
     },
   );
 
-  return publishAnswer(self, ctx, state, { agentId, response, requestContext, remember });
+  return publishAnswer(self, ctx, state, {
+    agentId,
+    response,
+    requestContext,
+    remember,
+    evidence: { userText: text, history, identityEmail: identity.email, pinnedFacts },
+  });
 }
