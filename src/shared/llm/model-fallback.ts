@@ -9,7 +9,7 @@ export const DEFAULT_GEMINI_MODEL_ID = 'gemini-3.5-flash';
 
 export const DEFAULT_GROQ_MODEL_ID = 'openai/gpt-oss-120b';
 
-export const DEFAULT_MISTRAL_MODEL_ID = 'mistral-medium-latest';
+export const DEFAULT_MISTRAL_MODEL_ID = 'ministral-8b-2512';
 
 export interface ResolvedModelIds {
   readonly gemini: string;

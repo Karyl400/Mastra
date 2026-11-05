@@ -63,7 +63,7 @@ describe('identifiants de modèle', () => {
       const m = await load();
       expect(m.GEMINI_MODEL_ID).toBe('gemini-3.5-flash');
       expect(m.GROQ_MODEL_ID).toBe('openai/gpt-oss-120b');
-      expect(m.MISTRAL_MODEL_ID).toBe('mistral-medium-latest');
+      expect(m.MISTRAL_MODEL_ID).toBe('ministral-8b-2512');
     });
 
     it('ignore une variable vide ou faite d’espaces', async () => {
@@ -73,7 +73,7 @@ describe('identifiants de modèle', () => {
       const m = await load();
       expect(m.GEMINI_MODEL_ID).toBe('gemini-3.5-flash');
       expect(m.GROQ_MODEL_ID).toBe('openai/gpt-oss-120b');
-      expect(m.MISTRAL_MODEL_ID).toBe('mistral-medium-latest');
+      expect(m.MISTRAL_MODEL_ID).toBe('ministral-8b-2512');
     });
   });
 

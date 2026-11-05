@@ -6527,3 +6527,23 @@ subscription tier ») : le défaut est `mistral-medium-latest`. Les étiquettes 
 changeait : elles s'appellent `GOOGLE_CHAIN_ID`, `GROQ_CHAIN_ID` et `MISTRAL_CHAIN_ID`. Le quota
 journalier de Groq, raison du passage à Gemini en tête le 2026-08-20, redevient la limite à
 surveiller.
+
+## Dernier recours Mistral : `ministral-8b-2512` (2026-11-05)
+
+**Avant `export const DEFAULT_MISTRAL_MODEL_ID`** — mesuré le 2026-11-05 avec la clé de
+production : `mistral-medium-latest`, `mistral-medium-2604`, `mistral-medium-3`,
+`mistral-small-latest` et `magistral-medium-latest` répondent tous **429 avec
+`x-ratelimit-limit-req-minute: 0`** — une limite à zéro, pas une limite atteinte ;
+`mistral-large-latest` répond 403 `tier_not_allowed`. Le dernier maillon était donc mort une
+seconde fois, sans symptôme tant que Groq et Gemini répondaient.
+
+Disponibles sur cette clé : `ministral-8b` (188 req/min, 625 000 tokens/min) et `ministral-14b`
+(30 req/min). Testés sur six phrases avec les vrais schémas d'outils :
+- `ministral-8b` : 6/6 — bon outil, bons arguments, aucun outil sur « merci » ;
+- `ministral-14b` : a posé `asDocument: true` sur **les deux** résumés non demandés en PDF, soit
+  un PDF posté sans qu'on le demande — une erreur qui AGIT, écartée pour cette raison.
+
+Identifiant **daté** plutôt que `-latest` : un alias change de modèle sans qu'une ligne de code
+bouge, ce qui est exactement la dérive silencieuse déjà vécue (Llama retiré de Groq).
+Contrepartie assumée : un modèle 8B raisonne moins bien qu'un medium — c'est un DERNIER RECOURS,
+qui doit d'abord répondre.
