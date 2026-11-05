@@ -125,7 +125,7 @@ function rootDocs(): string[] {
     .filter((full) => statSync(full).isFile());
 }
 
-const EXCLUDED_DOCS = [/\/audit-/, /\/plans\//];
+const EXCLUDED_DOCS = [/\/audit-/, /\/plans\//, /\/PLAN-[^/]*\.md$/];
 
 /** Un chemin du dépôt, cité entre accents graves. */
 const CITED_PATH = /`((?:src|tests|scripts|drizzle)\/[\w./-]+\.(?:ts|mts|mjs|js|sql))`/g;

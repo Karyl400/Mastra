@@ -20,7 +20,7 @@ function longFunctions(path: string): string[] {
   const found: string[] = [];
 
   const visit = (node: ts.Node): void => {
-    if (ts.isFunctionLike(node) && node.body) {
+    if (ts.isFunctionLike(node) && 'body' in node && node.body) {
       const start = sf.getLineAndCharacterOfPosition(node.getStart()).line;
       const end = sf.getLineAndCharacterOfPosition(node.getEnd()).line;
       const length = end - start + 1;
