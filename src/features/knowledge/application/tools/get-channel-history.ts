@@ -95,7 +95,6 @@ const channelHistoryInput = z
     channelId: z
       .string()
       .trim()
-      .regex(CHANNEL_ID_RE, 'Identifiant de canal Slack attendu (C…, G… ou D…)')
       .optional()
       .describe('Identifiant du canal, quand la personne a écrit un jeton <#C…>.'),
     channelName: z
@@ -147,6 +146,7 @@ export function makeGetChannelHistory(deps: GetChannelHistoryDeps) {
     description:
       "Retrouve les derniers messages d'un canal, désigné par son nom ou son identifiant.",
     inputSchema: channelHistoryInput,
+    strict: false,
     execute: async (data, ctx) => {
       const slack = readSlackContext(ctx?.requestContext);
       if (!slack?.slackUserId) {
@@ -159,9 +159,11 @@ export function makeGetChannelHistory(deps: GetChannelHistoryDeps) {
 
       const requesterId = slack.slackUserId;
 
-      const target = data.channelId
-        ? { id: data.channelId.trim().toUpperCase() }
-        : await resolveNamedChannel(deps.channels, requesterId, data.channelName);
+      const givenId = data.channelId?.trim();
+      const target =
+        givenId && CHANNEL_ID_RE.test(givenId)
+          ? { id: givenId.toUpperCase() }
+          : await resolveNamedChannel(deps.channels, requesterId, data.channelName ?? givenId);
       if ('refused' in target) {
         return refuse(target.refused);
       }

@@ -2784,3 +2784,26 @@ Le second bloc du test vérifie que les motifs reconnaissent ce qu'ils interdise
 ce seul outil. La marque est désormais **dérivée de la forme du résultat**, une fois pour tous
 les outils — voir `docs/conception/shared.md`. Garder les deux aurait été la situation exacte
 de la constante `WIRING` recopiée : deux sources pour une même règle, dont l'une dérive.
+
+## `getChannelHistory` sort des couches de compatibilité strictes (2026-11-05)
+
+**Avant `strict: false,`** — constaté en production le 2026-11-05, déploiement `bpaidre20`, sur
+« Résume ce qui s'est dit dans #kisso-hq cette semaine » : Groq a rejeté l'appel en **400**
+(*« parameters for tool getChannelHistory did not match schema: missing properties: 'channelId' »*),
+Gemini était en 503, Mistral en 429 — la personne a reçu le message de quota.
+
+La cause n'est ni le modèle ni le schéma Zod, où `channelId` est facultatif. Mastra applique au
+schéma la couche de compatibilité du **premier** modèle de la chaîne, et `OpenAISchemaCompatLayer`
+s'applique dès que le fournisseur est `groq` : elle transforme chaque champ facultatif en champ
+**obligatoire nullable** (forme exigée par le mode strict d'OpenAI). Groq valide ensuite l'appel
+côté serveur. Le modèle, qui avait le nom du canal, a omis l'identifiant — appel rejeté. Le défaut
+est apparu le jour où Groq est passé en tête : avant, c'était la couche Google qui s'appliquait.
+
+`strict: false` est l'option prévue par Mastra pour écarter toutes les couches : le schéma part
+tel quel, facultatifs compris. Contrepartie : la couche Google ne s'applique plus non plus à cet
+outil. D'où le retrait de la regex du schéma (un `pattern` brut aurait pu être refusé par le repli
+Gemini) : elle est vérifiée dans le code, et un nom posé par erreur dans `channelId` est résolu
+comme un nom au lieu d'être refusé.
+
+⚠️ Le même risque pèse sur **tout** outil ayant un champ facultatif tant que Groq est en tête ; il
+ne s'est mesuré que sur celui-ci. Le généraliser attend la mesure par outil (plan L5-2).
