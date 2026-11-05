@@ -31,6 +31,7 @@ import {
 import { requalifyClaims } from './claim-requalification';
 import { composeAnswer } from './response-notices';
 import { reportAgentTurn } from './agent-turn-epilogue';
+import { managerOnlyRefusal } from '../../domain/services/manager-only-agents';
 
 function tryGetAgent(self: SlackHandlerInternals, agentId: string) {
   try {
@@ -197,6 +198,20 @@ export async function runAgentTurn(
     agentId,
     slackUserId: user ?? null,
   });
+
+  const refusal = managerOnlyRefusal(agentId, ctx.accessLevel);
+  if (refusal) {
+    logger.info('Agent réservé au manager — refus sans appel de modèle', { agentId, channel });
+    await remember(self, {
+      conversationId,
+      role: 'assistant',
+      content: refusal,
+      agentId,
+      slackUserId: null,
+    });
+    await ctx.progress.resolve(refusal);
+    return 'served';
+  }
 
   state.phase = 'generate';
   const identity = await requesterIdentity;

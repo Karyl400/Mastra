@@ -7916,3 +7916,32 @@ non filtré. Une phrase générique dit la même chose sans ouvrir ce canal.
 Un échec de publication de la note d'arrêt est journalisé en `warn`, jamais propagé : la réponse
 de l'étape 1 est déjà partie, et perdre le fil entier pour une phrase complémentaire serait un
 mauvais échange. Même règle que le marqueur de progression, qui n'est jamais un point de panne.
+
+## UN AGENT RÉSERVÉ AU MANAGER RÉPOND EN CODE AUX AUTRES (2026-11-05)
+
+Trouvé par le jeu d'évaluation (`dev-05`), sur deux passages de la même phrase par un compte non
+manager : une fois le refus correct (« Seul Nazer… »), une fois « Est-ce que je prépare
+l'invitation pour marie.test@exemple.com… ? » — le modèle demandait une confirmation pour une
+action que la frontière refuserait ensuite. Rien ne partait (l'outil refuse toujours), mais la
+réponse promettait ce qui n'aurait pas lieu, et faisait remplir des détails pour rien.
+
+### `src/features/notification/domain/services/manager-only-agents.ts`
+
+**Avant `export const MANAGER_ONLY_AGENTS`**
+
+`recruitmentAgent` ne porte qu'un outil, `scheduleCandidateInterview`, gardé par
+`canPerformSideEffects` sans dossier cible — donc réservé au niveau `full`. Pour un autre
+demandeur, l'agent ne peut RIEN faire : le refus est écrit en code, à zéro token, et ne dépend
+plus du tirage du modèle. Le critère est celui de l'outil (`accessLevel === 'full'`), pas une
+seconde règle : les deux ne peuvent pas diverger. Un test vérifie que l'agent ne porte que cet
+outil et que cet outil garde bien cette condition — si on lui câble un jour un outil ouvert à
+tous, le test rougit au lieu que le raccourci prive quelqu'un d'une capacité réelle.
+
+### `src/features/notification/infrastructure/handlers/agent-pipeline.ts`
+
+**Avant `const refusal = managerOnlyRefusal(agentId, ctx.accessLevel);`**
+
+Placé après l'enregistrement du tour `user` et avant tout appel de modèle : la mémoire du fil
+reste cohérente (la question et sa réponse y figurent), et aucun token n'est dépensé. Le budget
+du message a déjà été débité à ce stade — coût d'un message sur 200 par jour, accepté pour ne pas
+faire remonter la décision de routage avant la frontière d'autorisation.
