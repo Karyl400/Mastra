@@ -24,6 +24,7 @@ import { buildAgentTools } from './agent-tools';
 
 import { slackEventsRoute, slackEventsWorkRoute } from '../api/slack-events.route';
 import { dashboardMetricsRoute, dashboardPageRoute } from '../api/dashboard.route';
+import { observabilityPageRoute, observabilitySignalsRoute } from '../api/observability.route';
 import { remindersDispatchRoute } from '../api/reminders-dispatch.route';
 import {
   slackInteractionsRoute,
@@ -145,6 +146,8 @@ export const mastra = new Mastra({
       slackInteractionsWorkRoute,
       dashboardPageRoute,
       dashboardMetricsRoute,
+      observabilityPageRoute,
+      observabilitySignalsRoute,
     ],
     middleware: [
       { path: '*', handler: createSecurityHeadersMiddleware() },
