@@ -29,6 +29,25 @@ export function authorizeCron(
   return { ok: true };
 }
 
+async function sweepCurtain() {
+  try {
+    const [{ sweepFactCurtain }, { ModelFactSummarizer }] = await Promise.all([
+      import('../features/knowledge/application/services/fact-curtain.service'),
+      import('../features/knowledge/infrastructure/services/model-fact-summarizer.service'),
+    ]);
+    return await sweepFactCurtain({
+      archive: new DrizzleMessageArchiveRepository(),
+      facts: new DrizzleKnowledgeFactRepository(),
+      summarizer: new ModelFactSummarizer(),
+    });
+  } catch (error) {
+    logger.warn('Second rideau (cron) — balayage abandonné, le niveau 1 garde tout', {
+      error: String(error),
+    });
+    return null;
+  }
+}
+
 export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
   method: 'GET',
   requiresAuth: false,
@@ -67,6 +86,8 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
       return null;
     });
 
+    const curtain = sweepCurtain();
+
     try {
       const report = await dispatchDueReminders({
         notifications: new DrizzleNotificationRepository(),
@@ -91,7 +112,14 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
           return null;
         });
 
-      return c.json({ ok: true, ...report, retention, candidates, models: await models });
+      return c.json({
+        ok: true,
+        ...report,
+        retention,
+        candidates,
+        models: await models,
+        curtain: await curtain,
+      });
     } catch (error) {
       logger.error('Remise des rappels interrompue', { error: String(error) });
       return c.json({ ok: false, reason: 'dispatch_failed' }, 500);

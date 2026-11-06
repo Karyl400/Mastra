@@ -6,12 +6,25 @@ import {
   type FactKind,
 } from '../../domain/services/fact-distillation';
 import type { KnowledgeFactRepository } from '../../domain/ports/knowledge-fact.repository';
-import type { MessageArchiveRepository } from '../../domain/ports/message-archive.repository';
+import {
+  isDirectMessageChannel,
+  type ArchivedMessage,
+  type MessageArchiveRepository,
+} from '../../domain/ports/message-archive.repository';
 import type { FactSummarizerPort } from '../../domain/ports/fact-summarizer.port';
 
 export const CURTAIN_BATCH_SIZE = 5;
 
 export const CURTAIN_WINDOW_MS = 6 * 60 * 60 * 1000;
+
+export const SWEEP_WINDOW_MS = 26 * 60 * 60 * 1000;
+
+export const SWEEP_MAX_BATCHES = 3;
+
+export interface CurtainOptions {
+  readonly minBatch?: number;
+  readonly windowMs?: number;
+}
 
 const KNOWN_KINDS: ReadonlySet<string> = new Set<FactKind>([
   'decision',
@@ -34,11 +47,36 @@ export interface CurtainReport {
   readonly rejected: number;
 }
 
-export async function runFactCurtain(deps: FactCurtainDeps): Promise<CurtainReport> {
-  const now = deps.now?.() ?? Date.now();
+async function takeChannelBatch(
+  deps: FactCurtainDeps,
+  options: CurtainOptions,
+  now: number,
+): Promise<readonly ArchivedMessage[]> {
+  const fetched = await deps.archive.findPendingDistillation(
+    options.windowMs ?? CURTAIN_WINDOW_MS,
+    CURTAIN_BATCH_SIZE,
+  );
 
-  const pending = await deps.archive.findPendingDistillation(CURTAIN_WINDOW_MS, CURTAIN_BATCH_SIZE);
-  if (pending.length < CURTAIN_BATCH_SIZE) {
+  const directMessages = fetched.filter((message) => isDirectMessageChannel(message.channelId));
+  if (directMessages.length > 0) {
+    await deps.archive.markDistilled(
+      directMessages.map((message) => message.id),
+      now,
+    );
+  }
+  return fetched.filter((message) => !isDirectMessageChannel(message.channelId));
+}
+
+export async function runFactCurtain(
+  deps: FactCurtainDeps,
+  options: CurtainOptions = {},
+): Promise<CurtainReport> {
+  const now = deps.now?.() ?? Date.now();
+  const minBatch = options.minBatch ?? CURTAIN_BATCH_SIZE;
+
+  const pending = await takeChannelBatch(deps, options, now);
+
+  if (pending.length === 0 || pending.length < minBatch) {
     return { examined: 0, recorded: 0, rejected: 0 };
   }
 
@@ -123,4 +161,18 @@ export async function runFactCurtain(deps: FactCurtainDeps): Promise<CurtainRepo
   });
 
   return { examined: pending.length, recorded, rejected };
+}
+
+export async function sweepFactCurtain(deps: FactCurtainDeps): Promise<CurtainReport> {
+  const total = { examined: 0, recorded: 0, rejected: 0 };
+  for (let batch = 0; batch < SWEEP_MAX_BATCHES; batch += 1) {
+    const report = await runFactCurtain(deps, { minBatch: 1, windowMs: SWEEP_WINDOW_MS });
+    if (report.examined === 0) {
+      break;
+    }
+    total.examined += report.examined;
+    total.recorded += report.recorded;
+    total.rejected += report.rejected;
+  }
+  return total;
 }

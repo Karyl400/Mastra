@@ -2045,7 +2045,7 @@ leçon payée le même jour sur les rappels, où la première exécution du cron
 lignes écrites des semaines plus tôt. Sans fenêtre, brancher ce service sur une archive
 fournie enverrait tout l'historique au modèle, par lots de cinq, jusqu'à épuisement.
 
-**Avant `export async function runFactCurtain(deps: FactCurtainDeps): Promise<CurtainReport> {`**
+**Avant `export async function runFactCurtain(`**
 
 LE SECOND RIDEAU — code d'abord, modèle en rattrapage
 
@@ -2807,3 +2807,27 @@ comme un nom au lieu d'être refusé.
 
 ⚠️ Le même risque pèse sur **tout** outil ayant un champ facultatif tant que Groq est en tête ; il
 ne s'est mesuré que sur celui-ci. Le généraliser attend la mesure par outil (plan L5-2).
+
+## Le second rideau déclenché par le cron (2026-11-06)
+
+### `src/features/knowledge/application/services/fact-curtain.service.ts`
+
+**Avant `export async function sweepFactCurtain(`**
+
+Le rideau ne se levait qu'à CINQ messages non classés dans une fenêtre de 6 h. Avec sept
+personnes, cela n'arrive presque jamais : il « mourait de faim », et un reliquat de deux ou trois
+messages restait non distillé pour toujours. C'est le `max_wait` qui manquait au lot (leçon 03 :
+un batcher sans délai d'attente borné fait patienter indéfiniment la dernière requête).
+- Le cron quotidien balaie avec un seuil d'UN message et une fenêtre de **26 h** — plus large que
+  l'intervalle du cron (24 h, ±59 min sur Hobby), sinon un message tombé dans la marge serait
+  perdu pour le balayage.
+- **Borné à `SWEEP_MAX_BATCHES` = 3 lots**, soit 15 messages et 3 appels de modèle par jour au
+  plus, sur le même quota que Marcel.
+- Le chemin d'ingestion garde son lot de cinq : rien ne change pour lui.
+
+**Avant `async function takeChannelBatch(`**
+
+⚠️ **Un DM n'est JAMAIS envoyé au modèle, même s'il est resté en attente.** L'ingestion marque
+les DM comme distillés à l'arrivée, mais ce marquage avale ses erreurs (`.catch(() => 0)`) : une
+seule écriture ratée laissait un DM en attente, et la fenêtre élargie du cron l'aurait envoyé à
+un fournisseur tiers. Seconde garde ici : un DM trouvé dans le lot est marqué, jamais transmis.
