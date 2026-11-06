@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import type { DatabaseInstance } from '../../../../infrastructure/database/connection';
 import { AUDIT_ACTIONS } from '../../../../shared/audit-actions';
 import { FEED_SIZE, WINDOW_HOURS } from '../../domain/ports/dashboard-facts.repository';
-import { readOrMark } from './dashboard-fact-readers';
+import { readOrMark } from '../../../../infrastructure/database/read-or-mark';
 
 const WINDOW = `-${WINDOW_HOURS} hours`;
 

@@ -2019,6 +2019,23 @@ Select types (lecture)
 
 Insert types (création)
 
+## `infrastructure/database/read-or-mark.ts`
+
+**Avant `async function readOrMark<T>(`**
+
+Déplacée le 2026-11-06 : partagée par `dashboard` et `observability`.
+
+⚠️ UNE TABLE ABSENTE REND SA MÉTRIQUE INDISPONIBLE, JAMAIS LA PAGE.
+
+Le cas est réel, rencontré en écrivant : `onboarding_interview` a été créée par un DDL appliqué
+directement sur la Turso de production, donc une base locale ou neuve ne la porte pas. La première
+version lançait ses onze requêtes dans un `Promise.all` nu — `no such table` tuait les onze, et le
+tableau de bord entier tombait **sans désigner sa cause**.
+
+⚠️ **La dégradation est DÉRIVÉE, pas recopiée** : chaque métrique déclare déjà les tables dont elle
+sort (`source.from`), donc il n'y a aucune liste à tenir à jour en face. Ajouter une métrique sur
+une nouvelle table la protège d'avance.
+
 ## `mastra/index.ts`
 
 **Avant `void healthCheck().catch((error) => {`**

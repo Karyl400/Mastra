@@ -85,21 +85,6 @@ dossiers pour six personnes réelles.
 
 ## `features/dashboard/infrastructure/repositories/drizzle-dashboard-facts.repository.ts`
 
-### `src/features/dashboard/infrastructure/repositories/dashboard-fact-readers.ts`
-
-**Avant `async function readOrMark<T>(`**
-
-⚠️ UNE TABLE ABSENTE REND SA MÉTRIQUE INDISPONIBLE, JAMAIS LA PAGE.
-
-Le cas est réel, rencontré en écrivant : `onboarding_interview` a été créée par un DDL appliqué
-directement sur la Turso de production, donc une base locale ou neuve ne la porte pas. La première
-version lançait ses onze requêtes dans un `Promise.all` nu — `no such table` tuait les onze, et le
-tableau de bord entier tombait **sans désigner sa cause**.
-
-⚠️ **La dégradation est DÉRIVÉE, pas recopiée** : chaque métrique déclare déjà les tables dont elle
-sort (`source.from`), donc il n'y a aucune liste à tenir à jour en face. Ajouter une métrique sur
-une nouvelle table la protège d'avance.
-
 ### `src/features/dashboard/infrastructure/repositories/dashboard-fact-queries.ts`
 
 **Avant `const SAMPLE_CAP = 500;`**
