@@ -83,21 +83,21 @@ Zéro appel de modèle. Les jetons (`Personne_3`) comptent à peu près autant d
 
 ## 2. Avis de confidentialité
 
-- Un texte écrit **une seule fois** dans `src/shared/privacy-notice.ts`, en mrkdwn, qui dit :
+- Un texte écrit **une seule fois** dans `src/shared/privacy-notice.ts` (nouveau : n'existe pas encore), en mrkdwn, qui dit :
   - ce que Marcel garde : dossier, messages archivés, faits retenus, rappels ;
   - que le manager peut faire relire les DM ;
   - que des fournisseurs de modèles hors du Bénin traitent les messages, **pseudonymisés** ;
   - la durée de conservation (lue sur la même source que la purge) ;
   - les deux commandes « qu'as-tu sur moi ? » et « oublie ce que je t'ai dit ».
 - Il est ajouté au DM d'arrivée (`welcome-blocks.ts`, appelé par `team-join.ts`).
-- Personnes déjà présentes : `npm run privacy:notice` (`scripts/send-privacy-notice.mts`),
+- Personnes déjà présentes : `npm run privacy:notice` (`scripts/send-privacy-notice.mts`, nouveau : n'existe pas encore),
   **essai à blanc par défaut**, `--apply` pour envoyer. Il cible les membres vivants, hors bots,
   avec un DM ouvrable. L'envoi est noté dans `audit_logs` (`PRIVACY_NOTICE_SENT`) pour ne pas
   renvoyer deux fois le même avis.
 
 ## 3. « Qu'as-tu sur moi ? » — court-circuit déterministe
 
-- Prédicat pur `src/shared/data-access-request.ts`, qui reconnaît un **acte de demande** (même
+- Prédicat pur `src/shared/data-access-request.ts` (nouveau : n'existe pas encore), qui reconnaît un **acte de demande** (même
   discipline que `forget.ts`) : « qu'as-tu sur moi », « quelles données as-tu sur moi », « que
   sais-tu de moi », « mes données », « what do you know about me »… Il est vérifié sur un
   **corpus à deux colonnes** (demandes / non-demandes, par exemple « que sais-tu de React ? »).
