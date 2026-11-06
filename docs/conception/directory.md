@@ -1765,5 +1765,11 @@ Désormais : absente **et** `VERCEL_ENV=production` ou `NODE_ENV=production` ⇒
 ligne `error`. Une valeur EXPLICITE reste respectée — y compris `false`, qui garde un moyen de
 couper la frontière en urgence — mais elle est signalée en `error` en production. Hors production,
 rien ne change : l'absence vaut observation, ce qui protège les tests et le développement.
+⚠️ **Corrigé le même soir (revue de sécurité du commit)** : une valeur posée mais NON RECONNUE
+(`on`, `enabled`, faute de frappe `ture`) tombait dans `readAuthzEnforce` et valait `false` — la
+frontière s'ouvrait en production SANS aucune ligne d'erreur, puisque seules `false/0/no` étaient
+signalées. Écart entre deux analyseurs (« reconnu comme vrai » contre « reconnu comme faux ») :
+tout ce qui n'est ni l'un ni l'autre retombait du côté ouvert. En production, seule une valeur
+d'arrêt EXPLICITE ouvre désormais ; toute autre valeur ferme, avec une ligne `error`.
 ⚠️ Le garde-fou « aucun manager désigné ⇒ ne pas appliquer » reste au-dessus de cette règle :
 appliquer sans manager rétrograderait l'organisation entière.

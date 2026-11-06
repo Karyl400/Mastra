@@ -22,6 +22,16 @@ describe('AUTHZ_ENFORCE absent en production : la frontière s’applique quand 
     expect(authzEnforceFromEnv({ AUTHZ_ENFORCE: '  ', VERCEL_ENV: 'production' })).toBe(true);
   });
 
+  it('une valeur NON RECONNUE en production ferme (faute de frappe, « on », « enabled »)', () => {
+    for (const raw of ['ture', 'on', 'enabled', 'TRUE ', 'oui']) {
+      expect(authzEnforceFromEnv({ AUTHZ_ENFORCE: raw, VERCEL_ENV: 'production' }), raw).toBe(true);
+    }
+  });
+
+  it('hors production, une valeur non reconnue garde le comportement historique (observation)', () => {
+    expect(authzEnforceFromEnv({ AUTHZ_ENFORCE: 'on' })).toBe(false);
+  });
+
   describe('les deux moitiés, en production sans la variable', () => {
     const guard = () =>
       new SlackAccessGuard({

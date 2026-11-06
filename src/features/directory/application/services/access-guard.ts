@@ -36,12 +36,23 @@ export function authzEnforceFromEnv(env: NodeJS.ProcessEnv = process.env): boole
   const production = env.VERCEL_ENV === 'production' || env.NODE_ENV === 'production';
 
   if (raw !== '') {
-    if (production && EXPLICIT_OFF.has(raw)) {
+    if (!production) {
+      return readAuthzEnforce(raw);
+    }
+    if (EXPLICIT_OFF.has(raw)) {
       logger.error(
         'AUTHZ_ENFORCE explicitement désactivée en production — la frontière ne refuse RIEN.',
       );
+      return false;
     }
-    return readAuthzEnforce(raw);
+    if (!readAuthzEnforce(raw)) {
+      logger.error(
+        'AUTHZ_ENFORCE porte une valeur non reconnue en production — frontière APPLIQUÉE ' +
+          '(fail-closed). Valeurs reconnues : true/1/yes, false/0/no.',
+        { value: raw.slice(0, 20) },
+      );
+    }
+    return true;
   }
 
   if (production) {
