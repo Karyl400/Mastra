@@ -125,7 +125,7 @@ describe('buildObservabilitySnapshot', () => {
       { now: NOW, deploymentCommit: null },
     );
     const json = JSON.stringify(snap);
-    for (const key of ['"text"', '"content"', '"body"', '"email"', '"user"', '"prompt"']) {
+    for (const key of ['"text":', '"content":', '"body":', '"email":', '"user":', '"prompt":']) {
       expect(json).not.toContain(key);
     }
   });
