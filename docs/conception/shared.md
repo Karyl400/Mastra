@@ -6547,3 +6547,24 @@ Identifiant **daté** plutôt que `-latest` : un alias change de modèle sans qu
 bouge, ce qui est exactement la dérive silencieuse déjà vécue (Llama retiré de Groq).
 Contrepartie assumée : un modèle 8B raisonne moins bien qu'un medium — c'est un DERNIER RECOURS,
 qui doit d'abord répondre.
+
+## Sonde de santé quotidienne de la chaîne (2026-11-06)
+
+### `src/shared/llm/model-health.ts`
+
+**Avant `export async function probeModelChain(`**
+
+Deux fois, le dernier maillon a été mort sans symptôme : `mistral-large-latest` en 403
+(2026-10-29), puis tous les `mistral-medium-*` à 0 requête/min (2026-11-05). Le repli MASQUE
+les pannes : tant que les premiers maillons répondent, personne ne voit le dernier. Le cron
+quotidien appelle donc chaque maillon une fois, avec un vrai outil et `toolChoice: 'required'` —
+un maillon qui répond sans appeler d'outil est un faux repli (`qwen` avait été écarté pour ça).
+- Maillons sondés **en parallèle**, 15 s au plus chacun, lancés avant la remise des rappels et
+  attendus à la fin : la fonction a 60 s.
+- **Un échec est retenté une fois** avant d'être journalisé en `error` : le premier passage réel a
+  rendu un « Cannot connect to API » isolé chez Groq, démenti par les trois passages suivants. Une
+  alerte sur un aléa est la fatigue d'alerte que la leçon 05 décrit.
+- ⚠️ `maxOutputTokens` à 500, pas moins : à 60, `gpt-oss-120b` et `gemini-3.5-flash` (qui
+  raisonnent avant d'appeler) rendaient l'un un JSON d'outil tronqué (400), l'autre aucun appel —
+  deux faux diagnostics de panne, produits par la sonde elle-même.
+- Coût : trois petites requêtes par jour.

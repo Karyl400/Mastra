@@ -8,6 +8,7 @@ import { SlackWorkspaceService } from '../features/notification/infrastructure/p
 import { createEmailProvider } from '../features/notification/infrastructure/providers/email-provider.factory';
 import { REMINDER_DISPATCH_PATH } from '../features/notification/domain/services/reminder-dispatch';
 import { logger } from '../shared/logger';
+import { probeModelChain } from '../shared/llm/model-health';
 import { pruneKnowledge } from '../features/knowledge/application/services/prune-knowledge';
 import { DrizzleMessageArchiveRepository } from '../features/knowledge/infrastructure/repositories/drizzle-message-archive.repository';
 import { DrizzleKnowledgeFactRepository } from '../features/knowledge/infrastructure/repositories/drizzle-knowledge-fact.repository';
@@ -35,7 +36,8 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
     summary: 'Remise quotidienne des rappels enregistrés',
     description:
       'Invoquée par le cron Vercel. Envoie les rappels dont le jour est arrivé, puis en rend ' +
-      'le compte. Aucun appel de modèle.',
+      'le compte. Les rappels ne passent par aucun modèle ; seule la sonde de santé de la ' +
+      'chaîne fait un appel minimal par maillon.',
     tags: ['cron'],
     responses: {
       200: { description: 'Remise effectuée' },
@@ -59,6 +61,11 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
       logger.error('Remise des rappels impossible : SLACK_BOT_TOKEN absent');
       return c.json({ ok: false, reason: 'slack_token_missing' }, 503);
     }
+
+    const models = probeModelChain().catch((error: unknown) => {
+      logger.error('Santé des modèles — sonde impossible', { error: String(error) });
+      return null;
+    });
 
     try {
       const report = await dispatchDueReminders({
@@ -84,7 +91,7 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
           return null;
         });
 
-      return c.json({ ok: true, ...report, retention, candidates });
+      return c.json({ ok: true, ...report, retention, candidates, models: await models });
     } catch (error) {
       logger.error('Remise des rappels interrompue', { error: String(error) });
       return c.json({ ok: false, reason: 'dispatch_failed' }, 500);
