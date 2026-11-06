@@ -54,6 +54,11 @@ export function readSteps(response: unknown): number | null {
   return Array.isArray(steps) ? steps.length : null;
 }
 
+export function readOutputTokens(response: unknown): number | null {
+  const usage = (response as { usage?: { outputTokens?: unknown } }).usage;
+  return typeof usage?.outputTokens === 'number' ? usage.outputTokens : null;
+}
+
 export function readInputTokens(response: unknown): number | null {
   const usage = (response as { usage?: { inputTokens?: unknown } }).usage;
   return typeof usage?.inputTokens === 'number' ? usage.inputTokens : null;

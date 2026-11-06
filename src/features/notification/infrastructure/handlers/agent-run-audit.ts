@@ -1,6 +1,8 @@
 import { AUDIT_ACTIONS } from '../../../../shared/audit-actions';
 import { errorMessage, SecurityBlockError } from '../../../../shared/errors';
 import { isActingTool } from '../../../../shared/agent-capabilities';
+import { classifyServedModel } from '../../../../shared/llm/served-by';
+import type { TurnTimings } from './agent-turn-timings';
 import type { SlackHandlerInternals } from './handler-internals';
 
 export function describeAgentRun(run: {
@@ -12,6 +14,9 @@ export function describeAgentRun(run: {
   deliveryPromise: string | null;
   truncated: boolean;
   redacted: number;
+  servedBy?: string | null;
+  outputTokens?: number | null;
+  timings?: TurnTimings;
 }): { status: 'success' | 'failure'; details: Record<string, unknown> } {
   const called = run.toolCalls;
 
@@ -27,6 +32,13 @@ export function describeAgentRun(run: {
       deliveryPromise: run.deliveryPromise,
       truncated: run.truncated,
       redacted: run.redacted,
+      servedBy: run.servedBy ?? null,
+      servedLink: classifyServedModel(run.servedBy ?? null),
+      outputTokens: run.outputTokens ?? null,
+      queueMs: run.timings?.queueMs ?? null,
+      firstSignalMs: run.timings?.firstSignalMs ?? null,
+      modelMs: run.timings?.modelMs ?? null,
+      postMs: run.timings?.postMs ?? null,
     },
   };
 }

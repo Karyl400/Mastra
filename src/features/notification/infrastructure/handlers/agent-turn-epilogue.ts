@@ -1,4 +1,5 @@
 import { logger } from '../../../../shared/logger';
+import type { TurnTimings } from './agent-turn-timings';
 import type { SlackHandlerInternals } from './handler-internals';
 import { auditAgentRun, describeAgentRun } from './agent-run-audit';
 import { schedulePruneIfDue } from './conversation-memory';
@@ -20,6 +21,9 @@ export function reportAgentTurn(
     unsupportedClaim: string | null;
     deliveryPromise: string | null;
     truncated: boolean;
+    servedBy?: string | null;
+    outputTokens?: number | null;
+    timings?: TurnTimings;
   },
 ): void {
   logger.info('Slack response sent', {
@@ -47,6 +51,9 @@ export function reportAgentTurn(
       deliveryPromise: run.deliveryPromise,
       truncated: run.truncated,
       redacted: run.redacted,
+      servedBy: run.servedBy,
+      outputTokens: run.outputTokens,
+      timings: run.timings,
     }),
   });
 

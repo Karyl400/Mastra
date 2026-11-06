@@ -3,6 +3,9 @@ export const AUDIT_ACTIONS = {
   authzDenied: 'AUTHZ_DENIED',
   slackMessage: 'SLACK_MESSAGE',
   agentRun: 'AGENT_RUN',
+  slackDedup: 'SLACK_DEDUP',
+  modelHealth: 'MODEL_HEALTH',
+  remindersDispatch: 'REMINDERS_DISPATCH',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

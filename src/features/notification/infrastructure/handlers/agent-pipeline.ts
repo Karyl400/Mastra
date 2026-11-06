@@ -26,10 +26,13 @@ import {
   logResponseShape,
   logSanitizerVerdicts,
   readInputTokens,
+  readOutputTokens,
   readSteps,
 } from './agent-run-logs';
 import { requalifyClaims } from './claim-requalification';
 import { composeAnswer } from './response-notices';
+import { readServedModelId } from '../../../../shared/llm/served-by';
+import { measureTurn } from './agent-turn-timings';
 import { reportAgentTurn } from './agent-turn-epilogue';
 import { managerOnlyRefusal } from '../../domain/services/manager-only-agents';
 import { answerEvidence, checkAnswerFacts, type EvidenceSources } from './answer-fact-check';
@@ -84,6 +87,43 @@ async function routeAndResolve(
 type Remember = ReturnType<typeof turnRecorder>;
 type ResolvedAgent = NonNullable<Awaited<ReturnType<typeof routeAndResolve>>>;
 
+type ServedReport = Omit<
+  Parameters<typeof reportAgentTurn>[1],
+  | 'user'
+  | 'channel'
+  | 'conversationId'
+  | 'steps'
+  | 'inputTokens'
+  | 'servedBy'
+  | 'outputTokens'
+  | 'timings'
+>;
+
+async function reportServed(
+  self: SlackHandlerInternals,
+  ctx: AgentPipelineContext,
+  state: AgentTurnState,
+  response: unknown,
+  report: ServedReport,
+): Promise<void> {
+  reportAgentTurn(self, {
+    ...report,
+    user: ctx.user,
+    channel: ctx.channel,
+    conversationId: ctx.conversationId,
+    steps: readSteps(response),
+    inputTokens: readInputTokens(response),
+    servedBy: readServedModelId(response),
+    outputTokens: readOutputTokens(response),
+    timings: await measureTurn({
+      eventTs: ctx.event.ts,
+      postedAt: ctx.progress.postedAt,
+      state,
+      now: Date.now(),
+    }),
+  });
+}
+
 async function publishAnswer(
   self: SlackHandlerInternals,
   ctx: AgentPipelineContext,
@@ -96,15 +136,7 @@ async function publishAnswer(
     evidence: EvidenceSources;
   },
 ): Promise<StepOutcome> {
-  const {
-    text,
-    channel,
-    user,
-    conversationId,
-    progress,
-    pendingEmailReminder,
-    onboardingReminder,
-  } = ctx;
+  const { text, channel, conversationId, progress, pendingEmailReminder, onboardingReminder } = ctx;
   const { agentId, response, requestContext, remember, evidence } = run;
   const durationMs = Date.now() - state.startedAt;
 
@@ -145,6 +177,7 @@ async function publishAnswer(
   state.phase = 'post';
   const excerptCoverage = readExcerptCoverage(requestContext);
 
+  state.postStartedAt = Date.now();
   await progress.resolve(
     composeAnswer({
       answer,
@@ -162,15 +195,10 @@ async function publishAnswer(
     }),
   );
 
-  reportAgentTurn(self, {
-    user,
+  await reportServed(self, ctx, state, response, {
     agentId,
-    channel,
-    conversationId,
     redacted: safeOutput.redacted.length,
     durationMs,
-    steps: readSteps(response),
-    inputTokens: readInputTokens(response),
     toolCalls,
     unsupportedClaim,
     deliveryPromise,
@@ -234,6 +262,7 @@ export async function runAgentTurn(
     accessLevel: ctx.accessLevel,
   });
 
+  state.modelStartedAt = Date.now();
   const response = await agent.generate(
     buildMessages(self, history, safeInput, {
       agentId,
@@ -246,6 +275,7 @@ export async function runAgentTurn(
       ...agentCallBounds(ctx.deadline, Date.now()),
     },
   );
+  state.modelEndedAt = Date.now();
 
   return publishAnswer(self, ctx, state, {
     agentId,

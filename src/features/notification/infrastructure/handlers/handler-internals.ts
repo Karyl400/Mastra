@@ -78,6 +78,9 @@ export interface AgentTurnState {
   phase: AgentTurnPhase;
   agentId: string;
   startedAt: number;
+  modelStartedAt?: number;
+  modelEndedAt?: number;
+  postStartedAt?: number;
 }
 
 export interface MessageContext {

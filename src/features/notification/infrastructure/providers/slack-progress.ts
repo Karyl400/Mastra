@@ -10,6 +10,7 @@ export interface ProgressTarget {
 export interface ProgressHandle {
   resolve(text: string): Promise<void>;
   fail(text: string): Promise<void>;
+  readonly postedAt?: Promise<number | undefined>;
 }
 
 export const PROGRESS_MARKER_TEXT = 'Je regarde ça, un instant…';
@@ -69,7 +70,12 @@ export async function startProgress(
     await post(text);
   };
 
+  const postedAt: Promise<number | undefined> = markerTs.then((ts) =>
+    ts ? Date.now() : undefined,
+  );
+
   return {
+    postedAt,
     resolve: (text: string) => settle(text),
 
     fail: async (text: string): Promise<void> => {
