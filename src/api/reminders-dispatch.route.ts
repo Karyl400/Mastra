@@ -9,6 +9,8 @@ import { createEmailProvider } from '../features/notification/infrastructure/pro
 import { REMINDER_DISPATCH_PATH } from '../features/notification/domain/services/reminder-dispatch';
 import { logger } from '../shared/logger';
 import { probeModelChain } from '../shared/llm/model-health';
+import { writeAuditLog } from '../infrastructure/audit/audit-log';
+import { dispatchAuditEntry, healthAuditEntry } from './reminders-dispatch-audit';
 import { pruneKnowledge } from '../features/knowledge/application/services/prune-knowledge';
 import { DrizzleMessageArchiveRepository } from '../features/knowledge/infrastructure/repositories/drizzle-message-archive.repository';
 import { DrizzleKnowledgeFactRepository } from '../features/knowledge/infrastructure/repositories/drizzle-knowledge-fact.repository';
@@ -85,6 +87,9 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
       logger.error('Santé des modèles — sonde impossible', { error: String(error) });
       return null;
     });
+    const healthTrace = models.then((links) =>
+      links ? writeAuditLog(healthAuditEntry(links)) : undefined,
+    );
 
     const curtain = sweepCurtain();
 
@@ -96,6 +101,7 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
         chat: new SlackAdapter(botToken),
         slackWorkspace: new SlackWorkspaceService(botToken),
       });
+      void writeAuditLog(dispatchAuditEntry(report));
 
       const retention = await pruneKnowledge({
         archive: new DrizzleMessageArchiveRepository(),
@@ -112,6 +118,7 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
           return null;
         });
 
+      await healthTrace;
       return c.json({
         ok: true,
         ...report,
@@ -122,6 +129,7 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
       });
     } catch (error) {
       logger.error('Remise des rappels interrompue', { error: String(error) });
+      await healthTrace;
       return c.json({ ok: false, reason: 'dispatch_failed' }, 500);
     }
   },
