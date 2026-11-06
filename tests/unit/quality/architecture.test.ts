@@ -35,10 +35,6 @@ const FORBIDDEN_IMPORTS: ReadonlyArray<{ label: string; matches: (spec: string) 
 const IMPORT_RE =
   /(?:^|\n)\s*import\s[^;]*?from\s*['"]([^'"]+)['"]|(?:^|\n)\s*export\s[^;]*?from\s*['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)|\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
 
-// Features dont la couche infrastructure n'existe pas encore : listées EXPLICITEMENT pour que
-// l'exemption soit visible et ne puisse couvrir une feature par accident. Elle doit rétrécir.
-const FEATURES_WITHOUT_INFRASTRUCTURE_YET: readonly string[] = ['observability'];
-
 function listFeatures(): string[] {
   return fs
     .readdirSync(FEATURES_DIR, { withFileTypes: true })
@@ -537,9 +533,6 @@ describe("Règle de dépendance — l'infrastructure d'une feature ignore celle 
     // sans lui, une résolution cassée le rendrait vert sans avoir rien lu.
     const features = listFeatures();
     for (const feature of features) {
-      if (FEATURES_WITHOUT_INFRASTRUCTURE_YET.includes(feature)) {
-        continue;
-      }
       expect(
         infrastructureFilesOf(feature).length,
         `${feature}/infrastructure est vide ou introuvable`,
