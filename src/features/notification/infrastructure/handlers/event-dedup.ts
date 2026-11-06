@@ -1,4 +1,5 @@
 import { logger } from '../../../../shared/logger';
+import { AUDIT_ACTIONS } from '../../../../shared/audit-actions';
 import { SLACK_EVENT_DEDUP_RETENTION_MS } from '../../domain/ports/slack-event-dedup.repository';
 import type { SlackHandlerInternals } from './handler-internals';
 import { isTeamJoinEvent, type SlackEventEnvelope } from './slack-event.types';
@@ -22,14 +23,38 @@ export function dedupKey(envelope: SlackEventEnvelope): string | undefined {
   return undefined;
 }
 
+type DedupOutcome = 'duplicate_local' | 'duplicate_shared' | 'reclaimed_local' | 'reclaimed_shared';
+
+type LocalClaim = 'fresh' | 'duplicate' | 'reclaimed';
+
+function auditDedup(
+  self: SlackHandlerInternals,
+  outcome: DedupOutcome,
+  retryNum?: string | null,
+): void {
+  const parsed =
+    retryNum === null || retryNum === undefined || retryNum === '' ? Number.NaN : Number(retryNum);
+  void self.audit({
+    action: AUDIT_ACTIONS.slackDedup,
+    actorId: 'slack',
+    actorType: 'webhook',
+    status: 'success',
+    details: { outcome, retryNum: Number.isFinite(parsed) ? parsed : null },
+  });
+}
+
 export async function claimEvent(
   self: SlackHandlerInternals,
   key: string,
   retryNum?: string | null,
 ): Promise<boolean> {
   const local = claimLocally(self, key, retryNum);
-  if (!local) {
+  if (local === 'duplicate') {
+    auditDedup(self, 'duplicate_local', retryNum);
     return false;
+  }
+  if (local === 'reclaimed') {
+    auditDedup(self, 'reclaimed_local', retryNum);
   }
 
   const repo = self.getDedupRepo();
@@ -48,6 +73,7 @@ export async function claimEvent(
         ageMs: claim.ageMs,
         retryNum: retryNum ?? undefined,
       });
+      auditDedup(self, 'duplicate_shared', retryNum);
       return false;
     }
 
@@ -56,6 +82,7 @@ export async function claimEvent(
         key,
         retryNum: retryNum ?? undefined,
       });
+      auditDedup(self, 'reclaimed_shared', retryNum);
     }
 
     return true;
@@ -69,7 +96,11 @@ export async function claimEvent(
   }
 }
 
-function claimLocally(self: SlackHandlerInternals, key: string, retryNum?: string | null): boolean {
+function claimLocally(
+  self: SlackHandlerInternals,
+  key: string,
+  retryNum?: string | null,
+): LocalClaim {
   const existing = self.seenEvents.get(key);
 
   if (existing) {
@@ -83,7 +114,7 @@ function claimLocally(self: SlackHandlerInternals, key: string, retryNum?: strin
         ageMs,
         retryNum: retryNum ?? undefined,
       });
-      return false;
+      return 'duplicate';
     }
 
     logger.warn('Reprocessing abandoned Slack event', {
@@ -94,7 +125,7 @@ function claimLocally(self: SlackHandlerInternals, key: string, retryNum?: strin
   }
 
   self.seenEvents.set(key, { status: 'in-flight', startedAt: Date.now() });
-  return true;
+  return existing ? 'reclaimed' : 'fresh';
 }
 
 export async function markDedupDone(
