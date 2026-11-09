@@ -1,30 +1,48 @@
 import { describe, it, expect } from 'vitest';
 
+import { SIGNAL_TABS } from '../../../src/features/observability/domain/value-objects/signal';
 import { SIGNAL_CATALOGUE } from '../../../src/features/observability/domain/services/signal-catalogue';
 
 describe('catalogue — chaque signal est une fiche complète (leçon 05 §5)', () => {
+  it('chaque fiche est rangée dans un onglet connu et dit par quoi on la filtre', () => {
+    for (const s of SIGNAL_CATALOGUE) {
+      expect(SIGNAL_TABS, s.id).toContain(s.tab);
+      expect(Array.isArray(s.filterableBy), s.id).toBe(true);
+      for (const d of s.filterableBy) {
+        expect(['agent', 'link', 'surface'], s.id).toContain(d);
+      }
+    }
+  });
+
+  it('les identifiants sont uniques', () => {
+    const ids = SIGNAL_CATALOGUE.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it('contient les 16 signaux de l’étape 1, sans doublon', () => {
     const ids = SIGNAL_CATALOGUE.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.sort()).toEqual(
-      [
-        'first_signal',
-        'last_cron',
-        'last_slack_event',
-        'latency_breakdown',
-        'latency_e2e',
-        'model_health',
-        'deployment_commit',
-        'reclaimed_claims',
-        'reminders',
-        'residual_risk',
-        'run_failure_rate',
-        'saturation',
-        'served_by_mix',
-        'served_by_unknown',
-        'slack_retries_vs_duplicates',
-        'throughput',
-      ].sort(),
+      expect.arrayContaining(
+        [
+          'first_signal',
+          'last_cron',
+          'last_slack_event',
+          'latency_breakdown',
+          'latency_e2e',
+          'model_health',
+          'deployment_commit',
+          'reclaimed_claims',
+          'reminders',
+          'residual_risk',
+          'run_failure_rate',
+          'saturation',
+          'served_by_mix',
+          'served_by_unknown',
+          'slack_retries_vs_duplicates',
+          'throughput',
+        ].sort(),
+      ),
     );
   });
 

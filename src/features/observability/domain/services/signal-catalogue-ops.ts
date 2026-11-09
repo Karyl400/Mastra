@@ -6,6 +6,8 @@ export const OPS_SIGNALS: readonly SignalDefinition[] = [
   {
     id: 'last_slack_event',
     layer: 'freshness',
+    tab: 'platform',
+    filterableBy: [],
     label: 'Dernier événement Slack',
     question: 'Slack nous envoie-t-il encore des messages ?',
     owner: 'developer',
@@ -27,6 +29,8 @@ export const OPS_SIGNALS: readonly SignalDefinition[] = [
   {
     id: 'last_cron',
     layer: 'freshness',
+    tab: 'platform',
+    filterableBy: [],
     label: 'Dernier passage du cron',
     question: 'Le cron de 6 h a-t-il tourné ?',
     owner: 'developer',
@@ -47,6 +51,8 @@ export const OPS_SIGNALS: readonly SignalDefinition[] = [
   {
     id: 'deployment_commit',
     layer: 'freshness',
+    tab: 'platform',
+    filterableBy: [],
     label: 'Commit déployé',
     question: 'Quel code tourne en production ?',
     owner: 'developer',
@@ -62,6 +68,8 @@ export const OPS_SIGNALS: readonly SignalDefinition[] = [
   {
     id: 'model_health',
     layer: 'health',
+    tab: 'reliability',
+    filterableBy: [],
     label: 'Sonde des modèles',
     question: 'Les trois maillons savent-ils encore appeler un outil ?',
     owner: 'developer',
@@ -82,6 +90,8 @@ export const OPS_SIGNALS: readonly SignalDefinition[] = [
   {
     id: 'slack_retries_vs_duplicates',
     layer: 'idempotence',
+    tab: 'platform',
+    filterableBy: [],
     label: 'Rejeux et doublons Slack',
     question: 'Combien de rejeux Slack, et combien ont été écartés ?',
     owner: 'developer',
@@ -97,6 +107,8 @@ export const OPS_SIGNALS: readonly SignalDefinition[] = [
   {
     id: 'reclaimed_claims',
     layer: 'idempotence',
+    tab: 'platform',
+    filterableBy: [],
     label: 'Prises reprises',
     question: 'Combien d’événements ont été repris après une exécution tuée en vol ?',
     owner: 'developer',
@@ -118,6 +130,8 @@ export const OPS_SIGNALS: readonly SignalDefinition[] = [
   {
     id: 'reminders',
     layer: 'idempotence',
+    tab: 'platform',
+    filterableBy: [],
     label: 'Rappels bloqués',
     question: 'Un rappel est-il resté pris sans être ni remis ni rendu ?',
     owner: 'manager',
@@ -140,6 +154,8 @@ export const OPS_SIGNALS: readonly SignalDefinition[] = [
   {
     id: 'residual_risk',
     layer: 'idempotence',
+    tab: 'security',
+    filterableBy: [],
     label: 'Effets qui peuvent se répéter',
     question: 'Quels effets ne sont pas encore protégés contre une double exécution ?',
     owner: 'developer',

@@ -1,11 +1,8 @@
-import type { ObservabilityFacts } from '../ports/observability-facts.repository';
-import type { SignalDefinition, SignalReading } from '../value-objects/signal';
+import type { SignalReading } from '../value-objects/signal';
 import { judge } from './signal-stats';
-import { within } from './signal-readings-service';
+import { within, type Readings } from './reading-kit';
 
 const HOUR = 3_600_000;
-
-type Def = (id: string) => SignalDefinition;
 
 function hoursSince(at: number | null, now: number): number | null {
   return at === null ? null : Math.round(((now - at) / HOUR) * 10) / 10;
@@ -18,12 +15,8 @@ function latest<T extends { at: number }>(items: readonly T[]): T | null {
   );
 }
 
-export function opsReadings(
-  facts: ObservabilityFacts,
-  context: { now: number; deploymentCommit: string | null },
-  def: Def,
-): SignalReading[] {
-  const { now } = context;
+export const opsReadings: Readings = (facts, ctx, def) => {
+  const { now } = ctx;
   const lastHealth = latest(facts.health);
   const cronAt = latest([...facts.health, ...facts.dispatch])?.at ?? null;
   const down = lastHealth ? lastHealth.links.filter((l) => !l.ok).length : null;
@@ -33,7 +26,7 @@ export function opsReadings(
   const lastDispatch = latest(facts.dispatch);
   const eventAge = hoursSince(facts.lastSlackEventAt, now);
   const cronAge = hoursSince(cronAt, now);
-  return [
+  const readings: SignalReading[] = [
     {
       id: 'last_slack_event',
       state: judge(eventAge, 1, def('last_slack_event')),
@@ -48,9 +41,9 @@ export function opsReadings(
     },
     {
       id: 'deployment_commit',
-      state: context.deploymentCommit ? 'ok' : 'not_measured',
-      value: context.deploymentCommit ? context.deploymentCommit.slice(0, 7) : null,
-      n: context.deploymentCommit ? 1 : 0,
+      state: ctx.deploymentCommit ? 'ok' : 'not_measured',
+      value: ctx.deploymentCommit ? ctx.deploymentCommit.slice(0, 7) : null,
+      n: ctx.deploymentCommit ? 1 : 0,
     },
     {
       id: 'model_health',
@@ -106,4 +99,5 @@ export function opsReadings(
       n: 5,
     },
   ];
-}
+  return readings;
+};

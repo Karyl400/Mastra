@@ -1,0 +1,98 @@
+import type { SignalDefinition } from '../value-objects/signal';
+
+const RUNS = ["audit_logs (action='AGENT_RUN')"];
+
+export const OVERVIEW_SIGNALS: readonly SignalDefinition[] = [
+  {
+    id: 'slo_answers',
+    layer: 'service',
+    tab: 'overview',
+    filterableBy: ['agent', 'link', 'surface'],
+    label: 'Répond',
+    question: 'Quelle part des messages reçoit une réponse sans échec technique ?',
+    owner: 'manager',
+    frequency: 'per_message',
+    window: '7d',
+    unit: 'percent',
+    minSample: 20,
+    thresholds: {
+      warn: 95,
+      critical: 85,
+      direction: 'below',
+      justification:
+        'Objectif : 19 réponses sur 20. En dessous de 85 %, une personne sur sept voit une panne chaque semaine.',
+    },
+    persistence: 1,
+    action: 'Ouvrir l’onglet Fiabilité : maillon tombé ou quota.',
+    source: { from: RUNS },
+  },
+  {
+    id: 'slo_fast',
+    layer: 'service',
+    tab: 'overview',
+    filterableBy: ['agent', 'link', 'surface'],
+    label: 'Vite',
+    question: 'Quelle part des réponses arrive en moins de 15 s ?',
+    owner: 'manager',
+    frequency: 'per_message',
+    window: '7d',
+    unit: 'percent',
+    minSample: 20,
+    thresholds: {
+      warn: 90,
+      critical: 75,
+      direction: 'below',
+      justification:
+        '15 s est le seuil d’attention de `latency_e2e` ; 9 sur 10 dessous est tenable avec le repli Mistral.',
+    },
+    persistence: 1,
+    action: 'Ouvrir l’onglet Latence : maillon et étapes des runs lents.',
+    source: { from: RUNS },
+  },
+  {
+    id: 'slo_honest',
+    layer: 'service',
+    tab: 'overview',
+    filterableBy: ['agent', 'link', 'surface'],
+    label: 'Ne ment pas',
+    question: 'Quelle part des réponses n’a ni démenti ni entité non ancrée ?',
+    owner: 'manager',
+    frequency: 'per_message',
+    window: '7d',
+    unit: 'percent',
+    minSample: 20,
+    thresholds: {
+      warn: 95,
+      critical: 85,
+      direction: 'below',
+      justification:
+        'Un démenti est un mensonge attrapé ; au-delà d’un sur vingt, la confiance s’use.',
+    },
+    persistence: 1,
+    action: 'Ouvrir l’onglet Qualité : quelle famille domine.',
+    source: { from: RUNS },
+  },
+  {
+    id: 'slo_right_agent',
+    layer: 'service',
+    tab: 'overview',
+    filterableBy: ['agent', 'link', 'surface'],
+    label: 'Bon agent',
+    question: 'Quelle part des messages est servie par le bon agent du premier coup ?',
+    owner: 'manager',
+    frequency: 'per_message',
+    window: '7d',
+    unit: 'percent',
+    minSample: 20,
+    thresholds: {
+      warn: 90,
+      critical: 80,
+      direction: 'below',
+      justification:
+        'Les deux réponses les plus fausses de la campagne du 2026-08-11 venaient d’un mauvais aiguillage.',
+    },
+    persistence: 1,
+    action: 'Ouvrir l’onglet Routage : palier et matrice.',
+    source: { from: RUNS },
+  },
+];

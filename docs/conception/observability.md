@@ -63,7 +63,7 @@ usage dit que les deux premiers maillons sont tombés.
 
 ## `features/observability/domain/services/signal-readings-service.ts`
 
-**Avant `export function serviceReadings(`**
+**Avant `export const serviceReadings: Readings = (`**
 
 Les lignes `AGENT_RUN` écrites **avant le 2026-11-06** n'ont pas de `servedLink` : la valeur est
 `null`, et elles ne comptent **pas** comme « illisibles ». Elles sont illisibles pour la question
