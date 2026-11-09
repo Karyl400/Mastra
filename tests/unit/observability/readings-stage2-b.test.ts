@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
 
+import { parseFilters } from '../../../src/features/observability/domain/services/fact-filters';
 import { buildObservabilitySnapshot } from '../../../src/features/observability/domain/services/observability-snapshot';
 import { emptyFacts, NOW, runFact } from '../../helpers/observability-facts';
 import type { ObservabilityFacts } from '../../../src/features/observability/domain/ports/observability-facts.repository';
 
 const DAY = 86_400_000;
+const HOURS = 3_600_000 * 8;
 
 function snap(
   facts: ObservabilityFacts,
@@ -133,5 +135,46 @@ describe('instantané filtré', () => {
     expect(health.unfiltered).toEqual(['agent']);
     const answers = s.signals.find((x) => x.definition.id === 'runs_by_surface')!.reading;
     expect(answers.unfiltered).toBeUndefined();
+  });
+});
+
+describe('correctifs du tour 1', () => {
+  const old = { toolCalls: null, toolSpans: null, stage2: false, threadKey: null };
+  it('outils jamais appelés : lignes anciennes → non mesuré', () => {
+    expect(reading(emptyFacts({ runs: [runFact(old)] }), 'tools_never_called').state).toBe(
+      'not_measured',
+    );
+    expect(reading(emptyFacts(), 'tools_never_called').state).toBe('no_data_yet');
+  });
+
+  it('available.links ne porte que des valeurs acceptées par parseFilters', () => {
+    const s = snap(emptyFacts({ runs: [runFact({ servedLink: 'google' })] }));
+    expect(s.available.links).toContain('gemini');
+    expect(parseFilters({ link: s.available.links[0] }, []).ok).toBe(true);
+  });
+
+  it('dérive : n compte les lignes portant la valeur', () => {
+    const side = (offset: number) =>
+      Array.from({ length: 20 }, (_, i) =>
+        runFact({ at: NOW - offset - i * HOURS, inputTokens: i < 3 ? 100 : null }),
+      );
+    const r = reading(emptyFacts({ runs: [...side(0), ...side(7 * DAY)] }), 'drift_tokens');
+    expect(r.state).toBe('insufficient_sample');
+    expect(r.n).toBe(3);
+  });
+
+  it('la détresse masquée ne se déduit pas de la valeur', () => {
+    const facts = emptyFacts({
+      shortCircuits: [
+        { at: NOW - 1000, kind: 'distress', surface: 'dm', durationMs: 5 },
+        { at: NOW - 2000, kind: 'bare_greeting', surface: 'dm', durationMs: 5 },
+      ],
+    });
+    const r = reading(facts, 'short_circuit_kinds');
+    const visible = Object.values(r.breakdown ?? {}).filter(
+      (v) => typeof v === 'number',
+    ) as number[];
+    expect(Number(r.value) - visible.reduce((a, b) => a + b, 0)).toBe(0);
+    expect(r.detail).toEqual({ masked: 'oui' });
   });
 });

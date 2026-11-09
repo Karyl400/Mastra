@@ -1,4 +1,14 @@
-import { countBy, inWindow, judged, share, stage2Reading, type Readings } from './reading-kit';
+import type { ShortCircuitFact } from '../ports/observability-facts.repository';
+import type { SignalReading } from '../value-objects/signal';
+import {
+  countBy,
+  type Def,
+  inWindow,
+  judged,
+  share,
+  stage2Reading,
+  type Readings,
+} from './reading-kit';
 
 const PRIVATE_KINDS: ReadonlySet<string> = new Set(['distress']);
 const PRIVACY_FLOOR = 3;
@@ -10,6 +20,16 @@ function masked(counts: Record<string, number>): Record<string, number | string>
       PRIVATE_KINDS.has(k) && v < PRIVACY_FLOOR ? 'moins de 3' : v,
     ]),
   );
+}
+
+function kindsReading(def: Def, shorts: readonly ShortCircuitFact[]): SignalReading {
+  const counts = countBy(shorts, (s) => s.kind);
+  const hidden = Object.entries(counts).some(([k, v]) => PRIVATE_KINDS.has(k) && v < PRIVACY_FLOOR);
+  const visible = shorts.filter((s) => !(hidden && PRIVATE_KINDS.has(s.kind))).length;
+  return judged(def, 'short_circuit_kinds', visible, visible, {
+    breakdown: masked(counts),
+    ...(hidden ? { detail: { masked: 'oui' } } : {}),
+  });
 }
 
 export const reliabilityReadings: Readings = (facts, ctx, def) => {
@@ -44,8 +64,6 @@ export const reliabilityReadings: Readings = (facts, ctx, def) => {
       share(shorts.length, shorts.length + runs.length),
       shorts.length + runs.length,
     ),
-    judged(def, 'short_circuit_kinds', shorts.length, shorts.length, {
-      breakdown: masked(countBy(shorts, (s) => s.kind)),
-    }),
+    kindsReading(def, shorts),
   ];
 };

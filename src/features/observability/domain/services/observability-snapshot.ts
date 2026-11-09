@@ -90,7 +90,9 @@ export function buildObservabilitySnapshot(
     filters,
     available: {
       agents: presentValues(facts.runs.map((r) => r.agentId)),
-      links: presentValues(facts.runs.map((r) => r.servedLink)),
+      links: presentValues(facts.runs.map((r) => r.servedLink)).map((l) =>
+        l === 'google' ? 'gemini' : l,
+      ),
     },
     facts: {
       read: facts.read,

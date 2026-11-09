@@ -10,14 +10,26 @@ interface Halves {
   readonly early: RunFact[];
   readonly late: RunFact[];
 }
+type Pick = (r: RunFact) => number | null;
 type Compare = (a: readonly RunFact[], b: readonly RunFact[]) => number | null;
 
 function slice(runs: readonly RunFact[], now: number, fromDays: number, toDays: number): RunFact[] {
   return runs.filter((r) => r.at > now - fromDays * DAY && r.at <= now - toDays * DAY);
 }
 
-function stateOf(def: Def, id: string, value: number | null, halves: Halves): SignalState {
-  const n = Math.min(halves.current.length, halves.previous.length);
+function sampleSize(halves: Halves, pick: Pick | null): number {
+  const count = (runs: readonly RunFact[]) => (pick ? nums(runs, pick).length : runs.length);
+  return Math.min(count(halves.current), count(halves.previous));
+}
+
+function stateOf(
+  def: Def,
+  id: string,
+  value: number | null,
+  halves: Halves,
+  pick: Pick | null,
+): SignalState {
+  const n = sampleSize(halves, pick);
   if (halves.current.length + halves.previous.length === 0) {
     return 'no_data_yet';
   }
@@ -38,16 +50,17 @@ function driftReading(
   compare: Compare,
   halves: Halves,
   effect: Record<string, number | null>,
+  pick: Pick | null,
 ): SignalReading {
   const value = compare(halves.current, halves.previous);
-  const state = stateOf(def, id, value, halves);
+  const state = stateOf(def, id, value, halves, pick);
   const flagged = state === 'warn' || state === 'critical';
   const lasting = !flagged || persists(def, id, compare, halves);
   return {
     id,
     state: lasting ? state : 'ok',
     value,
-    n: Math.min(halves.current.length, halves.previous.length),
+    n: sampleSize(halves, pick),
     detail: { ...effect, persistent: lasting ? 'oui' : 'non' },
   };
 }
@@ -77,12 +90,26 @@ export const driftReadings: Readings = (facts, ctx, def) => {
       countBy(b, (r) => r.agentId),
     );
   return [
-    driftReading(def, 'drift_agent_mix', mix, halves, {}),
-    driftReading(def, 'drift_latency', ks(duration), halves, {
-      medianShiftMs: medianShift(halves, duration),
-    }),
-    driftReading(def, 'drift_tokens', ks(tokens), halves, {
-      medianShiftTokens: medianShift(halves, tokens),
-    }),
+    driftReading(def, 'drift_agent_mix', mix, halves, {}, null),
+    driftReading(
+      def,
+      'drift_latency',
+      ks(duration),
+      halves,
+      {
+        medianShiftMs: medianShift(halves, duration),
+      },
+      duration,
+    ),
+    driftReading(
+      def,
+      'drift_tokens',
+      ks(tokens),
+      halves,
+      {
+        medianShiftTokens: medianShift(halves, tokens),
+      },
+      tokens,
+    ),
   ];
 };

@@ -1,14 +1,6 @@
 import { allWiredTools, isActingTool } from '../../../../shared/agent-capabilities';
 import type { ToolSpanFact } from '../ports/observability-facts.repository';
-import {
-  countBy,
-  inWindow,
-  judged,
-  nums,
-  share,
-  stage2Reading,
-  type Readings,
-} from './reading-kit';
+import { countBy, inWindow, DAY, nums, share, stage2Reading, type Readings } from './reading-kit';
 import { percentile } from './signal-stats';
 
 export const toolReadings: Readings = (facts, ctx, def) => {
@@ -19,8 +11,10 @@ export const toolReadings: Readings = (facts, ctx, def) => {
   const calls = called.flatMap((r) => [...(r.toolCalls ?? [])]);
   const acting = calls.filter(isActingTool).length;
   const perTurn = nums(called, (r) => r.toolCalls?.length ?? null);
+  const window14 = facts.runs.filter((r) => r.at >= ctx.now - 14 * DAY && r.at <= ctx.now);
+  const carrying = window14.filter((r) => r.toolCalls !== null || r.toolSpans !== null);
   const seen = new Set(
-    facts.runs.flatMap((r) => [...(r.toolCalls ?? []), ...(r.toolSpans ?? []).map((s) => s.tool)]),
+    carrying.flatMap((r) => [...(r.toolCalls ?? []), ...(r.toolSpans ?? []).map((s) => s.tool)]),
   );
   const wired = allWiredTools();
   const never = wired.filter((t) => !seen.has(t));
@@ -58,8 +52,15 @@ export const toolReadings: Readings = (facts, ctx, def) => {
       breakdown: { agir: acting, lire: calls.length - acting },
     }),
     stage2Reading(def, 'tools_per_turn', percentile(perTurn, 95), perTurn.length, runs.length),
-    judged(def, 'tools_never_called', never.length, wired.length, {
-      detail: { never: never.join(', ') },
-    }),
+    stage2Reading(
+      def,
+      'tools_never_called',
+      window14.length === 0 ? null : never.length,
+      carrying.length,
+      window14.length,
+      {
+        detail: { never: never.join(', ') },
+      },
+    ),
   ];
 };
