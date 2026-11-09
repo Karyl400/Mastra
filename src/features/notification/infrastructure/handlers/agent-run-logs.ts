@@ -63,3 +63,30 @@ export function readInputTokens(response: unknown): number | null {
   const usage = (response as { usage?: { inputTokens?: unknown } }).usage;
   return typeof usage?.inputTokens === 'number' ? usage.inputTokens : null;
 }
+
+export function readCachedInputTokens(response: unknown): number | null {
+  const usage = (
+    response as {
+      usage?: { cachedInputTokens?: unknown; inputTokenDetails?: { cacheReadTokens?: unknown } };
+    }
+  ).usage;
+  const cached = usage?.cachedInputTokens ?? usage?.inputTokenDetails?.cacheReadTokens;
+  return typeof cached === 'number' ? cached : null;
+}
+
+export function readToolResultsText(response: unknown): string | null {
+  const trace = response as { toolResults?: unknown; steps?: unknown } | undefined;
+  const steps = Array.isArray(trace?.steps) ? trace.steps : [];
+  const results = [
+    trace?.toolResults,
+    ...steps.map((step) => (step as { toolResults?: unknown } | null)?.toolResults),
+  ].filter((value) => Array.isArray(value) && value.length > 0);
+  if (results.length === 0) {
+    return null;
+  }
+  try {
+    return JSON.stringify(results);
+  } catch {
+    return null;
+  }
+}

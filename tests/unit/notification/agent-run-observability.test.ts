@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest';
 
-import { describeAgentRun } from '../../../src/features/notification/infrastructure/handlers/agent-run-audit';
+import {
+  describeAgentRun,
+  type ObservedTurn,
+} from '../../../src/features/notification/infrastructure/handlers/agent-run-audit';
+import {
+  readCachedInputTokens,
+  readToolResultsText,
+} from '../../../src/features/notification/infrastructure/handlers/agent-run-logs';
+import { makeSlackHandler, makeGeneratingMastra } from '../../helpers/slack-handler';
 import { measureTurn } from '../../../src/features/notification/infrastructure/handlers/agent-turn-timings';
 import { startProgress } from '../../../src/features/notification/infrastructure/providers/slack-progress';
 import { AUDIT_ACTIONS } from '../../../src/shared/audit-actions';
@@ -102,4 +110,84 @@ describe('startProgress.postedAt', () => {
     const handle = await startProgress(client, { channel: 'D1' });
     expect(await handle.postedAt).toBeUndefined();
   });
+});
+
+const OBSERVED: ObservedTurn = {
+  route: { agentId: 'knowledgeAgent', tier: 'topic', requiredTool: 'findExpertise' },
+  threadKey: 'a1b2c3d4e5',
+  turn: {
+    failedLinks: [{ link: 'groq', status: 429, kind: 'quota' }],
+    toolSpans: [{ tool: 'findExpertise', durationMs: 40, outcome: 'ok' }],
+  },
+  cachedInputTokens: 1024,
+  ungrounded: { checked: 2, missing: 1 },
+  surface: 'dm',
+  accessLevel: 'readonly',
+};
+
+describe('describeAgentRun — étape 2', () => {
+  it('écrit les faits observés, sans aucun texte', () => {
+    const { details } = describeAgentRun({ ...base, observed: OBSERVED });
+    expect(details).toMatchObject({
+      route: { tier: 'topic', requiredTool: 'findExpertise' },
+      threadKey: 'a1b2c3d4e5',
+      failedLinks: [{ link: 'groq', status: 429, kind: 'quota' }],
+      toolSpans: [{ tool: 'findExpertise', durationMs: 40, outcome: 'ok' }],
+      cachedInputTokens: 1024,
+      ungrounded: { checked: 2, missing: 1 },
+      surface: 'dm',
+      accessLevel: 'readonly',
+    });
+    expect(Object.keys(details)).not.toEqual(
+      expect.arrayContaining(['text', 'content', 'body', 'prompt', 'email', 'user']),
+    );
+  });
+
+  it('sans observation, aucune clé de l’étape 2 n’apparaît', () => {
+    const { details } = describeAgentRun(base);
+    expect(details).not.toHaveProperty('threadKey');
+  });
+});
+
+describe('lecteurs de réponse', () => {
+  it('cachedInputTokens : forme v5, forme v6, absent', () => {
+    expect(readCachedInputTokens({ usage: { cachedInputTokens: 10 } })).toBe(10);
+    expect(readCachedInputTokens({ usage: { inputTokenDetails: { cacheReadTokens: 7 } } })).toBe(7);
+    expect(readCachedInputTokens({ usage: {} })).toBeNull();
+  });
+
+  it('readToolResultsText : résultats du tour, ou null sans outil', () => {
+    expect(readToolResultsText({ toolResults: [{ result: { a: 1 } }] })).toContain('"a":1');
+    expect(readToolResultsText({ steps: [{ toolResults: [{ result: 'x' }] }] })).toContain('x');
+    expect(readToolResultsText({ toolResults: [], steps: [] })).toBeNull();
+  });
+});
+
+it('un tour réel écrit route, threadKey, surface et ungrounded dans AGENT_RUN', async () => {
+  const entries: { action: string; details?: Record<string, unknown> }[] = [];
+  const { mastra } = makeGeneratingMastra('Voilà.');
+  const harness = makeSlackHandler({
+    mastra,
+    auditSink: async (entry: { action: string; details?: Record<string, unknown> }) => {
+      entries.push(entry);
+    },
+  });
+  await harness.handler.handleMessage({
+    type: 'message',
+    user: 'U0BJBDGTJUD',
+    text: 'génère le guide en PDF',
+    channel: 'D0MOCKDM01',
+    channel_type: 'im',
+    ts: '1700000000.001400',
+  });
+  await new Promise((r) => setTimeout(r, 0));
+  const run = entries.find((e) => e.action === 'AGENT_RUN');
+  expect(run?.details).toMatchObject({
+    route: { tier: 'topic', requiredTool: 'generateDocument' },
+    surface: 'dm',
+    ungrounded: { checked: 0, missing: 0 },
+    failedLinks: [],
+    toolSpans: [],
+  });
+  expect(run?.details?.threadKey).toMatch(/^[0-9a-f]{10}$/);
 });

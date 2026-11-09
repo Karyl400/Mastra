@@ -25,10 +25,16 @@ import { auditAgentRun } from './agent-run-audit';
 import {
   logResponseShape,
   logSanitizerVerdicts,
+  readCachedInputTokens,
   readInputTokens,
   readOutputTokens,
   readSteps,
+  readToolResultsText,
 } from './agent-run-logs';
+import { callAgentModel } from './agent-model-call';
+import { explainRoute } from '../../domain/services/agent-routing';
+import { threadKey } from '../../../../shared/observability/turn-recorder';
+import { countUngroundedEntities } from '../../../../shared/observability/ungrounded-entities';
 import { requalifyClaims } from './claim-requalification';
 import { composeAnswer } from './response-notices';
 import { readServedModelId } from '../../../../shared/llm/served-by';
@@ -55,6 +61,8 @@ async function routeAndResolve(
 
   const stickyAgentId = history.at(-1)?.agentId;
   const agentId = self.routeToAgent(text, stickyAgentId);
+  const explanation = explainRoute(text, stickyAgentId);
+  state.route = explanation.agentId === agentId ? explanation : null;
   state.agentId = agentId;
   logger.info('Routing to agent', {
     agentId,
@@ -97,6 +105,7 @@ type ServedReport = Omit<
   | 'servedBy'
   | 'outputTokens'
   | 'timings'
+  | 'observed'
 >;
 
 async function reportServed(
@@ -104,10 +113,20 @@ async function reportServed(
   ctx: AgentPipelineContext,
   state: AgentTurnState,
   response: unknown,
+  answer: string,
   report: ServedReport,
 ): Promise<void> {
   reportAgentTurn(self, {
     ...report,
+    observed: {
+      route: state.route ?? null,
+      threadKey: threadKey(ctx.conversationId),
+      turn: state.turn ?? null,
+      cachedInputTokens: readCachedInputTokens(response),
+      ungrounded: countUngroundedEntities(answer, readToolResultsText(response)),
+      surface: ctx.isDirectMessage ? 'dm' : 'channel',
+      accessLevel: ctx.accessLevel ?? null,
+    },
     user: ctx.user,
     channel: ctx.channel,
     conversationId: ctx.conversationId,
@@ -195,7 +214,7 @@ async function publishAnswer(
     }),
   );
 
-  await reportServed(self, ctx, state, response, {
+  await reportServed(self, ctx, state, response, answer, {
     agentId,
     redacted: safeOutput.redacted.length,
     durationMs,
@@ -262,20 +281,20 @@ export async function runAgentTurn(
     accessLevel: ctx.accessLevel,
   });
 
-  state.modelStartedAt = Date.now();
-  const response = await agent.generate(
-    buildMessages(self, history, safeInput, {
-      agentId,
-      slackUserId: user,
-      identity,
-      pinnedFacts,
-    }),
-    {
-      requestContext,
-      ...agentCallBounds(ctx.deadline, Date.now()),
-    },
+  const response = await callAgentModel(state, () =>
+    agent.generate(
+      buildMessages(self, history, safeInput, {
+        agentId,
+        slackUserId: user,
+        identity,
+        pinnedFacts,
+      }),
+      {
+        requestContext,
+        ...agentCallBounds(ctx.deadline, Date.now()),
+      },
+    ),
   );
-  state.modelEndedAt = Date.now();
 
   return publishAnswer(self, ctx, state, {
     agentId,

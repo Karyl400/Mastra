@@ -1,3 +1,5 @@
+import type { RouteExplanation } from '../../domain/services/agent-routing';
+import type { TurnSnapshot } from '../../../../shared/observability/turn-recorder';
 import type { WebClient } from '@slack/web-api';
 import type { LRUCache } from 'lru-cache';
 import type { Mastra } from '@mastra/core';
@@ -81,6 +83,8 @@ export interface AgentTurnState {
   modelStartedAt?: number;
   modelEndedAt?: number;
   postStartedAt?: number;
+  route?: RouteExplanation | null;
+  turn?: TurnSnapshot;
 }
 
 export interface MessageContext {
