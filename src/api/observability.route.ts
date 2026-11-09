@@ -1,11 +1,9 @@
 import { registerApiRoute } from '@mastra/core/server';
 
 import { DrizzleObservabilityFactsRepository } from '../features/observability/infrastructure/repositories/drizzle-observability-facts.repository';
-import { buildObservabilitySnapshot } from '../features/observability/domain/services/observability-snapshot';
 import type { ObservabilityFactsRepository } from '../features/observability/domain/ports/observability-facts.repository';
-import { logger } from '../shared/logger';
-import { authorizeDashboard } from './dashboard.route';
 import { OBSERVABILITY_PAGE } from './observability-page';
+import { serveSignals } from './observability-serve';
 
 export const OBSERVABILITY_PATH = '/observability';
 
@@ -49,31 +47,20 @@ export const observabilitySignalsRoute = registerApiRoute(OBSERVABILITY_SIGNALS_
     tags: ['observability'],
     responses: {
       200: { description: 'Instantané' },
+      400: { description: 'Filtre inconnu' },
       401: { description: 'Jeton absent ou faux' },
       503: { description: 'DASHBOARD_TOKEN non configuré' },
     },
   },
   handler: async (c) => {
-    const verdict = authorizeDashboard(c.req.header('authorization'), process.env.DASHBOARD_TOKEN);
-    if (!verdict.ok) {
-      logger.warn('Observabilité refusée', { reason: verdict.reason });
-      return c.json({ ok: false, reason: verdict.reason }, verdict.status);
-    }
-    const now = new Date();
-    try {
-      const facts = await getRepository().readFacts(now);
-      return c.json({
-        ok: true,
-        at: now.toISOString(),
-        unreadableTables: facts.unreadableTables,
-        ...buildObservabilitySnapshot(facts, {
-          now: now.getTime(),
-          deploymentCommit: readDeploymentCommit(),
-        }),
-      });
-    } catch (error) {
-      logger.error('Lecture de l’observabilité impossible', { error });
-      return c.json({ ok: false, reason: 'facts_unavailable' }, 503);
-    }
+    const result = await serveSignals({
+      authorization: c.req.header('authorization'),
+      token: process.env.DASHBOARD_TOKEN,
+      query: c.req.query(),
+      now: new Date(),
+      repository: getRepository(),
+      deploymentCommit: readDeploymentCommit(),
+    });
+    return c.json(result.body, result.status, { 'cache-control': 'no-store' });
   },
 });
