@@ -25,6 +25,25 @@ describe('explainRoute', () => {
     expect(explainRoute('bonjour tout le monde').requiredTool).toBeNull();
   });
 
+  it('le palier structural exige le jeton de canal dans le texte', () => {
+    const keywordOnly = explainRoute('résume ce qui s’est dit hier');
+    expect(keywordOnly.agentId).toBe('knowledgeAgent');
+    expect(keywordOnly.tier).toBe('topic');
+    expect(explainRoute('résume <#C0BMLKC4S5T|kisso-hq>').tier).toBe('structural');
+  });
+
+  it('une invitation à un canal porte inviteToChannel', () => {
+    const route = explainRoute('ajoute Ridwane à <#C0BP3RCLLA1|engineering-chat>');
+    expect(route.tier).toBe('channel_invite');
+    expect(route.requiredTool).toBe('inviteToChannel');
+  });
+
+  it('un rappel programmé porte scheduleReminder', () => {
+    expect(explainRoute('rappelle-moi jeudi de relire le guide').requiredTool).toBe(
+      'scheduleReminder',
+    );
+  });
+
   it('le collant ne revendique un outil que s’il le porte', () => {
     const route = explainRoute('envoie-le par email', 'onboardingOrchestrator');
     expect(route.tier).toBe('sticky');

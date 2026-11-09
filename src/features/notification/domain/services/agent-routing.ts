@@ -243,10 +243,10 @@ function routeFromSticky(
   return { agentId: topic.agentId, tier: 'sticky_overridden', requiredTool: topic.requiredTool };
 }
 
-function routeFromTopic(topic: TopicBand): RouteExplanation {
+function routeFromTopic(topic: TopicBand, lowerText: string): RouteExplanation {
   return {
     agentId: topic.agentId,
-    tier: topic.pattern === CHANNEL_TOKEN_PATTERN ? 'structural' : 'topic',
+    tier: CHANNEL_TOKEN_PATTERN.test(lowerText) ? 'structural' : 'topic',
     requiredTool: topic.requiredTool,
   };
 }
@@ -279,7 +279,7 @@ export function explainRoute(text: string, stickyAgentId?: string): RouteExplana
   }
 
   if (topic) {
-    return routeFromTopic(topic);
+    return routeFromTopic(topic, lowerText);
   }
 
   return { agentId: DEFAULT_AGENT_ID, tier: 'default', requiredTool: null };
