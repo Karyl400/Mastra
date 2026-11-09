@@ -173,3 +173,26 @@ describe('makeModelChain — journalisation de la chaîne complète des échecs'
     expect(errorSpy).not.toHaveBeenCalled();
   });
 });
+
+describe('withChainFailureLogging → failedLinks', () => {
+  it('un 429 sur Groq pousse une entrée quota, sans message', async () => {
+    const { withChainFailureLogging } = await import('../../../src/shared/llm/model-fallback');
+    const { runInTurn } = await import('../../../src/shared/observability/turn-recorder');
+    const failing = {
+      doGenerate: async () => {
+        throw Object.assign(new Error('Rate limit: prompt « secret »'), { statusCode: 429 });
+      },
+    };
+    const model = withChainFailureLogging(failing, {
+      chainId: 'groq/openai/gpt-oss-120b',
+      provider: 'groq',
+      modelId: 'openai/gpt-oss-120b',
+    });
+    const outcome = await runInTurn(async () => {
+      await model.doGenerate().catch(() => undefined);
+      return 'servi par le maillon suivant';
+    });
+    expect(outcome.turn.failedLinks).toEqual([{ link: 'groq', status: 429, kind: 'quota' }]);
+    expect(JSON.stringify(outcome.turn)).not.toContain('secret');
+  });
+});

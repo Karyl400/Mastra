@@ -4,6 +4,8 @@ import { createMistral } from '@ai-sdk/mistral';
 import type { ModelWithRetries } from '@mastra/core/agent';
 import { logger as sharedLogger } from '../logger';
 import { errorMessage } from '../errors';
+import { recordFailedLink } from '../observability/turn-recorder';
+import { classifyLinkFailure } from '../observability/link-failure';
 
 export const DEFAULT_GEMINI_MODEL_ID = 'gemini-3.5-flash';
 
@@ -68,6 +70,7 @@ export function withChainFailureLogging<M extends object>(
                   ? (error as { statusCode?: unknown }).statusCode
                   : undefined,
             });
+            recordFailedLink({ link: meta.provider, ...classifyLinkFailure(error) });
             throw error;
           });
       }
