@@ -17,6 +17,7 @@ import { slackInterviewConfirmationPresenter } from '../features/recruitment/inf
 import type { DigestDeliveryPort } from '../features/knowledge/domain/ports/digest-delivery.port';
 import { DocumentType } from '../shared/types';
 import { logger } from '../shared/logger';
+import { timeTools } from '../shared/observability/tool-timing';
 import type { RuntimeDependencies } from './runtime-dependencies';
 
 function makeChannelDigestDelivery(
@@ -134,7 +135,7 @@ export function buildAgentTools(deps: RuntimeDependencies) {
     directoryRepo,
   });
 
-  return {
+  return timeTools({
     findEmployeeByEmail,
     findPersonByName,
     getEmployeeProfile,
@@ -150,5 +151,5 @@ export function buildAgentTools(deps: RuntimeDependencies) {
     listChannels,
     scheduleCandidateInterview,
     inviteToChannel: makeInviteToChannel(slackWorkspace),
-  };
+  });
 }
