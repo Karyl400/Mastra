@@ -1,84 +1,109 @@
+import { OBSERVABILITY_CHARTS } from './observability-charts.script';
+import { OBSERVABILITY_TABS } from './observability-tabs.script';
+
 export const OBSERVABILITY_SCRIPT = String.raw`(function () {
-  var LAYERS = [['service', 'Service'], ['freshness', 'Fraîcheur'], ['health', 'Santé'], ['idempotence', 'Idempotence et reprises']];
   var STATES = { ok: 'ok', warn: 'attention', critical: 'critique', insufficient_sample: 'échantillon insuffisant', no_data_yet: 'rien encore', not_measured: 'non mesuré' };
-  var UNITS = { ms: ' ms', percent: ' %', count: '', per_day: ' / jour', hours: ' h', ratio: ' KO', text: '' };
+  var UNITS = { ms: ' ms', percent: ' %', count: '', per_day: ' / jour', hours: ' h', ratio: '', text: '', usd: ' $' };
+  var LINK_LABELS = { google: 'gemini' };
   var KEY = 'marcel-observability-token';
   var $ = function (id) { return document.getElementById(id); };
+  var last = null;
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
-
-  function spark(series) {
-    if (!series) { return ''; }
-    var vals = series.map(function (p) { return p.value; });
-    var max = Math.max.apply(null, vals.filter(function (v) { return v !== null; }).concat([1]));
-    var pts = series.map(function (p, i) {
-      return p.value === null ? null : (i * 100 / (series.length - 1)) + ',' + (28 - p.value / max * 26);
-    }).filter(Boolean).join(' ');
-    return '<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="' + pts + '"/></svg>';
+${OBSERVABILITY_CHARTS}
+${OBSERVABILITY_TABS}
+  function readHash() {
+    var raw = location.hash.replace(/^#/, '');
+    var parts = raw.split('?');
+    var tab = TABS.some(function (t) { return t[0] === parts[0]; }) ? parts[0] : 'overview';
+    var filters = { window: '7d', agent: 'all', link: 'all', surface: 'all' };
+    (parts[1] || '').split('&').forEach(function (pair) {
+      var kv = pair.split('=');
+      if (kv[0] in filters && kv[1]) { filters[kv[0]] = decodeURIComponent(kv[1]); }
+    });
+    return { tab: tab, filters: filters };
   }
 
-  function hist(h) {
-    if (!h) { return ''; }
-    var max = Math.max.apply(null, h.map(function (b) { return b.count; }).concat([1]));
-    return '<div class="hist" title="≤2 s, ≤5 s, ≤10 s, ≤15 s, ≤25 s, au-delà">' + h.map(function (b) {
-      return '<span style="height:' + (b.count / max * 100) + '%"></span>';
-    }).join('') + '</div>';
+  function writeHash(tab, filters) {
+    var q = Object.keys(filters).filter(function (k) { return filters[k] !== 'all' && !(k === 'window' && filters[k] === '7d'); })
+      .map(function (k) { return k + '=' + encodeURIComponent(filters[k]); }).join('&');
+    location.hash = tab + (q ? '?' + q : '');
   }
 
-  function card(s) {
-    var d = s.definition, r = s.reading;
-    var value = r.value === null ? '—' : esc(r.value) + (UNITS[d.unit] || '');
-    var detail = r.detail ? Object.keys(r.detail).map(function (k) { return esc(k) + ' ' + esc(r.detail[k] === null ? '—' : r.detail[k]); }).join(' · ') : '';
-    var t = d.thresholds;
-    var src = d.source.from ? d.source.from.join(' · ') : d.source.notMeasured;
-    return '<div class="card ' + r.state + '">'
-      + '<div class="label">' + esc(d.label) + ' — ' + esc(STATES[r.state]) + '</div>'
-      + '<div class="value">' + value + '</div>'
-      + '<div class="n">n = ' + r.n + ' · fenêtre ' + esc(d.window) + '</div>'
-      + (detail ? '<div class="detail">' + detail + '</div>' : '')
-      + hist(r.histogram) + spark(r.series)
-      + '<details><summary>Fiche</summary>'
-      + '<p><b>Question</b> : ' + esc(d.question) + '</p>'
-      + (t ? '<p><b>Seuils</b> : attention ' + esc(t.warn) + (t.critical !== undefined ? ', critique ' + esc(t.critical) : '') + ' — ' + esc(t.justification) + '</p>' : '')
-      + '<p><b>Si rouge</b> : ' + esc(d.action) + '</p>'
-      + '<p><b>Propriétaire</b> : ' + esc(d.owner) + ' · <b>Source</b> : ' + esc(src) + '</p>'
-      + '</details></div>';
+  function fillSelect(id, values, current, label) {
+    var sel = $(id);
+    var opts = ['all'].concat(values);
+    if (opts.indexOf(current) === -1) { opts.push(current); }
+    sel.innerHTML = opts.map(function (v) {
+      return '<option value="' + esc(v) + '"' + (v === current ? ' selected' : '') + '>' + esc(v === 'all' ? 'tous' : (label[v] || v)) + '</option>';
+    }).join('');
   }
 
   function render(data) {
-    var counts = {};
-    data.signals.forEach(function (s) { counts[s.reading.state] = (counts[s.reading.state] || 0) + 1; });
-    $('band').innerHTML = Object.keys(STATES).filter(function (k) { return counts[k]; }).map(function (k) {
-      return '<span>' + esc(STATES[k]) + ' : ' + counts[k] + '</span>';
+    var h = readHash();
+    var badges = tabBadges(data);
+    $('tabs').innerHTML = TABS.map(function (t) {
+      var n = badges[t[0]] || 0;
+      return '<a href="#" data-tab="' + esc(t[0]) + '" class="' + (t[0] === h.tab ? 'on' : '') + '">' + esc(t[1])
+        + (n ? ' <span class="badge" aria-label="' + esc(n) + ' en alerte">' + esc(n) + '</span>' : '') + '</a>';
     }).join('');
-    $('main').innerHTML = LAYERS.map(function (l) {
-      var cards = data.signals.filter(function (s) { return s.definition.layer === l[0]; }).map(card).join('');
-      return '<h2>' + esc(l[1]) + '</h2><div class="grid">' + cards + '</div>';
-    }).join('');
-    $('foot').textContent = data.traced + ' exécutions tracées sur 14 jours'
+    fillSelect('f-agent', data.available.agents, h.filters.agent, {});
+    fillSelect('f-link', data.available.links.map(function (l) { return LINK_LABELS[l] || l; }), h.filters.link, {});
+    $('main').innerHTML = renderTab(data, h.tab);
+    $('foot').textContent = data.traced + ' exécutions lues sur 14 jours'
+      + (data.facts.truncated ? ' (tronqué : seules les plus récentes)' : '')
+      + (data.facts.notMeasured ? ', dont ' + data.facts.notMeasured + ' antérieures à l’étape 2' : '')
       + (data.unreadableDetails ? ', ' + data.unreadableDetails + ' traces illisibles' : '')
       + (data.unreadableTables.length ? ' · tables illisibles : ' + data.unreadableTables.join(', ') : '')
       + '. Une trace peut manquer : l’audit ne bloque jamais une réponse.';
     $('state').textContent = 'à jour ' + new Date(data.at).toLocaleTimeString('fr-FR');
+    $('stale').textContent = '';
+  }
+
+  function stale(reason) {
+    $('state').textContent = reason;
+    if (last) { $('stale').textContent = 'Données du ' + new Date(last.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' — la lecture a échoué.'; }
   }
 
   function load() {
     var token = '';
     try { token = sessionStorage.getItem(KEY) || ''; } catch (e) {}
     if (!token) { $('state').textContent = 'jeton requis'; return; }
-    fetch('/observability/signals', { headers: { 'Authorization': 'Bearer ' + token } })
+    var f = readHash().filters;
+    var q = Object.keys(f).map(function (k) { return k + '=' + encodeURIComponent(f[k]); }).join('&');
+    fetch('/observability/signals?' + q, { headers: { 'Authorization': 'Bearer ' + token } })
       .then(function (res) { return res.json().then(function (body) { return { status: res.status, body: body }; }); })
       .then(function (x) {
-        if (!x.body.ok) { $('state').textContent = 'refusé (' + x.status + ')'; return; }
-        render(x.body);
+        if (!x.body.ok) { stale('refusé (' + x.status + (x.body.filter ? ', filtre ' + x.body.filter : '') + ')'); return; }
+        last = x.body;
+        render(last);
       })
-      .catch(function () { $('state').textContent = 'lecture impossible'; });
+      .catch(function () { stale('lecture impossible'); });
   }
 
+  $('tabs').addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[data-tab]') : null;
+    if (!a) { return; }
+    e.preventDefault();
+    writeHash(a.getAttribute('data-tab'), readHash().filters);
+  });
+  ['f-window', 'f-agent', 'f-link', 'f-surface'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      var h = readHash();
+      h.filters[id.slice(2)] = $(id).value;
+      writeHash(h.tab, h.filters);
+    });
+  });
+  window.addEventListener('hashchange', function () {
+    var f = readHash().filters;
+    $('f-window').value = f.window;
+    $('f-surface').value = f.surface;
+    if (last && last.filters && JSON.stringify(last.filters) === JSON.stringify(f)) { render(last); } else { load(); }
+  });
   $('go').addEventListener('click', function () {
     try { sessionStorage.setItem(KEY, $('token').value.trim()); } catch (e) {}
     load();
