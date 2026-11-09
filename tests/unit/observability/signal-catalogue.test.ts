@@ -19,31 +19,47 @@ describe('catalogue — chaque signal est une fiche complète (leçon 05 §5)', 
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('contient les 16 signaux de l’étape 1, sans doublon', () => {
+  it('contient exactement les 36 signaux, sans doublon', () => {
     const ids = SIGNAL_CATALOGUE.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.sort()).toEqual(
-      expect.arrayContaining(
-        [
-          'first_signal',
-          'last_cron',
-          'last_slack_event',
-          'latency_breakdown',
-          'latency_e2e',
-          'model_health',
-          'deployment_commit',
-          'reclaimed_claims',
-          'reminders',
-          'residual_risk',
-          'run_failure_rate',
-          'saturation',
-          'served_by_mix',
-          'served_by_unknown',
-          'slack_retries_vs_duplicates',
-          'throughput',
-        ].sort(),
-      ),
-    );
+    expect(ids.sort()).toEqual([
+      'cache_share',
+      'delivery_promises',
+      'deployment_commit',
+      'equivalent_cost',
+      'first_signal',
+      'last_cron',
+      'last_slack_event',
+      'latency_breakdown',
+      'latency_by_agent',
+      'latency_by_link',
+      'latency_e2e',
+      'model_health',
+      'reclaimed_claims',
+      'redacted_markers',
+      'reminders',
+      'rephrasings',
+      'residual_risk',
+      'run_failure_rate',
+      'saturation',
+      'saved_tokens',
+      'served_by_mix',
+      'served_by_unknown',
+      'slack_retries_vs_duplicates',
+      'slo_answers',
+      'slo_fast',
+      'slo_honest',
+      'slo_right_agent',
+      'steps_per_turn',
+      'throughput',
+      'tokens_per_day_vs_quota',
+      'tokens_per_turn',
+      'tool_time_share',
+      'trajectory_checks',
+      'truncated_answers',
+      'ungrounded_entities',
+      'unsupported_claims',
+    ]);
   });
 
   it.each(SIGNAL_CATALOGUE.map((s) => [s.id, s] as const))(

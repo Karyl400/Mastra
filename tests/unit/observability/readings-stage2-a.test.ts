@@ -54,6 +54,22 @@ describe('latence, tokens, qualité', () => {
     expect(r.value).toBe(8000);
   });
 
+  it('latency_by_link : la taille d’échantillon compte les durées mesurées', () => {
+    const r = reading(
+      emptyFacts({ runs: [...many(10, { durationMs: 2000 }), ...many(15, { durationMs: null })] }),
+      'latency_by_link',
+    );
+    expect(r.n).toBe(10);
+  });
+
+  it('latency_by_agent : 25 runs dont 5 mesurés → échantillon insuffisant', () => {
+    const r = reading(
+      emptyFacts({ runs: [...many(5, { durationMs: 2000 }), ...many(20, { durationMs: null })] }),
+      'latency_by_agent',
+    );
+    expect(r.state).toBe('insufficient_sample');
+  });
+
   it('tokens_per_day_vs_quota : pourcentage du quota Groq sur 24 h', () => {
     const r = reading(
       emptyFacts({ runs: [runFact({ inputTokens: 90_000, outputTokens: 10_000 })] }),

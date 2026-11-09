@@ -30,6 +30,7 @@ function p95By(runs: readonly RunFact[], key: (r: RunFact) => string | null) {
 
 export const latencyReadings: Readings = (facts, ctx, def) => {
   const runs = inWindow(facts.runs, ctx);
+  const measured = nums(runs, (r) => r.durationMs).length;
   const byAgent = p95By(runs, (r) => r.agentId);
   const byLink = p95By(runs, (r) => r.servedLink);
   const s2 = runs.filter((r) => r.stage2 && r.modelMs !== null && r.toolSpans !== null);
@@ -39,8 +40,8 @@ export const latencyReadings: Readings = (facts, ctx, def) => {
   );
   const modelMs = s2.reduce((a, r) => a + (r.modelMs ?? 0), 0);
   return [
-    judged(def, 'latency_by_agent', byAgent.worst, runs.length, { breakdown: byAgent.breakdown }),
-    judged(def, 'latency_by_link', byLink.worst, runs.length, { breakdown: byLink.breakdown }),
+    judged(def, 'latency_by_agent', byAgent.worst, measured, { breakdown: byAgent.breakdown }),
+    judged(def, 'latency_by_link', byLink.worst, measured, { breakdown: byLink.breakdown }),
     stage2Reading(def, 'tool_time_share', share(toolMs, modelMs), s2.length, runs.length),
   ];
 };

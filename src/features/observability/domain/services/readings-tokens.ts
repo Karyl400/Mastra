@@ -51,7 +51,7 @@ export const tokenReadings: Readings = (facts, ctx, def) => {
       'equivalent_cost',
       cost === null ? null : Math.round((cost / ctx.days) * 10_000) / 10_000,
       runs.length,
-      { detail: { totalUsd: cost, perDay: 'oui' } },
+      { detail: { totalUsd: cost } },
     ),
     stage2Reading(
       def,
