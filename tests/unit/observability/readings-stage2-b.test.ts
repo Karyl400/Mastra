@@ -177,4 +177,16 @@ describe('correctifs du tour 1', () => {
     expect(Number(r.value) - visible.reduce((a, b) => a + b, 0)).toBe(0);
     expect(r.detail).toEqual({ masked: 'oui' });
   });
+
+  it('la détresse masquée n’entre dans aucun autre compte publié', () => {
+    const facts = emptyFacts({
+      runs: [runFact({ at: NOW - 3000 })],
+      shortCircuits: [
+        { at: NOW - 1000, kind: 'distress', surface: 'dm', durationMs: 5 },
+        { at: NOW - 2000, kind: 'bare_greeting', surface: 'dm', durationMs: 5 },
+      ],
+    });
+    expect(reading(facts, 'short_circuit_share').n).toBe(2);
+    expect(reading(facts, 'saved_tokens').n).toBe(1);
+  });
 });

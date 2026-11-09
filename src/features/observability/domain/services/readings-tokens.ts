@@ -1,5 +1,6 @@
 import {
   dailySeries,
+  disclosable,
   inWindow,
   judged,
   nums,
@@ -23,7 +24,7 @@ export const tokenReadings: Readings = (facts, ctx, def) => {
   );
   const cached = runs.filter((r) => r.stage2 && r.cachedInputTokens !== null && r.inputTokens);
   const cost = equivalentCostUsd(runs);
-  const shortCircuits = inWindow(facts.shortCircuits, ctx).length;
+  const shortCircuits = disclosable(inWindow(facts.shortCircuits, ctx)).length;
   return [
     judged(def, 'tokens_per_turn', percentile(inputs, 95), inputs.length, {
       detail: {

@@ -3,32 +3,25 @@ import type { SignalReading } from '../value-objects/signal';
 import {
   countBy,
   type Def,
+  disclosable,
   inWindow,
+  maskedKinds,
   judged,
   share,
   stage2Reading,
   type Readings,
 } from './reading-kit';
 
-const PRIVATE_KINDS: ReadonlySet<string> = new Set(['distress']);
-const PRIVACY_FLOOR = 3;
-
-function masked(counts: Record<string, number>): Record<string, number | string> {
-  return Object.fromEntries(
-    Object.entries(counts).map(([k, v]) => [
-      k,
-      PRIVATE_KINDS.has(k) && v < PRIVACY_FLOOR ? 'moins de 3' : v,
-    ]),
-  );
-}
-
 function kindsReading(def: Def, shorts: readonly ShortCircuitFact[]): SignalReading {
+  const hidden = maskedKinds(shorts);
   const counts = countBy(shorts, (s) => s.kind);
-  const hidden = Object.entries(counts).some(([k, v]) => PRIVATE_KINDS.has(k) && v < PRIVACY_FLOOR);
-  const visible = shorts.filter((s) => !(hidden && PRIVATE_KINDS.has(s.kind))).length;
+  const breakdown = Object.fromEntries(
+    Object.entries(counts).map(([k, v]) => [k, hidden.has(k) ? 'moins de 3' : v]),
+  );
+  const visible = disclosable(shorts).length;
   return judged(def, 'short_circuit_kinds', visible, visible, {
-    breakdown: masked(counts),
-    ...(hidden ? { detail: { masked: 'oui' } } : {}),
+    breakdown,
+    ...(hidden.size > 0 ? { detail: { masked: 'oui' } } : {}),
   });
 }
 
@@ -61,8 +54,8 @@ export const reliabilityReadings: Readings = (facts, ctx, def) => {
     judged(
       def,
       'short_circuit_share',
-      share(shorts.length, shorts.length + runs.length),
-      shorts.length + runs.length,
+      share(disclosable(shorts).length, disclosable(shorts).length + runs.length),
+      disclosable(shorts).length + runs.length,
     ),
     kindsReading(def, shorts),
   ];
