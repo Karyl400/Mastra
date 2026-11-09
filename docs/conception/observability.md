@@ -1,9 +1,10 @@
 # Feature `observability`
 
 > Décisions de conception, écrites le 2026-11-06 en même temps que le code.
-> Périmètre : `src/features/observability/`, `src/api/observability.route.ts`,
-> `src/api/observability-page.ts`, et les traces ajoutées à `AGENT_RUN`, `SLACK_DEDUP`,
-> `MODEL_HEALTH` et `REMINDERS_DISPATCH`.
+> Périmètre : `src/features/observability/`, `src/shared/observability/`,
+> `src/api/observability.route.ts`, `src/api/observability-page.ts`, `src/api/observability-serve.ts`,
+> et les traces ajoutées à `AGENT_RUN`, `SHORT_CIRCUIT`, `SLACK_DEDUP`, `MODEL_HEALTH` et
+> `REMINDERS_DISPATCH`.
 >
 > Chaque entrée est ancrée sur la **déclaration** qu'elle précède, jamais sur un numéro de ligne.
 > Spec : `docs/superpowers/specs/2026-11-06-observability-design.md`.
@@ -95,3 +96,107 @@ Même contrat que `/dashboard/metrics` et pour la même raison : **fail-closed**
 qu'elle est vide. Le jeton vit en `sessionStorage` et part en `Authorization: Bearer`, jamais en
 query string. L'instantané ne porte que des nombres, des états, des noms d'outils et un commit
 court : **aucun contenu de message**, verrouillé par un test sur les clés du JSON produit.
+
+---
+
+## `src/shared/observability/turn-recorder.ts`
+
+**Avant `export async function runInTurn<T>(`**
+
+Le contexte d'un tour voyage par un `AsyncLocalStorage`, pas par un paramètre : Mastra construit ses appels hors de notre portée, et traverser trois couches de signatures pour une trace aurait forcé à toucher chaque outil. Hors tour, l'enregistreur est inerte (playground, route HTTP, tests) : il ne lève jamais. L'instantané d'un tour **en échec** est posé sur l'erreur dans une `WeakMap` : le `catch` du handler n'est plus dans le contexte asynchrone, et sans cela l'échec, le cas qu'on veut le plus voir, perdrait ses détails.
+
+---
+
+## `src/shared/observability/link-failure.ts`
+
+**Avant `export function classifyLinkFailure(`**
+
+Le message d'erreur est **lu pour classer, jamais stocké** : il peut citer le prompt ou un extrait de la requête. Seule la catégorie sort. Stocker le message ferait de `audit_logs` une copie du texte des gens.
+
+---
+
+## `src/shared/observability/tool-timing.ts`
+
+**Avant `export function withToolTiming<`**
+
+Enveloppe maison, aux noms de l'OTel GenAI, plutôt que `@mastra/observability` : ce paquet tire zod 4 alors que le dépôt épingle `3.25.76`. `denied` est reconnu sur les trois formes de refus d'un outil (levée, `status: 'denied'`, `reason` de frontière) : n'en lire qu'une ferait compter un refus comme un succès.
+
+---
+
+## `src/shared/observability/ungrounded-entities.ts`
+
+**Avant `export function countUngroundedEntities(`**
+
+Aucun nom propre en v1 : trop de faux positifs en français (début de phrase, prénoms de l'annuaire). Une date française est ancrée par sa **forme ISO** du résultat d'outil. C'est un signal de TRI, pas une preuve : il désigne les réponses à relire, il ne condamne rien.
+
+---
+
+## `src/features/observability/domain/services/fact-filters.ts`
+
+**Avant `export function filterFacts(`**
+
+Le filtre s'applique **côté serveur**, sur les faits, pour que le jugement (seuils, échantillons) ne soit écrit qu'une fois : filtrer dans la page recalculerait des verdicts que seul le serveur sait rendre. La page dit `gemini`, la trace dit `google` : la traduction vit ici et nulle part ailleurs.
+
+---
+
+## `src/features/observability/domain/services/run-derivations.ts`
+
+**Avant `export function misroutes(`**
+
+Un tour **quitté** par l'utilisateur (changement d'agent au message suivant) est marqué comme probable erreur d'aiguillage, mesuré sur les seuls tours dont le suivant est connu. C'est une probabilité, d'où `likely` et `measured` séparés.
+
+---
+
+## `src/features/observability/domain/services/run-derivations.ts`
+
+**Avant `export const PRICES_USD_PER_MTOK`**
+
+Équivalents **datés** : ce que coûterait le volume mesuré aux tarifs publics relevés des pages des fournisseurs à la date inscrite à côté de chaque ligne. Ce n'est pas une facture (les paliers gratuits ne facturent rien) : un tarif non daté serait pris pour un fait.
+
+---
+
+## `src/features/observability/domain/services/readings-drift.ts`
+
+**Avant `export const driftReadings`**
+
+La persistance d'une dérive se lit sur les **deux moitiés de la semaine courante** : une dérive présente dans les deux est installée, dans une seule c'est un accident. La taille d'échantillon de chaque côté compte les lignes qui portent la valeur mesurée, pas les lignes tout court : sinon une valeur absente des vieilles lignes passerait pour un échantillon.
+
+---
+
+## `src/features/observability/domain/services/reading-kit.ts`
+
+**Avant `export const PRIVACY_FLOOR = 3;`**
+
+Sur la détresse, « moins de 3 » : à sept personnes, un compte de 1 ou 2 désigne quelqu'un. Le seuil vit à côté de `disclosable`. Le genre masqué est exclu de **tout** compte publié (valeur de `short_circuit_kinds`, `short_circuit_share`, `saved_tokens`) : un total moins les genres visibles révélerait le masqué par soustraction.
+
+---
+
+## `src/features/observability/domain/services/readings-tools.ts`
+
+**Avant `export const toolReadings: Readings = (`**
+
+`tools_never_called` : les lignes d'avant l'étape 2 ne portent pas les appels d'outils. Le signal est donc `not_measured` sur ces seules lignes, `no_data_yet` s'il n'y a aucun run, jamais « 13 outils jamais appelés » : l'absence de trace n'est pas l'absence d'appel (le code de référence du plan a été écarté pour cela).
+
+---
+
+## `src/features/observability/domain/services/observability-snapshot.ts`
+
+**Avant `available: { agents: string[]; links: string[] };`**
+
+`available.links` expose des valeurs de **filtre** (`gemini`), pas des valeurs de **fait** (`google`) : chaque valeur proposée par la page est ainsi acceptée par `parseFilters`. Proposer `google` produirait un 400 sur le premier clic.
+
+---
+
+## `src/api/observability-serve.ts`
+
+**Avant `export const FACTS_TTL_MS = 30_000;`**
+
+Un seul jeu de faits sur 14 jours, gardé 30 s par instance : tous les filtres se calculent dessus, donc un changement de filtre ne relit pas Turso. Une valeur de filtre inconnue rend **400**, jamais un repli silencieux sur « tout » : un écran qui ignore le filtre demandé ment sur ce qu'il montre.
+
+---
+
+## `src/api/observability-tabs.script.ts`
+
+**Avant `export const OBSERVABILITY_TABS = String.raw``**
+
+Les signaux à `thresholds === null` sont des signaux de **contexte** : exclus des alertes de l'aperçu et des pastilles d'onglet, nommés sur une ligne neutre « risque connu ». Sans cela `residual_risk`, en `warn` en permanence, interdirait d'atteindre « Rien à signaler ». L'onglet et les filtres vivent dans le **fragment d'URL**, jamais le jeton (un fragment ne part pas au serveur mais finit dans l'historique et les liens partagés). Un fragment mal formé retombe sur les défauts.

@@ -8014,3 +8014,19 @@ cette leçon.
 `knowledgeAgent`. Règle prioritaire, après les échappements : un verbe d'ajout ET une mention de
 canal. Les DEUX sont exigés — « ajoute » seul avait été retiré du routage le 2026-08-11 (« ajoute
 une question à choix multiple »), et un test garde ce cas.
+
+---
+
+## `src/features/notification/domain/services/agent-routing.ts`
+
+**Avant `export function explainRoute(`**
+
+Le collant ne revendique un outil que s'il le **porte** : l'explication du routage rend le palier et l'outil exigé, et un fil collé à un agent qui n'a pas l'outil n'est pas présenté comme servi par lui.
+
+---
+
+## `src/features/notification/infrastructure/handlers/short-circuit-audit.ts`
+
+**Avant `export function auditShortCircuit(`**
+
+La trace est écrite au moment du **choix**, avant d'agir : si l'action échoue ensuite, le court-circuit a bien été décidé et reste compté. `durationMs` est nul pour `profile_done`, qui ne connaît pas l'horodatage du message : un zéro inventé fausserait les médianes.
