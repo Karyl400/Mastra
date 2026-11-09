@@ -6,6 +6,7 @@ export const AUDIT_ACTIONS = {
   slackDedup: 'SLACK_DEDUP',
   modelHealth: 'MODEL_HEALTH',
   remindersDispatch: 'REMINDERS_DISPATCH',
+  shortCircuit: 'SHORT_CIRCUIT',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

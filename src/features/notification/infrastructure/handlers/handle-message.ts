@@ -3,6 +3,7 @@ import { AUDIT_ACTIONS } from '../../../../shared/audit-actions';
 import { findActingReply } from '../../domain/services/deterministic-replies';
 import { onboardingNudge } from '../../../onboarding/domain/services/onboarding-nudge';
 import type { SlackHandlerInternals } from './handler-internals';
+import { auditShortCircuit } from './short-circuit-audit';
 import type { SlackMessageEvent } from './slack-event.types';
 import { buildMessageContext, runStaticReply } from './message-context';
 import { resolvePendingEmail } from './pending-email';
@@ -26,6 +27,13 @@ async function runActingShortcut(
 ): Promise<void> {
   const { user, channel, text, threadTs, isDirectMessage, conversationId, requesterIdentity } =
     context;
+
+  auditShortCircuit(self, {
+    kind: acting.name,
+    user,
+    isDirectMessage,
+    messageTs: context.event.ts,
+  });
 
   switch (acting.action) {
     case 'erasure':

@@ -17,6 +17,7 @@ import type { SlackHandlerInternals } from './handler-internals';
 import { rememberTurn } from './conversation-memory';
 import { findProfileRecord } from './profile-record';
 import { submitProfile } from './profile-journey';
+import { auditShortCircuit } from './short-circuit-audit';
 
 export interface ProfileDoneInput {
   history: readonly ConversationTurn[];
@@ -37,6 +38,11 @@ export async function maybeCheckProfileDone(
     return false;
   }
 
+  auditShortCircuit(self, {
+    kind: acting.name,
+    user: input.user,
+    isDirectMessage: input.isDirectMessage,
+  });
   await runProfileDoneCheck(self, input);
   return true;
 }

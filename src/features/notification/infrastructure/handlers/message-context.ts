@@ -4,6 +4,7 @@ import type { ConversationTurn } from '../../../conversation/domain/entities/con
 import { DEFAULT_AGENT_ID } from '../../domain/services/agent-routing';
 import { findStaticReply, replyFor } from '../../domain/services/deterministic-replies';
 import type { MessageContext, SlackHandlerInternals } from './handler-internals';
+import { auditShortCircuit } from './short-circuit-audit';
 import { resolveThreadTarget, type SlackMessageEvent } from './slack-event.types';
 import { cleanText } from './message-text';
 import { loadHistory, rememberTurn } from './conversation-memory';
@@ -99,6 +100,12 @@ export async function runStaticReply(
     logger.info(`Court-circuit deterministe (${staticReply.name}) — aucun appel de modele`, {
       channel,
       ...(staticReply.logFields?.(input) ?? {}),
+    });
+    auditShortCircuit(self, {
+      kind: staticReply.name,
+      user,
+      isDirectMessage: input.isDirectMessage === true,
+      messageTs: input.messageTs,
     });
 
     await self.slack.chat.postMessage({
