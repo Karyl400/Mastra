@@ -112,5 +112,19 @@ describe('latence, tokens, qualité', () => {
     expect(r.n).toBe(10);
   });
 
-  it.todo('la fenêtre 24h restreint les lectures (réactivé par la tâche 10)');
+  it('la fenêtre 24h restreint les lectures', () => {
+    const facts = emptyFacts({
+      runs: [runFact({ at: NOW - 60_000 }), runFact({ at: NOW - 3 * 86_400_000 })],
+    });
+    const wide = buildObservabilitySnapshot(facts, { now: NOW, deploymentCommit: null });
+    const narrow = buildObservabilitySnapshot(facts, {
+      now: NOW,
+      deploymentCommit: null,
+      filters: { window: '24h', agent: 'all', link: 'all', surface: 'all' },
+    });
+    const n = (s: typeof wide) =>
+      s.signals.find((x) => x.definition.id === 'slo_answers')!.reading.n;
+    expect(n(wide)).toBe(2);
+    expect(n(narrow)).toBe(1);
+  });
 });

@@ -101,4 +101,24 @@ describe('buildObservabilitySnapshot', () => {
       expect(json).not.toContain(key);
     }
   });
+
+  it('aucune clé de contenu, sur un instantané de l’étape 2 complet', () => {
+    const facts = emptyFacts({
+      runs: [
+        runFact({
+          toolSpans: [{ tool: 'findExpertise', durationMs: 4, outcome: 'ok' }],
+          failedLinks: [{ link: 'groq', status: 429, kind: 'quota' }],
+        }),
+      ],
+      shortCircuits: [{ at: NOW - 1, kind: 'distress', surface: 'dm', durationMs: 3 }],
+      authzDenied: [{ at: NOW - 1, surface: 'channel' }],
+    });
+    const json = JSON.stringify(
+      buildObservabilitySnapshot(facts, { now: NOW, deploymentCommit: 'abc1234' }),
+    );
+    for (const key of ['text', 'content', 'body', 'email', 'user', 'prompt']) {
+      expect(json).not.toContain(`"${key}":`);
+    }
+    expect(json).not.toContain('aaaaaaaaaa');
+  });
 });
