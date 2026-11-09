@@ -21,10 +21,14 @@ ${OBSERVABILITY_TABS}
     var parts = raw.split('?');
     var tab = TABS.some(function (t) { return t[0] === parts[0]; }) ? parts[0] : 'overview';
     var filters = { window: '7d', agent: 'all', link: 'all', surface: 'all' };
-    (parts[1] || '').split('&').forEach(function (pair) {
-      var kv = pair.split('=');
-      if (kv[0] in filters && kv[1]) { filters[kv[0]] = decodeURIComponent(kv[1]); }
-    });
+    try {
+      (parts[1] || '').split('&').forEach(function (pair) {
+        var kv = pair.split('=');
+        if (Object.prototype.hasOwnProperty.call(filters, kv[0]) && kv[1]) { filters[kv[0]] = decodeURIComponent(kv[1]); }
+      });
+    } catch (e) {
+      filters = { window: '7d', agent: 'all', link: 'all', surface: 'all' };
+    }
     return { tab: tab, filters: filters };
   }
 
@@ -53,6 +57,8 @@ ${OBSERVABILITY_TABS}
     }).join('');
     fillSelect('f-agent', data.available.agents, h.filters.agent, {});
     fillSelect('f-link', data.available.links.map(function (l) { return LINK_LABELS[l] || l; }), h.filters.link, {});
+    $('f-window').value = h.filters.window;
+    $('f-surface').value = h.filters.surface;
     $('main').innerHTML = renderTab(data, h.tab);
     $('foot').textContent = data.traced + ' exécutions lues sur 14 jours'
       + (data.facts.truncated ? ' (tronqué : seules les plus récentes)' : '')
@@ -72,7 +78,7 @@ ${OBSERVABILITY_TABS}
   function load() {
     var token = '';
     try { token = sessionStorage.getItem(KEY) || ''; } catch (e) {}
-    if (!token) { $('state').textContent = 'jeton requis'; return; }
+    if (!token) { $('state').textContent = 'jeton requis'; $('stale').textContent = ''; return; }
     var f = readHash().filters;
     var q = Object.keys(f).map(function (k) { return k + '=' + encodeURIComponent(f[k]); }).join('&');
     fetch('/observability/signals?' + q, { headers: { 'Authorization': 'Bearer ' + token } })

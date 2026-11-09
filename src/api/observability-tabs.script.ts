@@ -40,10 +40,14 @@ export const OBSERVABILITY_TABS = String.raw`
       + '</details></div>';
   }
 
+  function isAlert(s) {
+    return ALERT[s.reading.state] === true && s.definition.thresholds !== null;
+  }
+
   function tabBadges(data) {
     var counts = {};
     data.signals.forEach(function (s) {
-      if (ALERT[s.reading.state]) { counts[s.definition.tab] = (counts[s.definition.tab] || 0) + 1; }
+      if (isAlert(s)) { counts[s.definition.tab] = (counts[s.definition.tab] || 0) + 1; }
     });
     return counts;
   }
@@ -53,10 +57,13 @@ export const OBSERVABILITY_TABS = String.raw`
     if (tab !== 'overview') {
       return '<div class="grid">' + mine.map(card).join('') + '</div>';
     }
-    var alerts = data.signals.filter(function (s) { return s.definition.tab !== 'overview' && ALERT[s.reading.state]; });
+    var alerts = data.signals.filter(function (s) { return s.definition.tab !== 'overview' && isAlert(s); });
+    var known = data.signals.filter(function (s) { return s.definition.thresholds === null && ALERT[s.reading.state] === true; });
+    var note = known.length ? '<p class="calm">' + esc(known.length) + (known.length > 1 ? ' risques connus : ' : ' risque connu : ') + known.map(function (s) { return esc(s.definition.label); }).join(', ') + '</p>' : '';
     var calm = '<p class="calm">Rien à signaler sur ' + esc(data.traced) + ' exécutions.</p>';
     return '<div class="grid slo">' + mine.map(card).join('') + '</div>'
       + '<h2>En alerte</h2>'
-      + (alerts.length ? '<div class="grid">' + alerts.map(card).join('') + '</div>' : calm);
+      + (alerts.length ? '<div class="grid">' + alerts.map(card).join('') + '</div>' : calm)
+      + note;
   }
 `;
