@@ -8,20 +8,20 @@ import { parseSqliteTime } from '../../../src/features/observability/infrastruct
 
 let client: Client | null = null;
 
-async function seed(rows: [string, string, string | null, string][]) {
+async function seed(rows: [string, string, string | null, string, (string | null)?][]) {
   client = createClient({ url: ':memory:' });
   await client.execute(
-    `CREATE TABLE audit_logs (id TEXT PRIMARY KEY, action TEXT NOT NULL, actor_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'success', details TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+    `CREATE TABLE audit_logs (id TEXT PRIMARY KEY, action TEXT NOT NULL, actor_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'success', resource_id TEXT, details TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   );
   await client.execute(
     `CREATE TABLE notifications (id TEXT PRIMARY KEY, status TEXT, updated_at TEXT)`,
   );
   let i = 0;
-  for (const [action, status, details, age] of rows) {
+  for (const [action, status, details, age, resourceId] of rows) {
     i += 1;
     await client.execute({
-      sql: `INSERT INTO audit_logs (id, action, actor_id, status, details, created_at) VALUES (?, ?, 'a', ?, ?, datetime('now', ?))`,
-      args: [String(i), action, status, details, age],
+      sql: `INSERT INTO audit_logs (id, action, actor_id, status, resource_id, details, created_at) VALUES (?, ?, 'a', ?, ?, ?, datetime('now', ?))`,
+      args: [String(i), action, status, resourceId ?? null, details, age],
     });
   }
   return new DrizzleObservabilityFactsRepository(() => drizzle(client!, { schema }));
@@ -86,9 +86,81 @@ describe('DrizzleObservabilityFactsRepository', () => {
     expect(facts.health[0]!.links[0]).toMatchObject({ id: 'g', ok: false });
     expect(facts.dispatch[0]).toMatchObject({ due: 1, sent: 1 });
     expect(facts.dedup[0]).toMatchObject({ outcome: 'duplicate_shared', retryNum: 1 });
-    expect(facts.rateLimitedAt).toHaveLength(1);
+    expect(facts.rateLimited).toHaveLength(1);
     expect(Date.now() - facts.lastSlackEventAt!).toBeLessThan(15 * 60_000);
     expect(facts.strandedReminders).toBe(0);
+  });
+
+  it('lit une ligne de l’étape 2, une ancienne, un court-circuit, un refus et la troncature', async () => {
+    const repo = await seed([
+      [
+        'AGENT_RUN',
+        'success',
+        JSON.stringify({
+          durationMs: 4000,
+          servedLink: 'groq',
+          threadKey: 'abcdef0123',
+          surface: 'dm',
+          accessLevel: 'full',
+          route: { tier: 'topic', requiredTool: 'findExpertise' },
+          failedLinks: [{ link: 'groq', status: 429, kind: 'quota' }],
+          toolSpans: [{ tool: 'findExpertise', durationMs: 40, outcome: 'ok' }],
+          cachedInputTokens: 100,
+          ungrounded: { checked: 1, missing: 0 },
+          inputTokens: 3000,
+          toolCalls: ['findExpertise'],
+          unsupportedClaim: null,
+        }),
+        '-1 hours',
+        'knowledgeAgent',
+      ],
+      [
+        'AGENT_RUN',
+        'success',
+        JSON.stringify({ durationMs: 3000 }),
+        '-2 hours',
+        'onboardingOrchestrator',
+      ],
+      [
+        'SHORT_CIRCUIT',
+        'success',
+        JSON.stringify({ isDm: true, durationMs: 12 }),
+        '-3 hours',
+        'bare_greeting',
+      ],
+      ['AUTHZ_DENIED', 'denied', JSON.stringify({ isDirectMessage: false }), '-4 hours', null],
+      ['RATE_LIMITED', 'denied', JSON.stringify({ rule: 'burst' }), '-5 hours', null],
+    ]);
+    const facts = await repo.readFacts(new Date());
+    const [recent, old] = facts.runs;
+    expect(recent).toMatchObject({
+      agentId: 'knowledgeAgent',
+      stage2: true,
+      surface: 'dm',
+      manager: true,
+      routeTier: 'topic',
+      requiredTool: 'findExpertise',
+      threadKey: 'abcdef0123',
+      cachedInputTokens: 100,
+      failedLinks: [{ link: 'groq', status: 429, kind: 'quota' }],
+      toolSpans: [{ tool: 'findExpertise', durationMs: 40, outcome: 'ok' }],
+      ungrounded: { checked: 1, missing: 0 },
+      unsupportedClaim: false,
+    });
+    expect(old).toMatchObject({
+      stage2: false,
+      surface: null,
+      failedLinks: null,
+      toolSpans: null,
+      ungrounded: null,
+    });
+    expect(facts.shortCircuits).toEqual([
+      expect.objectContaining({ kind: 'bare_greeting', surface: 'dm', durationMs: 12 }),
+    ]);
+    expect(facts.authzDenied).toEqual([expect.objectContaining({ surface: 'channel' })]);
+    expect(facts.rateLimited).toEqual([expect.objectContaining({ rule: 'burst' })]);
+    expect(facts.read).toBe(5);
+    expect(facts.truncated).toBe(false);
   });
 
   it('une table absente ne tue que ses propres faits', async () => {

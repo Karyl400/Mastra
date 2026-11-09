@@ -1,39 +1,11 @@
 import { describe, it, expect } from 'vitest';
 
 import { buildObservabilitySnapshot } from '../../../src/features/observability/domain/services/observability-snapshot';
-import type {
-  ObservabilityFacts,
-  RunFact,
-} from '../../../src/features/observability/domain/ports/observability-facts.repository';
+import { emptyFacts, runFact, NOW, HOUR } from '../../helpers/observability-facts';
+import type { ObservabilityFacts } from '../../../src/features/observability/domain/ports/observability-facts.repository';
 
-const NOW = Date.UTC(2026, 10, 6, 12);
-const HOUR = 3_600_000;
-
-function run(over: Partial<RunFact> = {}): RunFact {
-  return {
-    at: NOW - HOUR,
-    status: 'success',
-    durationMs: 4000,
-    queueMs: 200,
-    firstSignalMs: 600,
-    modelMs: 3000,
-    postMs: 300,
-    servedLink: 'groq',
-    ...over,
-  };
-}
-
-const EMPTY: ObservabilityFacts = {
-  runs: [],
-  rateLimitedAt: [],
-  dedup: [],
-  health: [],
-  dispatch: [],
-  strandedReminders: 0,
-  lastSlackEventAt: null,
-  unreadableTables: [],
-  unreadableDetails: 0,
-};
+const run = runFact;
+const EMPTY = emptyFacts();
 
 function reading(facts: ObservabilityFacts, id: string, commit: string | null = null) {
   const snap = buildObservabilitySnapshot(facts, { now: NOW, deploymentCommit: commit });

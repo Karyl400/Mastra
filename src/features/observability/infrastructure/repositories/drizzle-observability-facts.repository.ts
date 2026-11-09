@@ -8,14 +8,14 @@ import {
   type ObservabilityFacts,
   type ObservabilityFactsRepository,
 } from '../../domain/ports/observability-facts.repository';
+import { parseDetails, parseSqliteTime, toRunFact } from './observability-fact-mappers';
 import {
-  parseDetails,
-  parseSqliteTime,
   toDedupFact,
   toDispatchFact,
   toHealthFact,
-  toRunFact,
-} from './observability-fact-mappers';
+  surfaceOfDm,
+  toShortCircuitFact,
+} from './observability-event-mappers';
 
 const WINDOW = `-${OBSERVABILITY_WINDOW_DAYS} days`;
 const CAP = 3000;
@@ -23,6 +23,7 @@ const CAP = 3000;
 interface Row {
   action: string;
   status: string;
+  resource_id: string | null;
   details: unknown;
   created_at: string;
 }
@@ -36,10 +37,11 @@ export class DrizzleObservabilityFactsRepository implements ObservabilityFactsRe
     const [rows, stranded, lastEvent] = await Promise.all([
       readOrMark(['audit_logs'], unreadable, () =>
         db.all<Row>(sql`
-          SELECT action, status, details, created_at FROM audit_logs
+          SELECT action, status, resource_id, details, created_at FROM audit_logs
           WHERE action IN (${AUDIT_ACTIONS.agentRun}, ${AUDIT_ACTIONS.rateLimited},
                            ${AUDIT_ACTIONS.slackDedup}, ${AUDIT_ACTIONS.modelHealth},
-                           ${AUDIT_ACTIONS.remindersDispatch})
+                           ${AUDIT_ACTIONS.remindersDispatch}, ${AUDIT_ACTIONS.shortCircuit},
+                           ${AUDIT_ACTIONS.authzDenied})
             AND julianday(created_at) >= julianday('now', ${WINDOW})
           ORDER BY created_at DESC
           LIMIT ${CAP}
@@ -65,13 +67,17 @@ export class DrizzleObservabilityFactsRepository implements ObservabilityFactsRe
         : Number(stranded[0]?.stranded ?? 0),
       lastSlackEventAt: lastEvent[0]?.last ? parseSqliteTime(lastEvent[0].last) : null,
       unreadableTables: unreadable,
+      read: rows.length,
+      truncated: rows.length >= CAP,
     };
   }
 
   private split(rows: Row[]) {
     const facts = {
       runs: [] as ObservabilityFacts['runs'][number][],
-      rateLimitedAt: [] as number[],
+      rateLimited: [] as ObservabilityFacts['rateLimited'][number][],
+      shortCircuits: [] as ObservabilityFacts['shortCircuits'][number][],
+      authzDenied: [] as ObservabilityFacts['authzDenied'][number][],
       dedup: [] as ObservabilityFacts['dedup'][number][],
       health: [] as ObservabilityFacts['health'][number][],
       dispatch: [] as ObservabilityFacts['dispatch'][number][],
@@ -87,26 +93,28 @@ export class DrizzleObservabilityFactsRepository implements ObservabilityFactsRe
       if (details === 'unreadable') {
         facts.unreadableDetails += 1;
         if (row.action === AUDIT_ACTIONS.agentRun) {
-          facts.runs.push(toRunFact(at, row.status, null));
+          facts.runs.push(toRunFact({ at, status: row.status, resourceId: row.resource_id }, null));
         }
         continue;
       }
-      this.route(facts, row.action, row.status, at, details);
+      this.route(facts, row, at, details);
     }
     return facts;
   }
 
   private route(
     facts: ReturnType<DrizzleObservabilityFactsRepository['split']>,
-    action: string,
-    status: string,
+    row: Row,
     at: number,
     details: Record<string, unknown> | null,
   ): void {
+    const action = row.action;
     if (action === AUDIT_ACTIONS.agentRun) {
-      facts.runs.push(toRunFact(at, status, details));
+      facts.runs.push(toRunFact({ at, status: row.status, resourceId: row.resource_id }, details));
     } else if (action === AUDIT_ACTIONS.rateLimited) {
-      facts.rateLimitedAt.push(at);
+      facts.rateLimited.push({ at, rule: typeof details?.rule === 'string' ? details.rule : null });
+    } else if (routeAccessEvent(facts, row, at, details)) {
+      return;
     } else if (action === AUDIT_ACTIONS.slackDedup) {
       const fact = toDedupFact(at, details);
       if (fact) {
@@ -124,4 +132,24 @@ export class DrizzleObservabilityFactsRepository implements ObservabilityFactsRe
       }
     }
   }
+}
+
+function routeAccessEvent(
+  facts: ReturnType<DrizzleObservabilityFactsRepository['split']>,
+  row: Row,
+  at: number,
+  details: Record<string, unknown> | null,
+): boolean {
+  if (row.action === AUDIT_ACTIONS.shortCircuit) {
+    const fact = toShortCircuitFact(at, row.resource_id, details);
+    if (fact) {
+      facts.shortCircuits.push(fact);
+    }
+    return true;
+  }
+  if (row.action === AUDIT_ACTIONS.authzDenied) {
+    facts.authzDenied.push({ at, surface: surfaceOfDm(details?.isDirectMessage) });
+    return true;
+  }
+  return false;
 }

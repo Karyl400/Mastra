@@ -21,7 +21,12 @@ export function buildObservabilitySnapshot(
   unreadableDetails: number;
 } {
   const readings = [
-    ...serviceReadings(facts.runs, facts.rateLimitedAt, context.now, lookup),
+    ...serviceReadings(
+      facts.runs,
+      facts.rateLimited.map((r) => r.at),
+      context.now,
+      lookup,
+    ),
     ...opsReadings(facts, context, lookup),
   ];
   return {
