@@ -168,7 +168,7 @@ const VERB_SUFFIX_PATTERN = '(?:s|r|z|nt)?';
 
 export const DEFAULT_AGENT_ID = 'onboardingOrchestrator';
 
-const KNOWN_AGENT_IDS: ReadonlySet<string> = new Set(Object.keys(AGENT_TOOLS));
+export const KNOWN_AGENT_IDS: ReadonlySet<string> = new Set(Object.keys(AGENT_TOOLS));
 
 export function matchesKeyword(lowerText: string, keyword: string): boolean {
   const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -178,48 +178,113 @@ export function matchesKeyword(lowerText: string, keyword: string): boolean {
   return pattern.test(lowerText);
 }
 
-export function routeToAgent(text: string, stickyAgentId?: string): string {
-  const lowerText = (text ?? '').toLowerCase();
-  const matchesAny = (keywords: readonly string[]): boolean =>
-    keywords.some((keyword) => matchesKeyword(lowerText, keyword));
+export type RouteTier =
+  | 'reminder'
+  | 'escape'
+  | 'channel_invite'
+  | 'structural'
+  | 'sticky'
+  | 'sticky_overridden'
+  | 'topic'
+  | 'default';
 
-  if (asksForAScheduledReminder(lowerText)) {
-    return 'notificationAgent';
-  }
+export interface RouteExplanation {
+  readonly agentId: string;
+  readonly tier: RouteTier;
+  readonly requiredTool: string | null;
+}
 
+type TopicBand = (typeof TOPIC_BANDS)[number];
+
+function matchesAnyKeyword(lowerText: string, keywords: readonly string[]): boolean {
+  return keywords.some((keyword) => matchesKeyword(lowerText, keyword));
+}
+
+function findEscape(lowerText: string): RouteExplanation | undefined {
   for (const [agentId, keywords] of ESCAPE_INTENTS) {
-    if (matchesAny(keywords)) {
-      return agentId;
+    if (matchesAnyKeyword(lowerText, keywords)) {
+      return { agentId, tier: 'escape', requiredTool: null };
     }
   }
+  return undefined;
+}
 
-  if (asksForAChannelInvite(lowerText)) {
-    return 'onboardingOrchestrator';
-  }
-
+function findTopic(lowerText: string): TopicBand | undefined {
   const structural = CHANNEL_TOKEN_PATTERN.test(lowerText)
     ? TOPIC_BANDS.find((band) => band.pattern === CHANNEL_TOKEN_PATTERN)
     : undefined;
+  if (structural) {
+    return structural;
+  }
+  return TOPIC_BANDS.find(
+    (band) =>
+      matchesAnyKeyword(lowerText, band.keywords) || (band.pattern?.test(lowerText) ?? false),
+  );
+}
 
-  const topic =
-    structural ??
-    TOPIC_BANDS.find(
-      (band) => matchesAny(band.keywords) || (band.pattern?.test(lowerText) ?? false),
-    );
+function routeFromSticky(
+  stickyAgentId: string,
+  topic: TopicBand | undefined,
+): RouteExplanation | undefined {
+  if (!KNOWN_AGENT_IDS.has(stickyAgentId)) {
+    return undefined;
+  }
+  if (topic === undefined) {
+    return { agentId: stickyAgentId, tier: 'sticky', requiredTool: null };
+  }
+  const carries = agentHasTool(stickyAgentId, topic.requiredTool);
+  if (carries || !topic.overridesSticky) {
+    return {
+      agentId: stickyAgentId,
+      tier: 'sticky',
+      requiredTool: carries ? topic.requiredTool : null,
+    };
+  }
+  return { agentId: topic.agentId, tier: 'sticky_overridden', requiredTool: topic.requiredTool };
+}
 
-  if (stickyAgentId && KNOWN_AGENT_IDS.has(stickyAgentId)) {
-    const stickyCannotServe =
-      topic !== undefined &&
-      topic.overridesSticky &&
-      !agentHasTool(stickyAgentId, topic.requiredTool);
-    if (!stickyCannotServe) {
-      return stickyAgentId;
-    }
+function routeFromTopic(topic: TopicBand): RouteExplanation {
+  return {
+    agentId: topic.agentId,
+    tier: topic.pattern === CHANNEL_TOKEN_PATTERN ? 'structural' : 'topic',
+    requiredTool: topic.requiredTool,
+  };
+}
+
+export function explainRoute(text: string, stickyAgentId?: string): RouteExplanation {
+  const lowerText = (text ?? '').toLowerCase();
+
+  if (asksForAScheduledReminder(lowerText)) {
+    return { agentId: 'notificationAgent', tier: 'reminder', requiredTool: 'scheduleReminder' };
+  }
+
+  const escape = findEscape(lowerText);
+  if (escape) {
+    return escape;
+  }
+
+  if (asksForAChannelInvite(lowerText)) {
+    return {
+      agentId: 'onboardingOrchestrator',
+      tier: 'channel_invite',
+      requiredTool: 'inviteToChannel',
+    };
+  }
+
+  const topic = findTopic(lowerText);
+
+  const sticky = stickyAgentId ? routeFromSticky(stickyAgentId, topic) : undefined;
+  if (sticky) {
+    return sticky;
   }
 
   if (topic) {
-    return topic.agentId;
+    return routeFromTopic(topic);
   }
 
-  return DEFAULT_AGENT_ID;
+  return { agentId: DEFAULT_AGENT_ID, tier: 'default', requiredTool: null };
+}
+
+export function routeToAgent(text: string, stickyAgentId?: string): string {
+  return explainRoute(text, stickyAgentId).agentId;
 }

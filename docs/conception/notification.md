@@ -1275,7 +1275,7 @@ proposer un contournement qui reporte le travail sur l'humain.
 
 Verrouillé par `tests/unit/handlers/channel-summary-routing.test.ts`.
 
-**Avant `if (stickyAgentId && KNOWN_AGENT_IDS.has(stickyAgentId)) {`**
+**Avant `if (!KNOWN_AGENT_IDS.has(stickyAgentId)) {`**
 
 2. COLLANT. Correction du défaut central mesuré le 2026-08-11 : le routage était
 
@@ -1290,7 +1290,7 @@ schéma d'entrée de `sendNotification` redemandé à zéro.
 Un identifiant inconnu du registre est IGNORÉ : le suivre aveuglément ferait lever
 
 `getAgent` à chaque message et condamnerait le fil entier.
-**Avant `return DEFAULT_AGENT_ID;`**
+**Avant `return { agentId: DEFAULT_AGENT_ID, tier: 'default', requiredTool: null };`**
 
 4. Défaut.
 
@@ -7249,7 +7249,7 @@ le délogement n'a lieu que si le fil en cours ne l'a pas. Le motif est purement
 INTERROGATIF, donc il ouvre toujours une tâche neuve — c'est pour cela que
 « on avait dit jeudi », qui peut CONTINUER une discussion d'agenda, en a été retiré.
 
-**Avant `const KNOWN_AGENT_IDS: ReadonlySet<string> = new Set(Object.keys(AGENT_TOOLS));`**
+**Avant `export const KNOWN_AGENT_IDS: ReadonlySet<string> = new Set(Object.keys(AGENT_TOOLS));`**
 
 ⚠️ **DÉRIVÉE de `AGENT_TOOLS`, plus recopiée — 2026-08-21.**
 
