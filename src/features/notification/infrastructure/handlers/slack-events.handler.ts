@@ -123,6 +123,7 @@ export class SlackEventsHandler extends SlackHandlerCore implements SlackHandler
         error,
         phase: state.phase,
         startedAt: state.startedAt,
+        conversationId: ctx.conversationId,
       });
 
       await ctx.progress.fail(userFacingFailure(error));

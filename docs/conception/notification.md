@@ -8029,4 +8029,4 @@ Le collant ne revendique un outil que s'il le **porte** : l'explication du routa
 
 **Avant `export function auditShortCircuit(`**
 
-La trace est écrite au moment du **choix**, avant d'agir : si l'action échoue ensuite, le court-circuit a bien été décidé et reste compté. `durationMs` est nul pour `profile_done`, qui ne connaît pas l'horodatage du message : un zéro inventé fausserait les médianes.
+La trace est écrite au moment du **choix**, avant d'agir : si l'action échoue ensuite, le court-circuit a bien été décidé et reste compté. `durationMs` est nul pour `profile_done`, qui ne connaît pas l'horodatage du message : un zéro inventé fausserait les médianes. Pour un genre privé (`PRIVATE_KINDS`, aujourd'hui `distress`) l'acteur est écrit `unknown` : la trace durable ne doit pas relier un compte Slack à un message classé détresse.

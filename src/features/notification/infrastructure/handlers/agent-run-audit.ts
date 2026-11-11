@@ -3,7 +3,11 @@ import { errorMessage, SecurityBlockError } from '../../../../shared/errors';
 import { isActingTool } from '../../../../shared/agent-capabilities';
 import { classifyServedModel } from '../../../../shared/llm/served-by';
 import type { RouteExplanation } from '../../domain/services/agent-routing';
-import { turnOfError, type TurnSnapshot } from '../../../../shared/observability/turn-recorder';
+import {
+  threadKey,
+  turnOfError,
+  type TurnSnapshot,
+} from '../../../../shared/observability/turn-recorder';
 import type { TurnTimings } from './agent-turn-timings';
 import type { SlackHandlerInternals } from './handler-internals';
 
@@ -101,6 +105,7 @@ export function auditFailedRun(
     error: unknown;
     phase: string;
     startedAt: number;
+    conversationId?: string;
   },
 ): void {
   const blocked = run.error instanceof SecurityBlockError;
@@ -115,6 +120,7 @@ export function auditFailedRun(
       phase: run.phase,
       durationMs: Date.now() - run.startedAt,
       blocked,
+      ...(run.conversationId ? { threadKey: threadKey(run.conversationId) } : {}),
       ...(turn ? { failedLinks: turn.failedLinks, toolSpans: turn.toolSpans } : {}),
     },
   });

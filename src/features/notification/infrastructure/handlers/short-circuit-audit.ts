@@ -1,5 +1,6 @@
 import { AUDIT_ACTIONS } from '../../../../shared/audit-actions';
 import { logger } from '../../../../shared/logger';
+import { PRIVATE_KINDS } from '../../../../shared/private-kinds';
 import type { SlackHandlerInternals } from './handler-internals';
 
 function elapsedSince(messageTs: string | undefined): number | null {
@@ -15,7 +16,7 @@ export function auditShortCircuit(
     .then(() =>
       self.audit({
         action: AUDIT_ACTIONS.shortCircuit,
-        actorId: entry.user ?? 'unknown',
+        actorId: PRIVATE_KINDS.has(entry.kind) ? 'unknown' : (entry.user ?? 'unknown'),
         status: 'success',
         resourceType: 'ShortCircuit',
         resourceId: entry.kind,

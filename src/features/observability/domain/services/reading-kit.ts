@@ -1,6 +1,7 @@
 import type { ObservabilityFacts } from '../ports/observability-facts.repository';
 import type { SeriesPoint, SignalDefinition, SignalReading } from '../value-objects/signal';
 import { judge } from './signal-stats';
+import { PRIVATE_KINDS } from '../../../../shared/private-kinds';
 
 export const DAY = 86_400_000;
 
@@ -88,7 +89,6 @@ export function dailySeries<T extends { at: number }>(
   });
 }
 
-export const PRIVATE_KINDS: ReadonlySet<string> = new Set(['distress']);
 export const PRIVACY_FLOOR = 3;
 
 export function maskedKinds<T extends { kind: string }>(items: readonly T[]): ReadonlySet<string> {

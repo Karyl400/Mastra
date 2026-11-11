@@ -119,7 +119,7 @@ Le message d'erreur est **lu pour classer, jamais stocké** : il peut citer le p
 
 **Avant `export function withToolTiming<`**
 
-Enveloppe maison, aux noms de l'OTel GenAI, plutôt que `@mastra/observability` : ce paquet tire zod 4 alors que le dépôt épingle `3.25.76`. `denied` est reconnu sur les trois formes de refus d'un outil (levée, `status: 'denied'`, `reason` de frontière) : n'en lire qu'une ferait compter un refus comme un succès.
+Enveloppe maison, aux noms de l'OTel GenAI, plutôt que `@mastra/observability` : ce paquet tire zod 4 alors que le dépôt épingle `3.25.76`. `denied` n'est reconnu que sur la `reason` rendue par la frontière (`not_authorized`, `forbidden`, `requester_denied`, vérifiée par `isDenial`) ; un refus qui LÈVE est compté `threw`, pas `denied`.
 
 ---
 

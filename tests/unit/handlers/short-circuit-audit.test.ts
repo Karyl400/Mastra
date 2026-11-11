@@ -58,3 +58,38 @@ describe('SHORT_CIRCUIT', () => {
     expect(harness.postedTexts().length).toBeGreaterThan(0);
   });
 });
+
+describe('SHORT_CIRCUIT — acteur', () => {
+  async function actorsOf(name: string): Promise<string[]> {
+    const payload = SHORT_CIRCUIT_PAYLOADS[name]!;
+    const actors: string[] = [];
+    const harness = makeSlackHandler({
+      auditSink: async (entry) => {
+        if (entry.action === 'SHORT_CIRCUIT') {
+          actors.push(JSON.stringify(entry));
+        }
+      },
+    });
+    await harness.handler.handleMessage({
+      type: 'message',
+      user: 'U0BJBDGTJUD',
+      text: payload.text,
+      channel: 'D0MOCKDM01',
+      channel_type: 'im',
+      ts: '1700000000.001400',
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    return actors;
+  }
+
+  it('la détresse ne porte aucun identifiant Slack', async () => {
+    const [row] = await actorsOf('distress');
+    expect(row).toContain('"actorId":"unknown"');
+    expect(row).not.toContain('U0BJBDGTJUD');
+  });
+
+  it('une salutation garde son acteur', async () => {
+    const [row] = await actorsOf('bare_greeting');
+    expect(row).toContain('U0BJBDGTJUD');
+  });
+});

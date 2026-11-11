@@ -21,7 +21,8 @@ import type {
 } from './handler-internals';
 import { unwrapSanitizedInput } from './message-text';
 import { buildMessages, loadPinnedFacts, turnRecorder } from './conversation-memory';
-import { auditAgentRun } from './agent-run-audit';
+import { auditAgentRun, type ObservedTurn } from './agent-run-audit';
+import { errorMessage } from '../../../../shared/errors';
 import {
   logResponseShape,
   logSanitizerVerdicts,
@@ -108,6 +109,30 @@ type ServedReport = Omit<
   | 'observed'
 >;
 
+export function observeTurn(
+  ctx: AgentPipelineContext,
+  state: AgentTurnState,
+  response: unknown,
+  answer: string,
+): ObservedTurn | undefined {
+  try {
+    return {
+      route: state.route ?? null,
+      threadKey: threadKey(ctx.conversationId),
+      turn: state.turn ?? null,
+      cachedInputTokens: readCachedInputTokens(response),
+      ungrounded: countUngroundedEntities(answer, readToolResultsText(response)),
+      surface: ctx.isDirectMessage ? 'dm' : 'channel',
+      accessLevel: ctx.accessLevel ?? null,
+    };
+  } catch (error) {
+    logger.warn('Observation du tour indisponible — trace écrite sans elle', {
+      error: errorMessage(error),
+    });
+    return undefined;
+  }
+}
+
 async function reportServed(
   self: SlackHandlerInternals,
   ctx: AgentPipelineContext,
@@ -116,17 +141,10 @@ async function reportServed(
   answer: string,
   report: ServedReport,
 ): Promise<void> {
+  const observed = observeTurn(ctx, state, response, answer);
   reportAgentTurn(self, {
     ...report,
-    observed: {
-      route: state.route ?? null,
-      threadKey: threadKey(ctx.conversationId),
-      turn: state.turn ?? null,
-      cachedInputTokens: readCachedInputTokens(response),
-      ungrounded: countUngroundedEntities(answer, readToolResultsText(response)),
-      surface: ctx.isDirectMessage ? 'dm' : 'channel',
-      accessLevel: ctx.accessLevel ?? null,
-    },
+    ...(observed ? { observed } : {}),
     user: ctx.user,
     channel: ctx.channel,
     conversationId: ctx.conversationId,
