@@ -1,0 +1,149 @@
+# Sécurité — constats du 2026-11-11
+
+Chaque constat porte sa preuve, son exposition réelle et son remède. La colonne « État » est tenue à
+jour dans le même commit que le correctif.
+
+| # | Constat | Gravité | État |
+| --- | --- | --- | --- |
+| S1 | 23 vulnérabilités dans les dépendances de production | Haute | voir §S1 |
+| S2 | Pas de `Content-Security-Policy` sur `/dashboard` et `/observability` | Moyenne | voir §S2 |
+| S3 | CI sans contrôle de vulnérabilités ni permissions minimales | Moyenne | voir §S3 |
+| S4 | `DASHBOARD_TOKEN` sans longueur minimale | Basse | voir §S4 |
+| S5 | Déclarations de dépendances inexactes | Basse | voir §S5 |
+| S6 | Deux fournisseurs de modèles sur trois peuvent entraîner sur les données | Haute | geste humain |
+| S7 | `audit_logs` sans rétention | Moyenne | ouvert |
+| S8 | Zod 3 épinglé porte un avis de sécurité sans correctif en 3.x | Moyenne | ouvert |
+| S9 | Aucune protection contre l'essai répété d'un jeton | Basse | ouvert |
+| S10 | Node local plus ancien que ce qu'exigent les dépendances | Basse | geste humain |
+
+## S1 — 23 vulnérabilités dans les dépendances de production
+
+**Preuve** : `npm audit --omit=dev`, le 2026-11-11 : 1 critique, 12 hautes, 6 modérées, 4 basses.
+
+| Paquet | Gravité | Qui l'apporte | Exposition réelle |
+| --- | --- | --- | --- |
+| `shell-quote` | Critique | `mastra` (l'outil de build) | Aucune sur le chemin d'une requête : outil de build |
+| `compression`, `serve`, `archiver`, `brace-expansion`, `minimatch` | Haute à modérée | `mastra` | Idem |
+| `@mastra/core` (via `@modelcontextprotocol/server`) | Haute | direct | Nulle tant qu'aucun serveur MCP n'est exposé — c'est le cas |
+| `undici` 7.29 | Haute | transitif | Client HTTP sortant : déni de service par un serveur distant hostile |
+| `hono` ≤ 4.13.10 | Modérée | `@mastra/server` | Serveur HTTP du produit |
+| `nodemailer` 9.0.4 | Haute | direct | Faible : les pièces jointes sont des octets, jamais un chemin ou une URL fournis par un tiers |
+| `sanitize-html` 2.17.5 | Modérée | direct | Contournements XSS du filtre HTML |
+| `js-yaml`, `fast-uri` | Haute | `@mastra/core` | Indirecte |
+| `zod` < 4.6.6 | Haute | direct, épinglé | Voir S8 |
+
+**Pourquoi `npm audit fix` n'est pas appliqué en bloc** : la simulation (`--dry-run`) change 360
+paquets, dont `@mastra/core` 1.59 → 1.82. Vingt-trois versions mineures de Mastra d'un coup, avec des
+changements de comportement connus (trois processeurs d'erreur activés par défaut depuis la 1.73, dont
+un qui relance les flux en erreur — donc qui touche la chaîne de repli et le quota). Une montée de
+framework se fait dans un lot à part, validée par `npm run eval`, jamais en passant.
+
+**Remède appliqué** : mise à jour ciblée des paquets dont le correctif ne touche pas Mastra. Le
+résultat mesuré est consigné dans [`journal-refactor.md`](journal-refactor.md).
+
+**Remède restant** : la montée de Mastra (lot dédié), et S5 pour sortir `mastra` de la production.
+
+## S2 — Pas de `Content-Security-Policy` sur les pages à jeton
+
+**Preuve** : `curl -sI https://mastra-71ya.vercel.app/observability` rend `x-frame-options: DENY`,
+`x-content-type-options: nosniff`, `referrer-policy: no-referrer`, `strict-transport-security` — et
+aucune `content-security-policy`.
+
+**Exposition** : les deux pages gardent le jeton d'accès dans `sessionStorage` et écrivent du HTML par
+`innerHTML`. Toute valeur passe par `esc()` (vérifié par la revue du 2026-11-09), mais c'est la seule
+barrière. Une régression d'échappement suffirait à voler le jeton.
+
+**Remède** : une politique stricte par empreinte. Les pages sont des chaînes constantes : le SHA-256 du
+script et du style est calculé une fois, et l'en-tête n'autorise que ces deux blocs
+(`default-src 'none'`, `connect-src 'self'`, `frame-ancestors 'none'`, `base-uri 'none'`,
+`form-action 'none'`). Un script injecté ne s'exécute plus, même si l'échappement casse.
+
+## S3 — CI sans contrôle de vulnérabilités ni permissions minimales
+
+**Preuve** : `.github/workflows/ci.yml`.
+
+- Aucune étape `npm audit` : 23 vulnérabilités ont pu s'accumuler sans qu'aucun contrôle ne rougisse.
+- Pas de bloc `permissions` : le jeton du workflow hérite des droits par défaut du dépôt.
+- `actions/checkout@v4` et `actions/setup-node@v4` sont désignés par une étiquette mobile. L'incident
+  TanStack de mai 2026 est passé par la CI d'un dépôt ([source](https://www.copilotkit.ai/blog/tanstack-supply-chain-attack-and-how-to-lock-down-github-actions)).
+- `npm ci` exécute les scripts d'installation des dépendances.
+
+**Remède** : `permissions: contents: read`, étape d'audit bloquante au niveau « haute » sur les
+dépendances de production (avec la liste nommée des avis acceptés, qui ne peut que rétrécir), contrôle
+des quatre règles de structure, annulation des exécutions concurrentes. L'épinglage par SHA demande
+Dependabot pour rester à jour : il est proposé, pas imposé.
+
+## S4 — `DASHBOARD_TOKEN` sans longueur minimale
+
+**Preuve** : `authorizeDashboard` (`src/api/dashboard.route.ts`) accepte tout jeton non vide, alors que
+`MASTRA_API_TOKEN` exige 32 caractères (`MIN_API_TOKEN_LENGTH`). Le jeton de production en fait 32.
+
+**Remède** : la même borne, sur la même constante. Un jeton trop court rend 503, comme un jeton absent.
+
+## S5 — Déclarations de dépendances inexactes
+
+**Preuve** : `npx knip`, et lecture de `package.json`.
+
+- `ai` est importé à l'exécution (`src/shared/llm/model-health.ts`) mais déclaré en `devDependencies`.
+  Le bundle l'embarque quand même ; un démarrage après `npm ci --omit=dev` échouerait.
+- `@types/nodemailer` et `@types/pdfmake` sont en `dependencies`.
+- `@types/node` est en 26 alors que le runtime est en 22 : le compilateur accepte des API absentes.
+- `mastra` (CLI de build) et `@mastra/deployer-vercel` sont en `dependencies`. Ce sont eux qui
+  apportent la vulnérabilité critique. Les déplacer demande de vérifier le build Vercel : lot à part.
+- `jszip` et `@mastra/schema-compat` sont importés par des tests sans être déclarés.
+- `@noble/hashes` est déclaré et n'est importé nulle part.
+
+## S6 — Conditions des fournisseurs de modèles
+
+Constat du rapport du 2026-11-09, toujours ouvert : le palier gratuit de Gemini autorise
+l'entraînement et la relecture humaine, le « Free mode » de Mistral aussi (un opt-out existe). Ce sont
+des gestes dans les consoles, pas du code. Voir `reports/Ameliorations tous plans.md`, section 0.
+
+## S7 — `audit_logs` sans rétention
+
+**Preuve** : aucune suppression de `audit_logs` dans `src/` ; le cron purge la connaissance et les
+emails en attente, pas l'audit. Chaque ligne `AGENT_RUN` porte l'identifiant Slack de son auteur.
+
+**Exposition** : la page d'observabilité ne lit que 14 jours. Tout ce qui est plus ancien n'a plus
+d'usage et reste nominatif. Le principe de minimisation demande une borne.
+
+**Remède proposé** : une purge au cron, bornée par une constante (90 jours), sur le modèle de
+`PENDING_EMAIL_TTL_MS` — inconditionnelle, sans variable à poser. **Non appliqué** : supprimer des
+données de production demande un accord explicite.
+
+## S8 — Zod 3 épinglé
+
+**Preuve** : avis GHSA-mrhx-c7xc-m3w5 (épuisement mémoire sur une collection contrainte trop grande),
+sans correctif sur la branche 3.x ; le correctif est en 4.6.6.
+
+**Exposition** : faible. Les entrées validées viennent du modèle (arguments d'outil) ou d'un appelant
+authentifié ; le corps Slack est borné par la plateforme.
+
+**Remède** : migrer vers Zod 4. Mastra accepte les deux branches depuis mars 2026. L'épinglage date
+d'un défaut du parseur de l'AI SDK : à re-tester, dans le même lot que la montée de Mastra.
+
+## S9 — Essais répétés d'un jeton
+
+Aucun plafond sur les 401 de `/dashboard/metrics` et `/observability/signals`. Avec 32 caractères
+aléatoires l'attaque est hors de portée ; le remède propre est une règle de débit du pare-feu Vercel
+sur ces deux chemins (geste de console), pas un compteur par instance.
+
+## S10 — Node local
+
+`node --version` rend 22.14.0. Les nouvelles versions de plusieurs dépendances exigent 22.18 ou 22.22.
+La CI et Vercel prennent le dernier 22.x ; seul le poste local est en retard.
+
+## Ce qui a été vérifié et qui tient
+
+| Point | Vérification |
+| --- | --- |
+| Signature Slack | `timingSafeEqual`, rejet au-delà de 5 minutes |
+| Jetons | Comparaison en temps constant sur empreinte SHA-256 |
+| `/api/*` sans jeton | 401 en production |
+| Cron sans secret | 401 en production |
+| CORS | `origin: []` |
+| SQL | Gabarit paramétré partout ; aucun `sql.raw` |
+| Recherche plein texte | Termes extraits, cités, plafonnés (`fts-query.ts`) |
+| Exécution dynamique | Aucun `eval`, `new Function`, `child_process` |
+| Secrets dans git | Aucun sur sept motifs, tout l'historique |
+| HSTS | Posé par Vercel, deux ans, `preload` |
