@@ -7,7 +7,7 @@ import {
   rephrasings,
   savedTokens,
   trajectory,
-} from '../../../src/features/observability/domain/services/run-derivations';
+} from '../../../src/features/observability/domain/services/kit/run-derivations';
 import { NOW, runFact } from '../../helpers/observability-facts';
 
 const MIN = 60_000;

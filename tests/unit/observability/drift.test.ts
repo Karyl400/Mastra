@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import {
   jensenShannon,
   ksStatistic,
-} from '../../../src/features/observability/domain/services/drift';
+} from '../../../src/features/observability/domain/services/drift/drift';
 
 describe('jensenShannon (base 2, entre 0 et 1)', () => {
   it('0 pour deux répartitions identiques, 1 pour deux disjointes', () => {

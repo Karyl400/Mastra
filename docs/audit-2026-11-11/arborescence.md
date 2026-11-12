@@ -74,14 +74,22 @@ La liste ne peut donc que rétrécir. C'est la forme déjà employée pour la de
 ## 5. Comment un fichier est découpé
 
 Le refactor est **structurel** : aucun comportement ne change, et un test ne change que par son
-chemin d'import. Trois gestes, tous effectués par le service de langage de TypeScript — le même que
-celui d'un éditeur — et non par réécriture à la main :
+chemin d'import. Trois gestes, effectués par TypeScript et non par réécriture à la main :
 
-| Écart | Geste | Opération du plan |
-| --- | --- | --- |
-| Fonction trop longue | Extraire un bloc en fonction nommée (« Extract Symbol ») | `{"op":"extract", …}` |
-| Fichier trop long ou trop de fonctions | Déplacer des déclarations vers un fichier voisin (« Move to file ») | `{"op":"move", …}` |
-| Dossier trop plein | Déplacer des fichiers dans un sous-dossier (`getEditsForFileRename`) | `{"op":"rename", …}` |
+| Écart | Geste | Moteur | Opération du plan |
+| --- | --- | --- | --- |
+| Fonction trop longue | Extraire un bloc en fonction nommée | service de langage, « Extract Symbol » | `{"op":"extract", …}` |
+| Fichier trop long ou trop de fonctions | Déplacer des déclarations vers un fichier voisin | service de langage, « Move to file » | `{"op":"move", …}` |
+| Dossier trop plein | Déplacer des fichiers dans un sous-dossier | analyseur d'imports et résolution de modules de TypeScript, un seul passage ([ADR-009](../adr/009-deplacement-de-fichiers-hors-du-service-de-langage.md)) | `{"op":"rename", …}` |
+
+Le déplacement de fichiers a quitté le service de langage le 2026-11-12 : environ trois minutes par
+fichier sur ce dépôt, contre une demi-seconde pour un lot entier, et un résultat identique à l'octet
+près sur les cinq fichiers comparés. Il réécrit aussi les chemins de `vi.mock`, que le compilateur
+ignore et dont la péremption ne fait échouer aucun test.
+
+Quand un découpage réécrit le code à la main (une fonction par signal, un calcul rapatrié dans la
+fonction qui l'emploie), l'équivalence se prouve par un banc qui compare l'ancienne et la nouvelle
+version sur les mêmes entrées — pour `/observability`, 3 240 instantanés comparés à l'octet près.
 
 Les trois gestes passent par une seule commande, `npm run refactor -- <plan.json>`, qui lit une
 liste d'opérations JSON, les exécute dans l'ordre, puis formate les fichiers touchés avec Prettier.

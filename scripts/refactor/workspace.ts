@@ -7,6 +7,7 @@ export interface Workspace {
   readonly service: ts.LanguageService;
   readonly files: Set<string>;
   readonly versions: Map<string, number>;
+  readonly options: ts.CompilerOptions;
 }
 
 export const FORMAT: ts.FormatCodeSettings = {
@@ -38,7 +39,8 @@ export function openWorkspace(configPath = 'tsconfig.json'): Workspace {
   const files = new Set(parsed.fileNames.map((file) => resolve(file)));
   const versions = new Map<string, number>();
   const host = createHost(files, versions, parsed.options);
-  return { service: ts.createLanguageService(host, ts.createDocumentRegistry()), files, versions };
+  const service = ts.createLanguageService(host, ts.createDocumentRegistry());
+  return { service, files, versions, options: parsed.options };
 }
 
 export function touch(workspace: Workspace, file: string): void {

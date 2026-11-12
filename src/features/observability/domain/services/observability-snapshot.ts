@@ -7,18 +7,18 @@ import {
   WINDOW_DAYS,
   type FactFilters,
 } from './fact-filters';
-import { driftReadings } from './readings-drift';
-import { latencyReadings } from './readings-latency';
-import { overviewReadings } from './readings-overview';
-import { qualityReadings } from './readings-quality';
-import { reliabilityReadings } from './readings-reliability';
-import { routingReadings } from './readings-routing';
-import { tokenReadings } from './readings-tokens';
-import { toolReadings } from './readings-tools';
-import type { ReadingContext, Readings } from './reading-kit';
+import { driftReadings } from './drift/readings-drift';
+import { latencyReadings } from './latency/readings-latency';
+import { overviewReadings } from './overview/readings-overview';
+import { qualityReadings } from './quality/readings-quality';
+import { reliabilityReadings } from './reliability/readings-reliability';
+import { routingReadings } from './usage/readings-routing';
+import { tokenReadings } from './usage/readings-tokens';
+import { toolReadings } from './quality/readings-tools';
+import type { ReadingContext, Readings } from './kit/reading-kit';
 import { SIGNAL_CATALOGUE } from './signal-catalogue';
-import { opsReadings } from './signal-readings-ops';
-import { serviceReadings } from './signal-readings-service';
+import { opsReadings } from './ops/signal-readings-ops';
+import { serviceReadings } from './latency/signal-readings-service';
 
 const GROUPS: readonly Readings[] = [
   overviewReadings,

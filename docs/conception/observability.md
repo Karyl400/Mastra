@@ -24,7 +24,7 @@ appliquer à la main sur la Turso de production, avec l'ordre « DDL d'abord, d�
 
 ---
 
-## `features/observability/domain/services/signal-stats.ts`
+## `features/observability/domain/services/kit/signal-stats.ts`
 
 **Avant `export function percentile(values: readonly number[], p: number): number | null {`**
 
@@ -45,7 +45,7 @@ même que `/dashboard` refuse avec « une mesure sans source n'affiche pas zéro
 
 ---
 
-## `features/observability/domain/services/signal-catalogue-service.ts`
+## `features/observability/domain/services/latency/signal-catalogue-service.ts`
 
 **Avant `export const SERVICE_SIGNALS: readonly SignalDefinition[] = [`**
 
@@ -62,7 +62,7 @@ usage dit que les deux premiers maillons sont tombés.
 
 ---
 
-## `features/observability/domain/services/signal-readings-service.ts`
+## `features/observability/domain/services/latency/signal-readings-service.ts`
 
 **Avant `export const serviceReadings: Readings = (`**
 
@@ -139,7 +139,7 @@ Le filtre s'applique **côté serveur**, sur les faits, pour que le jugement (se
 
 ---
 
-## `src/features/observability/domain/services/run-derivations.ts`
+## `src/features/observability/domain/services/kit/run-derivations.ts`
 
 **Avant `export function misroutes(`**
 
@@ -147,7 +147,7 @@ Un tour **quitté** par l'utilisateur (changement d'agent au message suivant) es
 
 ---
 
-## `src/features/observability/domain/services/run-derivations.ts`
+## `src/features/observability/domain/services/kit/run-derivations.ts`
 
 **Avant `export const PRICES_USD_PER_MTOK`**
 
@@ -155,7 +155,7 @@ Un tour **quitté** par l'utilisateur (changement d'agent au message suivant) es
 
 ---
 
-## `src/features/observability/domain/services/readings-drift.ts`
+## `src/features/observability/domain/services/drift/readings-drift.ts`
 
 **Avant `export const driftReadings`**
 
@@ -163,7 +163,7 @@ La persistance d'une dérive se lit sur les **deux moitiés de la semaine couran
 
 ---
 
-## `src/features/observability/domain/services/reading-kit.ts`
+## `src/features/observability/domain/services/kit/reading-kit.ts`
 
 **Avant `export const PRIVACY_FLOOR = 3;`**
 
@@ -171,7 +171,7 @@ Sur la détresse, « moins de 3 » : à sept personnes, un compte de 1 ou 2 dés
 
 ---
 
-## `src/features/observability/domain/services/readings-tools.ts`
+## `src/features/observability/domain/services/quality/readings-tools.ts`
 
 **Avant `export const toolReadings: Readings = (`**
 

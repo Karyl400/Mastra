@@ -5,7 +5,7 @@ import {
   judge,
   LATENCY_BOUNDS_MS,
   percentile,
-} from '../../../src/features/observability/domain/services/signal-stats';
+} from '../../../src/features/observability/domain/services/kit/signal-stats';
 
 describe('percentile — sur les événements individuels (leçon 03 §3.4)', () => {
   it('méthode du rang le plus proche', () => {
