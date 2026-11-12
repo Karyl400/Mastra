@@ -2837,8 +2837,6 @@ ATTENTION : ce cache est EN MÉMOIRE, donc par instance. En multi-instance
 (Vercel serverless, plusieurs conteneurs) deux répliques peuvent traiter le même
 `event_id`. La correction durable est un store partagé (Redis / LibSQL) ou une file.
 
-### `src/features/notification/infrastructure/handlers/slack-events.handler.ts`
-
 ### `src/features/notification/infrastructure/handlers/handler-core.ts`
 
 **Avant `teamIdWarningEmitted = false;`**
@@ -3011,8 +3009,6 @@ la compilation, donc « relever le plafond » exigeait de modifier le code sourc
 La fonction refuse déjà `0` et les négatifs et retombe sur le défaut — une faute de
 
 frappe dans une variable Vercel ne peut pas éteindre le bot en silence.
-### `src/features/notification/infrastructure/handlers/slack-events.handler.ts`
-
 ### `src/features/notification/infrastructure/handlers/handler-core.ts`
 
 **Avant `this.botUserIdPromise = undefined;`**
@@ -4494,8 +4490,6 @@ famille `emailSent: false` sous `status: 'success'`.
 
 Ni oui ni non : la personne parle d'autre chose. On ne l'interrompt pas.
 
-### `src/features/notification/infrastructure/handlers/slack-events.handler.ts`
-
 ### `src/features/notification/infrastructure/handlers/handle-message.ts`
 
 **Avant `const shortCircuitInput = {`**
@@ -4784,8 +4778,6 @@ dit la vraie raison. Même chose au-delà de deux demandes.
 Verrouillé par `tests/unit/notification/intent-chain.test.ts` (le plan) et
 `tests/unit/handlers/intent-chain-execution.test.ts` (l'indépendance, qui ne se vérifie qu'à
 l'exécution).
-
-### `src/features/notification/infrastructure/handlers/slack-events.handler.ts`
 
 ### `src/features/notification/infrastructure/handlers/handle-message.ts`
 
@@ -5398,8 +5390,6 @@ réponse déjà produite. Un champ absent vaut `null`, jamais une exception.
 
  ⚠️ `inputTokens` CUMULE toutes les étapes : ne comparer deux mesures qu'à `steps` égal.
 
-### `src/features/notification/infrastructure/handlers/slack-events.handler.ts`
-
 ### `src/features/notification/infrastructure/handlers/handler-core.ts`
 
 **Avant `noAccessGuardLogged = false;`**
@@ -5430,8 +5420,6 @@ non-décision — c'est désormais l'inverse, plus personne ne lit le dossier d'
 Dans les deux sens, un tel état doit se voir : il ne se déduit d'aucun symptôme, et
 
 « le bot ne sait plus rien faire » ne désignerait pas sa cause.
-### `src/features/notification/infrastructure/handlers/slack-events.handler.ts`
-
 ### `src/features/notification/infrastructure/handlers/public-api.ts`
 
 **Avant `export { FILE_ATTACHMENT_REPLY } from '../../domain/services/deterministic-replies';`**
@@ -7561,8 +7549,6 @@ et sa date est ce qui en fait un RAPPEL plutôt qu'une interruption.
 Le sujet et le corps, eux, restent ceux qui ont été enregistrés : les refabriquer à la
 remise reviendrait à envoyer un texte que personne n'a relu.
 
-### `src/features/notification/infrastructure/handlers/slack-events.handler.ts`
-
 ### `src/features/notification/infrastructure/handlers/handler-internals.ts`
 
 **Avant `knowledgeErasure?: KnowledgeErasurePort | null;`**
@@ -7820,8 +7806,6 @@ de la grâce — sinon le rappel resterait `sending` à jamais, perdu en silence
 
 ## Décisions du 2026-08-21 (nuit) — complétion de profil
 
-### `src/features/notification/infrastructure/handlers/slack-events.handler.ts`
-
 ### `src/features/notification/infrastructure/handlers/profile-done-check.ts`
 
 **Avant `async function runProfileDoneCheck(`**
@@ -7906,8 +7890,6 @@ La phrase ne REPREND PAS le texte de la demande abandonnée. C'est le texte de l
 sûr par nature — mais il n'est pas assaini par `sanitizeAgentOutput`, qui n'a qu'un seul site
 d'appel (`response.text`), et le renvoyer dans Slack ferait de ce chemin une réflexion de mrkdwn
 non filtré. Une phrase générique dit la même chose sans ouvrir ce canal.
-
-### `src/features/notification/infrastructure/handlers/slack-events.handler.ts`
 
 ### `src/features/notification/infrastructure/handlers/intent-chain-runner.ts`
 

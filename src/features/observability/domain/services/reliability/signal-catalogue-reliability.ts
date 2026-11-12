@@ -1,5 +1,5 @@
 import type { SignalDefinition } from '../../value-objects/signal';
-import { RUNS_SOURCE, signal } from '../kit/signal-catalogue-kit';
+import { signal } from '../kit/signal-catalogue-kit';
 
 export const RELIABILITY_SIGNALS: readonly SignalDefinition[] = [
   signal({
@@ -37,73 +37,5 @@ export const RELIABILITY_SIGNALS: readonly SignalDefinition[] = [
     why: 'Piège `OpenAISchemaCompatLayer` : chaque champ facultatif devient obligatoire et Groq rejette en 400 (CLAUDE.md).',
     filterableBy: ['agent', 'surface'],
     action: 'Trouver l’outil, passer `strict: false`.',
-  }),
-];
-
-export const SECURITY_SIGNALS: readonly SignalDefinition[] = [
-  signal({
-    id: 'security_blocks',
-    tab: 'security',
-    label: 'Refus de sécurité',
-    question: 'Combien de messages ont été bloqués par le garde-fou d’injection ?',
-    unit: 'count',
-    minSample: 0,
-    warn: 3,
-    why: 'Quelques blocages par semaine sont du bruit ; davantage signale une sonde ou un faux positif.',
-    action: 'Relire les runs `denied`.',
-  }),
-  signal({
-    id: 'authz_denied',
-    tab: 'security',
-    label: 'Accès refusés',
-    question: 'Combien de demandes ont été refusées par la frontière d’autorisation ?',
-    unit: 'count',
-    minSample: 0,
-    warn: 5,
-    why: 'À 7 personnes, plus de cinq refus par semaine désignent quelqu’un de bloqué.',
-    filterableBy: ['surface'],
-    from: ["audit_logs (action='AUTHZ_DENIED')"],
-    action: '`npm run probe:authz`.',
-  }),
-  signal({
-    id: 'rate_limited',
-    tab: 'security',
-    label: 'Refus de débit',
-    question: 'Combien de refus de rafale et de quota quotidien ?',
-    unit: 'count',
-    minSample: 0,
-    warn: 5,
-    critical: 20,
-    why: 'Mêmes bornes que `saturation`, sur la fenêtre.',
-    filterableBy: [],
-    from: ["audit_logs (action='RATE_LIMITED')"],
-    action: 'Relever le plafond fautif (`breakdown`).',
-  }),
-];
-
-export const NO_MODEL_SIGNALS: readonly SignalDefinition[] = [
-  signal({
-    id: 'short_circuit_share',
-    tab: 'no_model',
-    label: 'Servis sans modèle',
-    question: 'Quelle part des messages est servie par un court-circuit, à zéro token ?',
-    unit: 'percent',
-    minSample: 10,
-    owner: 'manager',
-    filterableBy: ['surface'],
-    from: ["audit_logs (action='SHORT_CIRCUIT')", ...RUNS_SOURCE],
-    action: 'Contexte : à lire avec les tokens économisés.',
-  }),
-  signal({
-    id: 'short_circuit_kinds',
-    tab: 'no_model',
-    label: 'Par type de court-circuit',
-    question: 'Quels court-circuits servent ?',
-    unit: 'count',
-    minSample: 0,
-    owner: 'manager',
-    filterableBy: ['surface'],
-    from: ["audit_logs (action='SHORT_CIRCUIT')"],
-    action: 'Contexte. La détresse n’est affichée qu’agrégée, « moins de 3 » sous trois.',
   }),
 ];

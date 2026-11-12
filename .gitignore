@@ -35,3 +35,6 @@ coverage
 # Sans cette exception, la règle `.env*` plus haut l'emporte.
 !.env.example
 /agent-marcel/
+
+# Arbres de référence des bancs d’équivalence (scripts/equivalence/)
+/.equivalence/

@@ -87,9 +87,31 @@ fichier sur ce dépôt, contre une demi-seconde pour un lot entier, et un résul
 près sur les cinq fichiers comparés. Il réécrit aussi les chemins de `vi.mock`, que le compilateur
 ignore et dont la péremption ne fait échouer aucun test.
 
+Le service de langage ne rend pas un « Move to file » directement utilisable ; l'outil corrige trois
+choses après lui, constatées au lot 2 :
+
+| Ce que fait TypeScript | Conséquence | Correction par l'outil |
+| --- | --- | --- |
+| Il **réimprime** la déclaration déplacée | séparateurs numériques perdus (`200_000` → `200000`), lignes blanches supprimées ; une ancre de `docs/conception` qui cite la ligne ne correspond plus | `restore-original.ts` remet le texte d'origine, seulement si la version réimprimée lui est équivalente au blanc, aux guillemets, aux virgules finales et aux séparateurs près ; sinon il garde la sienne et le signale |
+| Il ajoute **un import par symbole** déplacé | plusieurs `import { … } from './x'` du même module | `merge-imports.ts` fusionne les imports nommés d'un même module (valeurs et types séparément) |
+| En ajoutant un nom à un import existant, il **trie les noms sans leurs modificateurs `type`** (TypeScript 6.0.3, `verbatimModuleSyntax`) | `import { type activeDimensions, FactFilters }` — refusé par le compilateur (TS1361, TS1484) | `repair-type-imports.ts` lit ces deux diagnostics sur les fichiers touchés et rétablit les modificateurs |
+
+Mesures du lot 2 : un « Move to file » coûte 10 à 12 s pour le premier geste d'un plan
+(construction du programme), puis 3 à 6 s.
+
 Quand un découpage réécrit le code à la main (une fonction par signal, un calcul rapatrié dans la
-fonction qui l'emploie), l'équivalence se prouve par un banc qui compare l'ancienne et la nouvelle
-version sur les mêmes entrées — pour `/observability`, 3 240 instantanés comparés à l'octet près.
+fonction qui l'emploie), l'équivalence se prouve par un **banc** qui fait tourner l'ancienne et la
+nouvelle version sur les mêmes entrées générées et compare les sorties à l'octet près. L'ancienne
+version est extraite d'un commit par `git archive` dans `/.equivalence/` (ignoré par git) :
+
+| Banc | Commande | Ce qui est comparé |
+| --- | --- | --- |
+| Instantané `/observability` | `npm run equivalence:observability -- <commit>` | 24 jeux de faits × 139 requêtes de filtre (dont 4 invalides), catalogue des signaux compris |
+| Lecture des faits en base | `npm run equivalence:observability-db -- <commit>` | 30 bases libsql générées : lignes d'audit valides, tronquées ou illisibles, dates hors fenêtre, tables absentes |
+
+Un banc qui ne peut pas rougir ne prouve rien : chacun a été vu échouer sur une mutation volontaire
+(un seuil changé, une valeur de repli changée) avant d'être cru à zéro écart. Les générateurs sont
+déterministes (graine fixe), donc un écart se rejoue.
 
 Les trois gestes passent par une seule commande, `npm run refactor -- <plan.json>`, qui lit une
 liste d'opérations JSON, les exécute dans l'ordre, puis formate les fichiers touchés avec Prettier.

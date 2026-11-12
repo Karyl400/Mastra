@@ -45,7 +45,9 @@
     "audit:gate": "npm audit --omit=dev --json | npx tsx scripts/security/audit-gate.mts",
     "structure": "npx tsx scripts/structure/report.mts",
     "refactor": "npx tsx scripts/refactor/run-plan.mts",
-    "docs:refile": "npx tsx scripts/refactor/docs/docs-refile.mts"
+    "docs:refile": "npx tsx scripts/refactor/docs/docs-refile.mts",
+    "equivalence:observability": "npx tsx scripts/equivalence/observability/snapshot-bench.mts",
+    "equivalence:observability-db": "npx tsx scripts/equivalence/observability/repository-bench.mts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.48",

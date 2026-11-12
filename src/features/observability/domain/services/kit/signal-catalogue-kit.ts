@@ -21,6 +21,17 @@ export interface SignalSpec {
   readonly from?: readonly string[];
 }
 
+function thresholdsOf(spec: SignalSpec): SignalDefinition['thresholds'] {
+  return spec.warn === undefined
+    ? null
+    : {
+        warn: spec.warn,
+        critical: spec.critical,
+        direction: 'above',
+        justification: spec.why ?? '',
+      };
+}
+
 export function signal(spec: SignalSpec): SignalDefinition {
   return {
     id: spec.id,
@@ -34,15 +45,7 @@ export function signal(spec: SignalSpec): SignalDefinition {
     window: spec.window ?? '7d',
     unit: spec.unit,
     minSample: spec.minSample,
-    thresholds:
-      spec.warn === undefined
-        ? null
-        : {
-            warn: spec.warn,
-            critical: spec.critical,
-            direction: 'above',
-            justification: spec.why ?? '',
-          },
+    thresholds: thresholdsOf(spec),
     persistence: 1,
     action: spec.action,
     source: { from: spec.from ?? RUNS_SOURCE },

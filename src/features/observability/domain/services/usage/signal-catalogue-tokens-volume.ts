@@ -1,0 +1,73 @@
+import type { SignalDefinition } from '../../value-objects/signal';
+import { RUNS_SOURCE as RUNS } from '../kit/signal-catalogue-kit';
+
+export const TOKEN_VOLUME_SIGNALS: readonly SignalDefinition[] = [
+  {
+    id: 'tokens_per_turn',
+    layer: 'service',
+    tab: 'tokens',
+    filterableBy: ['agent', 'link', 'surface'],
+    label: 'Tokens d’entrée par tour (p95)',
+    question: 'Combien coûte un message en entrée ?',
+    owner: 'developer',
+    frequency: 'per_message',
+    window: '7d',
+    unit: 'count',
+    minSample: 20,
+    thresholds: {
+      warn: 6000,
+      critical: 10_000,
+      direction: 'above',
+      justification:
+        '5 168 tokens par message mesurés le 2026-08-11 ; au-delà de 6 000 le quota journalier tombe sous 20 messages.',
+    },
+    persistence: 1,
+    action: 'Réduire les étapes avant le prompt (CLAUDE.md, « l’entrée est cumulative »).',
+    source: { from: RUNS },
+  },
+  {
+    id: 'tokens_per_day_vs_quota',
+    layer: 'service',
+    tab: 'tokens',
+    filterableBy: ['agent', 'surface'],
+    label: 'Quota Groq du jour',
+    question: 'Quelle part du quota journalier Groq est consommée sur 24 h ?',
+    owner: 'developer',
+    frequency: 'per_message',
+    window: '24h',
+    unit: 'percent',
+    minSample: 1,
+    thresholds: {
+      warn: 70,
+      critical: 90,
+      direction: 'above',
+      justification:
+        'Au-delà de 90 %, les messages suivants tombent sur Gemini puis Mistral (4 req/min). Quota : constante datée `GROQ_DAILY_TOKEN_QUOTA`.',
+    },
+    persistence: 1,
+    action: 'Espacer, ou passer Groq en palier payant.',
+    source: { from: RUNS },
+  },
+  {
+    id: 'steps_per_turn',
+    layer: 'service',
+    tab: 'tokens',
+    filterableBy: ['agent', 'link', 'surface'],
+    label: 'Étapes par tour (p95)',
+    question: 'Combien d’allers-retours avec le modèle par message ?',
+    owner: 'developer',
+    frequency: 'per_message',
+    window: '7d',
+    unit: 'count',
+    minSample: 20,
+    thresholds: {
+      warn: 4,
+      critical: 6,
+      direction: 'above',
+      justification: '`AGENT_MAX_STEPS = 6` ; chaque étape est une requête pleine.',
+    },
+    persistence: 1,
+    action: 'Chercher l’outil qui fait boucler.',
+    source: { from: RUNS },
+  },
+];

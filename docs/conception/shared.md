@@ -6399,8 +6399,6 @@ revérifiera.**
 
 ## Décisions du 2026-08-22 — deux contournements de sécurité fermés
 
-### `src/shared/security/agent-output.ts`
-
 ### `src/shared/security/outbound-links.ts`
 
 **Avant `function hostnameOf(`**
@@ -6426,8 +6424,6 @@ par construction**.
 
 Le fichier des entretiens (`interview-email.ts`) faisait déjà ainsi — la bonne forme existait
 dans le dépôt, elle n'avait pas été portée ici.
-
-### `src/shared/security/llm-guardrail.ts`
 
 ### `src/shared/security/delimiter-generator.ts`
 

@@ -2721,8 +2721,6 @@ impossible et le modèle DOIT demander.
 Un nom EXACT l'emporte sur un préfixe : sans cette précédence, `#random` resterait ambigu dès
 qu'un `#random-dev` existe, alors que la personne a nommé le canal sans la moindre équivoque.
 
-### `src/features/knowledge/application/tools/get-channel-history.ts`
-
 ### `src/features/knowledge/application/tools/channel-name-lookup.ts`
 
 **Avant `async function resolveNamedChannel(`**
@@ -2748,8 +2746,6 @@ contrôle porte donc bien sur le demandeur, et l'impossibilité de lire ce canal
 tard, dans `fetchRecent`, en `bot_not_in_channel`.
 
 ## 2026-08-25 (soir) — Marcel ne demande jamais qu'on l'invite
-
-### `src/features/knowledge/application/tools/get-channel-history.ts`
 
 ### `src/features/knowledge/application/tools/channel-history-verdicts.ts`
 

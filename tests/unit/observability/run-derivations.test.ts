@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
 
 import {
-  equivalentCostUsd,
   failsTrajectory,
   misroutes,
   rephrasings,
-  savedTokens,
   trajectory,
 } from '../../../src/features/observability/domain/services/kit/run-derivations';
+import { equivalentCostUsd } from '../../../src/features/observability/domain/services/kit/run-costs';
+import { savedTokens } from '../../../src/features/observability/domain/services/kit/run-costs';
 import { NOW, runFact } from '../../helpers/observability-facts';
 
 const MIN = 60_000;

@@ -3,7 +3,9 @@ import { relative } from 'node:path';
 import { format, resolveConfig } from 'prettier';
 
 import { extractFunction, type ExtractScope, type Selection } from './extract-function';
+import { mergeImports } from './merge-imports';
 import { moveSymbols } from './move-symbols';
+import { repairTypeImports } from './repair-type-imports';
 import { carryDebt } from './paths/carry-debt';
 import { moveFiles, type FileMove } from './paths/move-files';
 import { openWorkspace, type Workspace } from './workspace';
@@ -42,7 +44,7 @@ function run(workspace: Workspace, step: Step): string[] {
 
 async function tidy(file: string): Promise<void> {
   const options = await resolveConfig(file);
-  const text = readFileSync(file, 'utf8');
+  const text = mergeImports(file, readFileSync(file, 'utf8'));
   writeFileSync(file, await format(text, { ...options, filepath: file }));
 }
 
@@ -64,6 +66,10 @@ for (const [index, step] of steps(plan).entries()) {
 const alive = [...touched].filter(
   (file) => workspace.files.has(file) && /\.(m?ts|m?js)$/.test(file),
 );
+const repairedFiles = repairTypeImports(workspace, alive);
+if (repairedFiles.length > 0) {
+  console.error(`imports de type réparés : ${repairedFiles.length} fichier(s)`);
+}
 await Promise.all(alive.map(tidy));
 console.log(
   alive

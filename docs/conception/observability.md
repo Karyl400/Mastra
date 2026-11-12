@@ -131,7 +131,7 @@ Aucun nom propre en v1 : trop de faux positifs en français (début de phrase, p
 
 ---
 
-## `src/features/observability/domain/services/fact-filters.ts`
+## `src/features/observability/domain/services/fact-filtering.ts`
 
 **Avant `export function filterFacts(`**
 
@@ -147,7 +147,7 @@ Un tour **quitté** par l'utilisateur (changement d'agent au message suivant) es
 
 ---
 
-## `src/features/observability/domain/services/kit/run-derivations.ts`
+## `src/features/observability/domain/services/kit/run-costs.ts`
 
 **Avant `export const PRICES_USD_PER_MTOK`**
 
@@ -163,7 +163,7 @@ La persistance d'une dérive se lit sur les **deux moitiés de la semaine couran
 
 ---
 
-## `src/features/observability/domain/services/kit/reading-kit.ts`
+## `src/features/observability/domain/services/kit/privacy-floor.ts`
 
 **Avant `export const PRIVACY_FLOOR = 3;`**
 
@@ -179,9 +179,9 @@ Sur la détresse, « moins de 3 » : à sept personnes, un compte de 1 ou 2 dés
 
 ---
 
-## `src/features/observability/domain/services/observability-snapshot.ts`
+## `src/features/observability/domain/services/snapshot-facts.ts`
 
-**Avant `available: { agents: string[]; links: string[] };`**
+**Avant `export function availableValues(facts: ObservabilityFacts): { agents: string[]; links: string[] } {`**
 
 `available.links` expose des valeurs de **filtre** (`gemini`), pas des valeurs de **fait** (`google`) : chaque valeur proposée par la page est ainsi acceptée par `parseFilters`. Proposer `google` produirait un 400 sur le premier clic.
 

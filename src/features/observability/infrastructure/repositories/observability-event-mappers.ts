@@ -6,7 +6,7 @@ import type {
   ShortCircuitFact,
   Surface,
 } from '../../domain/ports/observability-facts.repository';
-import { count, ms } from './observability-fact-mappers';
+import { count, ms } from './detail-values';
 
 const OUTCOMES: readonly DedupOutcome[] = [
   'duplicate_local',

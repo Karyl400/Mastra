@@ -4,7 +4,7 @@ import { drizzle } from 'drizzle-orm/libsql';
 
 import * as schema from '../../../src/infrastructure/database/schema';
 import { DrizzleObservabilityFactsRepository } from '../../../src/features/observability/infrastructure/repositories/drizzle-observability-facts.repository';
-import { parseSqliteTime } from '../../../src/features/observability/infrastructure/repositories/observability-fact-mappers';
+import { parseSqliteTime } from '../../../src/features/observability/infrastructure/repositories/row-parsing';
 
 let client: Client | null = null;
 

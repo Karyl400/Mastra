@@ -1,13 +1,7 @@
 import type { RunFact } from '../../ports/observability-facts.repository';
-import {
-  countBy,
-  inWindow,
-  judged,
-  nums,
-  share,
-  stage2Reading,
-  type Readings,
-} from '../kit/reading-kit';
+import { inWindow, nums, share, type Readings } from '../kit/reading-kit';
+import { countBy } from '../kit/reading-series';
+import { stage2Reading, judged } from '../kit/reading-verdicts';
 import { percentile } from '../kit/signal-stats';
 
 function p95By(runs: readonly RunFact[], key: (r: RunFact) => string | null) {

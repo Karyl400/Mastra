@@ -3,9 +3,9 @@ import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_FILTERS,
   activeDimensions,
-  filterFacts,
   parseFilters,
 } from '../../../src/features/observability/domain/services/fact-filters';
+import { filterFacts } from '../../../src/features/observability/domain/services/fact-filtering';
 import { emptyFacts, runFact } from '../../helpers/observability-facts';
 
 const AGENTS = ['onboardingOrchestrator', 'knowledgeAgent'];

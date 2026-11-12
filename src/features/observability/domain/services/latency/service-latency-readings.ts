@@ -1,13 +1,9 @@
 import type { RunFact } from '../../ports/observability-facts.repository';
 import type { SignalReading } from '../../value-objects/signal';
-import { dailySeries, judged, nums, share, type Def } from '../kit/reading-kit';
+import { nums, percentileOf, share, type Def } from '../kit/reading-kit';
+import { dailySeries } from '../kit/reading-series';
+import { judged } from '../kit/reading-verdicts';
 import { histogram, LATENCY_BOUNDS_MS, percentile } from '../kit/signal-stats';
-
-type Measure = (run: RunFact) => number | null;
-
-function percentileOf(runs: readonly RunFact[], measure: Measure, p: number): number | null {
-  return percentile(nums(runs, measure), p);
-}
 
 function e2eReading(
   runs: readonly RunFact[],
@@ -19,7 +15,7 @@ function e2eReading(
   return judged(def, 'latency_e2e', percentile(durations, 95), durations.length, {
     detail: { p50: percentile(durations, 50), p99: percentile(durations, 99) },
     histogram: histogram(durations, LATENCY_BOUNDS_MS),
-    series: dailySeries(runsAll, now, (d) => percentileOf(d, (r) => r.durationMs, 95)),
+    series: dailySeries(runsAll, now, (d) => percentileOf(d, 95, (r) => r.durationMs)),
   });
 }
 
@@ -27,10 +23,10 @@ function breakdownReading(runs: readonly RunFact[], def: Def): SignalReading {
   const durations = nums(runs, (r) => r.durationMs);
   return judged(def, 'latency_breakdown', percentile(durations, 50), durations.length, {
     detail: {
-      queueMs: percentileOf(runs, (r) => r.queueMs, 50),
-      firstSignalMs: percentileOf(runs, (r) => r.firstSignalMs, 50),
-      modelMs: percentileOf(runs, (r) => r.modelMs, 50),
-      postMs: percentileOf(runs, (r) => r.postMs, 50),
+      queueMs: percentileOf(runs, 50, (r) => r.queueMs),
+      firstSignalMs: percentileOf(runs, 50, (r) => r.firstSignalMs),
+      modelMs: percentileOf(runs, 50, (r) => r.modelMs),
+      postMs: percentileOf(runs, 50, (r) => r.postMs),
     },
   });
 }

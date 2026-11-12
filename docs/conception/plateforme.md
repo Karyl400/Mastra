@@ -2843,8 +2843,6 @@ was found » — Vercel FUSIONNE `vercel.json` et `config.json`).
 La purge passe APRÈS la remise et ne propage jamais : un échec de purge est réparable
 demain, un rappel non remis ne l'est pas.
 
-### `src/api/slack-events.route.ts`
-
 ### `src/api/slack-events-handler.factory.ts`
 
 **Avant `knowledgeErasure: new KnowledgeErasureService({`**
@@ -2890,8 +2888,6 @@ mort. On journalise, on ne bloque pas.
 
 On ACQUITTE : Slack ne doit pas réessayer, et un 4xx ferait apparaître une croix rouge
 dans le client de quelqu'un dont on ignore délibérément l'action.
-
-### `src/infrastructure/database/schema.ts`
 
 ### `src/infrastructure/database/schema-knowledge.ts`
 
@@ -3335,8 +3331,6 @@ segments vides absorbent d'un coup le slash de fin, les slashs doublés et le `?
 
 Deux formes exposées par Mastra, et deux seulement : `/api/tools/<id>/execute`
 et `/api/agents/<agentId>/tools/<id>/execute`.
-
-### `src/shared/slack-request-context.ts`
 
 ### `src/shared/slack-context-notes.ts`
 

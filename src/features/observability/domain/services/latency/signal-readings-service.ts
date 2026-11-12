@@ -1,14 +1,8 @@
 import type { RunFact } from '../../ports/observability-facts.repository';
 import type { SignalReading } from '../../value-objects/signal';
-import {
-  dailySeries,
-  inWindow,
-  judged,
-  share,
-  within,
-  type Def,
-  type Readings,
-} from '../kit/reading-kit';
+import { inWindow, share, within, type Def, type Readings } from '../kit/reading-kit';
+import { dailySeries } from '../kit/reading-series';
+import { judged } from '../kit/reading-verdicts';
 import { judge } from '../kit/signal-stats';
 import { latencyReadings } from './service-latency-readings';
 

@@ -41,6 +41,21 @@ function onAnchor(line: string, holder: string | null, state: State): string[] {
   return [`${state.hashes} \`${state.prefix}${target}\``, '', line];
 }
 
+function dropEmptyHeadings(lines: readonly string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const heading = HEADING.exec(lines[i]!);
+    const next = lines.slice(i + 1).find((line) => line.trim() !== '');
+    const following = next === undefined ? null : HEADING.exec(next);
+    if (heading && following && following[1] === heading[1]) {
+      i += lines[i + 1]?.trim() === '' ? 1 : 0;
+      continue;
+    }
+    out.push(lines[i]!);
+  }
+  return out;
+}
+
 function refilePage(text: string, sources: readonly SourceText[]): string {
   const lines = text.split('\n');
   const state: State = { titled: null, declared: null, hashes: '##', prefix: '' };
@@ -52,7 +67,7 @@ function refilePage(text: string, sources: readonly SourceText[]): string {
     const anchor = ANCHOR.exec(line);
     return anchor ? onAnchor(line, holderOf(sources, anchor[1]!), state) : [line];
   });
-  return out.join('\n');
+  return dropEmptyHeadings(out).join('\n');
 }
 
 const sources = loadSources();

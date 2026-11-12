@@ -1,103 +1,64 @@
+import type { DedupFact, ObservabilityFacts } from '../../ports/observability-facts.repository';
 import type { SignalReading } from '../../value-objects/signal';
+import { within, type Def, type Readings } from '../kit/reading-kit';
 import { judge } from '../kit/signal-stats';
-import { within, type Readings } from '../kit/reading-kit';
+import { freshnessReadings, latest, modelHealthReading } from './ops-freshness-readings';
 
-const HOUR = 3_600_000;
-
-function hoursSince(at: number | null, now: number): number | null {
-  return at === null ? null : Math.round(((now - at) / HOUR) * 10) / 10;
-}
-
-function latest<T extends { at: number }>(items: readonly T[]): T | null {
-  return items.reduce<T | null>(
-    (best, item) => (best === null || item.at > best.at ? item : best),
-    null,
-  );
-}
-
-export const opsReadings: Readings = (facts, ctx, def) => {
-  const { now } = ctx;
-  const lastHealth = latest(facts.health);
-  const cronAt = latest([...facts.health, ...facts.dispatch])?.at ?? null;
-  const down = lastHealth ? lastHealth.links.filter((l) => !l.ok).length : null;
-  const dedup = facts.dedup.filter((d) => within(d.at, now, 7));
-  const count = (o: string) => dedup.filter((d) => d.outcome === o).length;
-  const reclaimed = count('reclaimed_local') + count('reclaimed_shared');
-  const lastDispatch = latest(facts.dispatch);
-  const eventAge = hoursSince(facts.lastSlackEventAt, now);
-  const cronAge = hoursSince(cronAt, now);
-  const readings: SignalReading[] = [
-    {
-      id: 'last_slack_event',
-      state: judge(eventAge, 1, def('last_slack_event')),
-      value: eventAge,
-      n: eventAge === null ? 0 : 1,
-    },
-    {
-      id: 'last_cron',
-      state: judge(cronAge, 1, def('last_cron')),
-      value: cronAge,
-      n: cronAge === null ? 0 : 1,
-    },
-    {
-      id: 'deployment_commit',
-      state: ctx.deploymentCommit ? 'ok' : 'not_measured',
-      value: ctx.deploymentCommit ? ctx.deploymentCommit.slice(0, 7) : null,
-      n: ctx.deploymentCommit ? 1 : 0,
-    },
-    {
-      id: 'model_health',
-      state: judge(down, lastHealth ? 1 : 0, def('model_health')),
-      value: down,
-      n: lastHealth ? lastHealth.links.length : 0,
-      detail: Object.fromEntries(
-        (lastHealth?.links ?? []).map((l) => [
-          l.id,
-          l.ok ? `ok ${l.ms} ms` : `KO ${l.error ?? ''}`.trim(),
-        ]),
-      ),
-    },
-    {
-      id: 'slack_retries_vs_duplicates',
-      state: 'ok',
-      value: dedup.length,
-      n: dedup.length,
-      detail: {
-        retriesSeen: dedup.filter((d) => d.retryNum !== null).length,
-        duplicateLocal: count('duplicate_local'),
-        duplicateShared: count('duplicate_shared'),
-      },
-    },
-    {
-      id: 'reclaimed_claims',
-      state: judge(reclaimed, 1, def('reclaimed_claims')),
-      value: reclaimed,
-      n: dedup.length,
-    },
-    {
-      id: 'reminders',
-      state:
-        facts.strandedReminders === null
-          ? 'not_measured'
-          : judge(facts.strandedReminders, 1, def('reminders')),
-      value: facts.strandedReminders,
-      n: lastDispatch ? 1 : 0,
-      detail: lastDispatch
-        ? {
-            due: lastDispatch.due,
-            sent: lastDispatch.sent,
-            failed: lastDispatch.failed,
-            stale: lastDispatch.stale,
-          }
-        : undefined,
-    },
-    {
-      id: 'residual_risk',
-      state: 'warn',
-      value:
-        'generateDocument, sendNotification, scheduleReminder, updateOnboardingStatus, scheduleCandidateInterview',
-      n: 5,
-    },
-  ];
-  return readings;
+const RESIDUAL_RISK: SignalReading = {
+  id: 'residual_risk',
+  state: 'warn',
+  value:
+    'generateDocument, sendNotification, scheduleReminder, updateOnboardingStatus, scheduleCandidateInterview',
+  n: 5,
 };
+
+function outcomeCount(dedup: readonly DedupFact[], outcome: DedupFact['outcome']): number {
+  return dedup.filter((d) => d.outcome === outcome).length;
+}
+
+function retriesReading(dedup: readonly DedupFact[]): SignalReading {
+  return {
+    id: 'slack_retries_vs_duplicates',
+    state: 'ok',
+    value: dedup.length,
+    n: dedup.length,
+    detail: {
+      retriesSeen: dedup.filter((d) => d.retryNum !== null).length,
+      duplicateLocal: outcomeCount(dedup, 'duplicate_local'),
+      duplicateShared: outcomeCount(dedup, 'duplicate_shared'),
+    },
+  };
+}
+
+function dedupReadings(facts: ObservabilityFacts, now: number, def: Def): SignalReading[] {
+  const dedup = facts.dedup.filter((d) => within(d.at, now, 7));
+  const reclaimed =
+    outcomeCount(dedup, 'reclaimed_local') + outcomeCount(dedup, 'reclaimed_shared');
+  const state = judge(reclaimed, 1, def('reclaimed_claims'));
+  return [
+    retriesReading(dedup),
+    { id: 'reclaimed_claims', state, value: reclaimed, n: dedup.length },
+  ];
+}
+
+function remindersReading(facts: ObservabilityFacts, def: Def): SignalReading {
+  const last = latest(facts.dispatch);
+  const stranded = facts.strandedReminders;
+  return {
+    id: 'reminders',
+    state: stranded === null ? 'not_measured' : judge(stranded, 1, def('reminders')),
+    value: stranded,
+    n: last ? 1 : 0,
+    detail: last
+      ? { due: last.due, sent: last.sent, failed: last.failed, stale: last.stale }
+      : undefined,
+  };
+}
+
+export const opsReadings: Readings = (facts, ctx, def) => [
+  ...freshnessReadings(facts, ctx, def),
+  modelHealthReading(facts, def),
+  ...dedupReadings(facts, ctx.now, def),
+  remindersReading(facts, def),
+  { ...RESIDUAL_RISK },
+];
