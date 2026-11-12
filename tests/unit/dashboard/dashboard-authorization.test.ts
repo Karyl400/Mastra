@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 
 import { authorizeDashboard } from '../../../src/api/dashboard.route';
 
+const SECRET = 'jeton-de-test-de-trente-deux-caracteres';
+
 /**
  * ════════════════════════════════════════════════════════════════════════════
  * FAIL-CLOSED, comme `CRON_SECRET` et à l'inverse du reste du dépôt
@@ -30,7 +32,7 @@ describe('authorizeDashboard', () => {
   });
 
   it('refuse un en-tête absent', () => {
-    expect(authorizeDashboard(undefined, 'secret')).toEqual({
+    expect(authorizeDashboard(undefined, SECRET)).toEqual({
       ok: false,
       status: 401,
       reason: 'bad_dashboard_authorization',
@@ -38,11 +40,19 @@ describe('authorizeDashboard', () => {
   });
 
   it('refuse un jeton faux, et refuse le secret nu sans le schéma', () => {
-    expect(authorizeDashboard('Bearer wrong', 'secret').ok).toBe(false);
-    expect(authorizeDashboard('secret', 'secret').ok).toBe(false);
+    expect(authorizeDashboard('Bearer wrong', SECRET).ok).toBe(false);
+    expect(authorizeDashboard(SECRET, SECRET).ok).toBe(false);
   });
 
   it('accepte le bon jeton', () => {
-    expect(authorizeDashboard('Bearer secret', 'secret')).toEqual({ ok: true });
+    expect(authorizeDashboard(`Bearer ${SECRET}`, SECRET)).toEqual({ ok: true });
+  });
+
+  it('REFUSE DE SERVIR sur un secret trop court — il se devinerait', () => {
+    expect(authorizeDashboard('Bearer court', 'court')).toEqual({
+      ok: false,
+      status: 503,
+      reason: 'dashboard_token_not_configured',
+    });
   });
 });

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { resetFactsCache, serveSignals } from '../../../src/api/observability-serve';
 import { emptyFacts, runFact } from '../../helpers/observability-facts';
 
-const TOKEN = 'secret-de-test';
+const TOKEN = 'jeton-de-test-de-trente-deux-caracteres';
 
 function input(over: Partial<Parameters<typeof serveSignals>[0]> = {}) {
   const readFacts = vi.fn().mockResolvedValue(emptyFacts({ runs: [runFact()] }));

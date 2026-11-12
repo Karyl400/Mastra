@@ -5,11 +5,11 @@ jour dans le même commit que le correctif.
 
 | # | Constat | Gravité | État |
 | --- | --- | --- | --- |
-| S1 | 23 vulnérabilités dans les dépendances de production | Haute | voir §S1 |
-| S2 | Pas de `Content-Security-Policy` sur `/dashboard` et `/observability` | Moyenne | voir §S2 |
-| S3 | CI sans contrôle de vulnérabilités ni permissions minimales | Moyenne | voir §S3 |
-| S4 | `DASHBOARD_TOKEN` sans longueur minimale | Basse | voir §S4 |
-| S5 | Déclarations de dépendances inexactes | Basse | voir §S5 |
+| S1 | 23 vulnérabilités dans les dépendances de production | Haute | **Partiel** : 23 → 16, le reste attend la montée de Mastra |
+| S2 | Pas de `Content-Security-Policy` sur `/dashboard` et `/observability` | Moyenne | **Corrigé** le 2026-11-12 |
+| S3 | CI sans contrôle de vulnérabilités ni permissions minimales | Moyenne | **Corrigé** le 2026-11-12 |
+| S4 | `DASHBOARD_TOKEN` sans longueur minimale | Basse | **Corrigé** le 2026-11-12 |
+| S5 | Déclarations de dépendances inexactes | Basse | **Partiel** : `ai`, `@types/*`, `jszip` corrigés |
 | S6 | Deux fournisseurs de modèles sur trois peuvent entraîner sur les données | Haute | geste humain |
 | S7 | `audit_logs` sans rétention | Moyenne | ouvert |
 | S8 | Zod 3 épinglé porte un avis de sécurité sans correctif en 3.x | Moyenne | ouvert |
@@ -38,8 +38,14 @@ changements de comportement connus (trois processeurs d'erreur activés par déf
 un qui relance les flux en erreur — donc qui touche la chaîne de repli et le quota). Une montée de
 framework se fait dans un lot à part, validée par `npm run eval`, jamais en passant.
 
-**Remède appliqué** : mise à jour ciblée des paquets dont le correctif ne touche pas Mastra. Le
-résultat mesuré est consigné dans [`journal-refactor.md`](journal-refactor.md).
+**Remède appliqué le 2026-11-12** : mise à jour ciblée de `undici` (7.30.2), `hono` (4.13.18),
+`nodemailer` (9.1.1), `sanitize-html` (2.18.1), `fast-uri`, `js-yaml` et `source-map-js`, sans toucher
+à Mastra. Mesuré après coup : **16 vulnérabilités** (1 critique, 8 hautes, 3 modérées, 4 basses).
+
+Les neuf paquets encore signalés en gravité haute ou critique sont nommés, chacun avec sa raison,
+dans `scripts/security/accepted-advisories.json`. `npm run audit:gate` échoue sur toute vulnérabilité
+haute ou critique **nouvelle**, et aussi quand un avis accepté ne s'applique plus : la liste ne peut
+que rétrécir.
 
 **Remède restant** : la montée de Mastra (lot dédié), et S5 pour sortir `mastra` de la production.
 
@@ -53,10 +59,17 @@ aucune `content-security-policy`.
 `innerHTML`. Toute valeur passe par `esc()` (vérifié par la revue du 2026-11-09), mais c'est la seule
 barrière. Une régression d'échappement suffirait à voler le jeton.
 
-**Remède** : une politique stricte par empreinte. Les pages sont des chaînes constantes : le SHA-256 du
-script et du style est calculé une fois, et l'en-tête n'autorise que ces deux blocs
-(`default-src 'none'`, `connect-src 'self'`, `frame-ancestors 'none'`, `base-uri 'none'`,
-`form-action 'none'`). Un script injecté ne s'exécute plus, même si l'échappement casse.
+**Remède appliqué le 2026-11-12** : une politique stricte par empreinte
+(`src/shared/security/content-security-policy.ts`). Le SHA-256 du script et du style est calculé à
+partir de la page réellement servie, et l'en-tête n'autorise que ces deux blocs (`default-src 'none'`,
+`connect-src 'self'`, `frame-ancestors 'none'`, `base-uri 'none'`, `form-action 'none'`).
+
+Vérifié dans Chrome sans interface, sur les deux pages : le script de la page s'exécute, aucun refus
+dans le journal ; avec une empreinte fausse le script est refusé (contrôle négatif) ; un `<script>`
+ajouté à la page est refusé pendant que le script légitime continue de tourner.
+
+Une réserve : la page d'observabilité pose des largeurs de barres par attribut `style`. Ces attributs
+sont autorisés (`style-src-attr 'unsafe-inline'`), les scripts ne le sont jamais.
 
 ## S3 — CI sans contrôle de vulnérabilités ni permissions minimales
 
@@ -68,17 +81,22 @@ script et du style est calculé une fois, et l'en-tête n'autorise que ces deux 
   TanStack de mai 2026 est passé par la CI d'un dépôt ([source](https://www.copilotkit.ai/blog/tanstack-supply-chain-attack-and-how-to-lock-down-github-actions)).
 - `npm ci` exécute les scripts d'installation des dépendances.
 
-**Remède** : `permissions: contents: read`, étape d'audit bloquante au niveau « haute » sur les
-dépendances de production (avec la liste nommée des avis acceptés, qui ne peut que rétrécir), contrôle
-des quatre règles de structure, annulation des exécutions concurrentes. L'épinglage par SHA demande
-Dependabot pour rester à jour : il est proposé, pas imposé.
+**Remède appliqué le 2026-11-12** : `permissions: contents: read`, étape `npm run audit:gate`
+bloquante, exécutions concurrentes annulées, délai de 20 minutes, et les deux actions désignées par
+leur commit (l'étiquette `v4` est rappelée en commentaire). Les quatre règles de structure sont
+tenues par un test, donc par l'étape de tests existante.
+
+**Reste ouvert** : aucune mise à jour automatique des dépendances. Dependabot vise la branche par
+défaut, or le développement vit sur `refactor/cleanup-20260810` : il faudra le configurer le jour où
+cette branche rejoint `main`.
 
 ## S4 — `DASHBOARD_TOKEN` sans longueur minimale
 
 **Preuve** : `authorizeDashboard` (`src/api/dashboard.route.ts`) accepte tout jeton non vide, alors que
 `MASTRA_API_TOKEN` exige 32 caractères (`MIN_API_TOKEN_LENGTH`). Le jeton de production en fait 32.
 
-**Remède** : la même borne, sur la même constante. Un jeton trop court rend 503, comme un jeton absent.
+**Remède appliqué le 2026-11-12** : la même borne, sur la même constante. Un jeton trop court rend
+503, comme un jeton absent.
 
 ## S5 — Déclarations de dépendances inexactes
 

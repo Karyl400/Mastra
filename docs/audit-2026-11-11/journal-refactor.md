@@ -14,3 +14,4 @@ Une ligne par lot. Les compteurs sortent de `npm run structure` et ne sont jamai
 
 | Date | Lot | Commit | Écarts restants (`src/`) | Vérification |
 | --- | --- | --- | --- | --- |
+| 2026-11-12 | Sécurité : dépendances ciblées (23 → 16 vulnérabilités), politique de contenu sur les deux pages, jeton de 32 caractères minimum, CI durcie | à suivre | inchangés | typecheck 0, lint 0/0, 256 fichiers / 3 406 tests, build vert, Chrome sans interface |

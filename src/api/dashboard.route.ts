@@ -7,9 +7,9 @@ import {
   WINDOW_HOURS,
   type DashboardFactsRepository,
 } from '../features/dashboard/domain/ports/dashboard-facts.repository';
-import { constantTimeEquals } from '../shared/security/api-auth';
+import { constantTimeEquals, MIN_API_TOKEN_LENGTH } from '../shared/security/api-auth';
 import { logger } from '../shared/logger';
-import { DASHBOARD_PAGE } from './dashboard-page';
+import { DASHBOARD_PAGE, DASHBOARD_PAGE_POLICY } from './dashboard-page';
 
 export const DASHBOARD_PATH = '/dashboard';
 
@@ -20,7 +20,7 @@ export function authorizeDashboard(
   secret: string | undefined,
 ): { ok: true } | { ok: false; status: 401 | 503; reason: string } {
   const configured = secret?.trim();
-  if (!configured) {
+  if (!configured || configured.length < MIN_API_TOKEN_LENGTH) {
     return { ok: false, status: 503, reason: 'dashboard_token_not_configured' };
   }
   if (!constantTimeEquals(header ?? '', `Bearer ${configured}`)) {
@@ -53,6 +53,7 @@ export const dashboardPageRoute = registerApiRoute(DASHBOARD_PATH, {
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
       'referrer-policy': 'no-referrer',
+      'content-security-policy': DASHBOARD_PAGE_POLICY,
     }),
 });
 

@@ -1,5 +1,6 @@
 import { DASHBOARD_STYLES } from './dashboard-page.styles';
 import { DASHBOARD_SCRIPT } from './dashboard-page.script';
+import { inlinePagePolicy } from '../shared/security/content-security-policy';
 
 export const DASHBOARD_PAGE = String.raw`<!doctype html>
 <html lang="fr">
@@ -43,3 +44,5 @@ ${DASHBOARD_STYLES}</style>
 ${DASHBOARD_SCRIPT}</script>
 </body>
 </html>`;
+
+export const DASHBOARD_PAGE_POLICY = inlinePagePolicy(DASHBOARD_PAGE);

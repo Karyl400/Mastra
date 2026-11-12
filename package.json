@@ -41,7 +41,8 @@
     "lint": "eslint src scripts --ext .ts,.mts,.mjs,.js",
     "format": "prettier --write .",
     "format:check": "prettier --check \"src/**/*.ts\"",
-    "knowledge:forget": "npx tsx --env-file=.env scripts/knowledge-forget.mts"
+    "knowledge:forget": "npx tsx --env-file=.env scripts/knowledge-forget.mts",
+    "audit:gate": "npm audit --omit=dev --json | npx tsx scripts/security/audit-gate.mts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.48",
@@ -54,8 +55,7 @@
     "@noble/hashes": "^2.2.0",
     "@opentelemetry/api": "^1.9.1",
     "@slack/web-api": "^8.0.0",
-    "@types/nodemailer": "^8.0.1",
-    "@types/pdfmake": "^0.3.3",
+    "ai": "^7.0.55",
     "docx": "^9.7.1",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
@@ -71,12 +71,13 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "26.1.2",
+    "@types/nodemailer": "^8.0.1",
+    "@types/pdfmake": "^0.3.3",
     "@types/sanitize-html": "^2.16.1",
     "@types/validator": "^13.15.10",
     "@typescript-eslint/eslint-plugin": "^8.65.0",
     "@typescript-eslint/parser": "^8.65.0",
     "@vitest/coverage-v8": "^4.1.10",
-    "ai": "^7.0.55",
     "better-sqlite3": "^12.11.1",
     "drizzle-kit": "^0.31.10",
     "eslint": "^10.8.0",
@@ -85,6 +86,7 @@
     "eslint-plugin-sonarjs": "^4.2.0",
     "globals": "^17.8.0",
     "husky": "^9.1.7",
+    "jszip": "^3.10.1",
     "lint-staged": "^16.4.0",
     "prettier": "^3.9.6",
     "semver": "^7.8.5",

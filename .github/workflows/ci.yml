@@ -8,15 +8,31 @@ on:
     branches: ['**']
   pull_request:
 
+# Le jeton du workflow ne peut QUE lire le dépôt. Sans ce bloc il hérite des droits par défaut
+# du dépôt, donc potentiellement de l'écriture : un script d'installation compromis pourrait
+# alors pousser du code. Audit du 2026-11-11, constat S3.
+permissions:
+  contents: read
+
+# Une poussée rend la précédente sans objet : on n'attend pas la fin d'une exécution périmée.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 20
+
     steps:
-    - uses: actions/checkout@v4
-    
+    # Actions désignées par leur COMMIT, pas par une étiquette : une étiquette se déplace, un
+    # commit non. L'étiquette d'origine est rappelée en fin de ligne pour la relecture.
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      with:
+        persist-credentials: false
+
     - name: Use Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
       with:
         # `package.json` exige `>=22.13.0` et `scripts/fix-vercel-output.js` force le runtime
         # Vercel à `nodejs22.x`. Tester en 20 validait donc sur une version que le projet
@@ -26,7 +42,15 @@ jobs:
         
     - name: Install dependencies
       run: npm ci
-      
+
+    # Cliquet : une vulnérabilité haute ou critique NOUVELLE dans les dépendances de production
+    # fait échouer la CI. Les avis déjà connus sont nommés, avec leur raison, dans
+    # `scripts/security/accepted-advisories.json` — et un avis qui ne s'applique plus doit en
+    # sortir, donc la liste ne peut que rétrécir. Le 2026-11-11, 23 vulnérabilités s'étaient
+    # accumulées sans qu'aucun contrôle ne rougisse.
+    - name: Vulnérabilités des dépendances de production
+      run: npm run audit:gate
+
     - name: Lint
       run: npm run lint
 

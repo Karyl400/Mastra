@@ -1,5 +1,6 @@
 import { OBSERVABILITY_STYLES } from './observability-page.styles';
 import { OBSERVABILITY_SCRIPT } from './observability-page.script';
+import { inlinePagePolicy } from '../shared/security/content-security-policy';
 
 export const OBSERVABILITY_PAGE = String.raw`<!doctype html>
 <html lang="fr">
@@ -38,3 +39,7 @@ ${OBSERVABILITY_STYLES}</style>
 ${OBSERVABILITY_SCRIPT}</script>
 </body>
 </html>`;
+
+export const OBSERVABILITY_PAGE_POLICY = inlinePagePolicy(OBSERVABILITY_PAGE, {
+  allowStyleAttributes: true,
+});

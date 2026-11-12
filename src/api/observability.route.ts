@@ -2,7 +2,7 @@ import { registerApiRoute } from '@mastra/core/server';
 
 import { DrizzleObservabilityFactsRepository } from '../features/observability/infrastructure/repositories/drizzle-observability-facts.repository';
 import type { ObservabilityFactsRepository } from '../features/observability/domain/ports/observability-facts.repository';
-import { OBSERVABILITY_PAGE } from './observability-page';
+import { OBSERVABILITY_PAGE, OBSERVABILITY_PAGE_POLICY } from './observability-page';
 import { serveSignals } from './observability-serve';
 
 export const OBSERVABILITY_PATH = '/observability';
@@ -35,6 +35,7 @@ export const observabilityPageRoute = registerApiRoute(OBSERVABILITY_PATH, {
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
       'referrer-policy': 'no-referrer',
+      'content-security-policy': OBSERVABILITY_PAGE_POLICY,
     }),
 });
 
