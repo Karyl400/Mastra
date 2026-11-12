@@ -1,3 +1,5 @@
+import { fold, trimTrailingDots } from './entity-text';
+
 const MONTHS: readonly string[] = [
   'janvier',
   'fevrier',
@@ -25,18 +27,6 @@ const NUMBER = /(?<![\p{L}\p{N}])\d{2,}(?![\p{L}\p{N}])/gu;
 
 interface Entity {
   readonly forms: readonly string[];
-}
-
-function fold(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
-
-function trimTrailingDots(text: string): string {
-  let end = text.length;
-  while (end > 0 && text[end - 1] === '.') {
-    end -= 1;
-  }
-  return text.slice(0, end);
 }
 
 function take(text: string, pattern: RegExp, toEntity: (m: RegExpMatchArray) => Entity) {

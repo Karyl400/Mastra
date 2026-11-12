@@ -34,7 +34,7 @@ import {
 } from './agent-run-logs';
 import { callAgentModel } from './agent-model-call';
 import { explainRoute } from '../../domain/services/agent-routing';
-import { threadKey } from '../../../../shared/observability/turn-recorder';
+import { threadKey } from '../../../../shared/observability/thread-key';
 import { countUngroundedEntities } from '../../../../shared/observability/ungrounded-entities';
 import { requalifyClaims } from './claim-requalification';
 import { composeAnswer } from './response-notices';

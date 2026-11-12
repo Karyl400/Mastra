@@ -586,7 +586,7 @@
       "longest": 83
     },
     "src/features/notification/infrastructure/handlers/agent-run-audit.ts": {
-      "lines": 127,
+      "lines": 124,
       "longFunctions": 2,
       "longest": 39
     },
@@ -1086,16 +1086,6 @@
       "functions": 13,
       "longFunctions": 2,
       "longest": 38
-    },
-    "src/shared/observability/tool-timing.ts": {
-      "longFunctions": 1,
-      "longest": 23
-    },
-    "src/shared/observability/turn-recorder.ts": {
-      "functions": 6
-    },
-    "src/shared/observability/ungrounded-entities.ts": {
-      "functions": 6
     },
     "src/shared/pin-fact.ts": {
       "longFunctions": 1,

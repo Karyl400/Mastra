@@ -4,9 +4,9 @@ import {
   recordFailedLink,
   recordToolSpan,
   runInTurn,
-  threadKey,
   turnOfError,
 } from '../../../src/shared/observability/turn-recorder';
+import { threadKey } from '../../../src/shared/observability/thread-key';
 
 describe('turn-recorder', () => {
   it('hors tour, les enregistreurs ne font rien et ne lèvent pas', () => {

@@ -77,11 +77,30 @@ Le refactor est **structurel** : aucun comportement ne change, et un test ne cha
 chemin d'import. Trois gestes, tous effectués par le service de langage de TypeScript — le même que
 celui d'un éditeur — et non par réécriture à la main :
 
-| Écart | Geste | Outil |
+| Écart | Geste | Opération du plan |
 | --- | --- | --- |
-| Fonction trop longue | Extraire un bloc en fonction nommée | `npm run refactor:extract` |
-| Fichier trop long ou trop de fonctions | Déplacer des déclarations vers un fichier voisin | `npm run refactor:move` |
-| Dossier trop plein | Déplacer des fichiers dans un sous-dossier | `npm run refactor:rename` |
+| Fonction trop longue | Extraire un bloc en fonction nommée (« Extract Symbol ») | `{"op":"extract", …}` |
+| Fichier trop long ou trop de fonctions | Déplacer des déclarations vers un fichier voisin (« Move to file ») | `{"op":"move", …}` |
+| Dossier trop plein | Déplacer des fichiers dans un sous-dossier (`getEditsForFileRename`) | `{"op":"rename", …}` |
+
+Les trois gestes passent par une seule commande, `npm run refactor -- <plan.json>`, qui lit une
+liste d'opérations JSON, les exécute dans l'ordre, puis formate les fichiers touchés avec Prettier.
+Forme d'un plan :
+
+```json
+[
+  { "op": "extract", "file": "src/x.ts", "lines": [20, 30], "name": "timedExecute" },
+  { "op": "move", "file": "src/x.ts", "to": "src/x-part.ts", "symbols": ["isDenial"] },
+  { "op": "rename", "from": "src/a.ts", "to": "src/dir/a.ts" }
+]
+```
+
+Deux contraintes de l'outil, apprises au premier lot :
+
+- les numéros de ligne désignent l'état **courant** du fichier : plusieurs extractions dans un même
+  fichier se listent **du bas vers le haut** ;
+- un bloc contenant un `return` conditionnel est refusé par TypeScript ; on extrait alors
+  l'expression de fonction entière (ancres `start` / `end`), ce qui produit une fabrique.
 
 Les imports de `src/`, `tests/` et `scripts/` sont réécrits par le compilateur. Les titres de
 `docs/conception` sont recalés par `npm run docs:refile`, dans le même commit.

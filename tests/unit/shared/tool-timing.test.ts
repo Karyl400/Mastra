@@ -1,12 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-import {
-  isDenial,
-  isTimed,
-  timeTools,
-  withToolTiming,
-} from '../../../src/shared/observability/tool-timing';
+import { isTimed, timeTools, withToolTiming } from '../../../src/shared/observability/tool-timing';
+import { isDenial } from '../../../src/shared/observability/tool-denial';
 import { runInTurn } from '../../../src/shared/observability/turn-recorder';
 
 class FakeTool {

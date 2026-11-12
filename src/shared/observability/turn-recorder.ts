@@ -1,5 +1,4 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { createHash } from 'node:crypto';
 
 export type FailedLinkKind = 'quota' | 'schema' | 'timeout' | 'other';
 export type ToolOutcome = 'ok' | 'threw' | 'denied';
@@ -61,8 +60,4 @@ export function recordFailedLink(entry: FailedLink): void {
 
 export function recordToolSpan(entry: ToolSpan): void {
   storage.getStore()?.toolSpans.push(entry);
-}
-
-export function threadKey(conversationId: string): string {
-  return createHash('sha256').update(conversationId).digest('hex').slice(0, 10);
 }

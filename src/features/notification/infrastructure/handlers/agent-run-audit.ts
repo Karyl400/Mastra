@@ -3,11 +3,8 @@ import { errorMessage, SecurityBlockError } from '../../../../shared/errors';
 import { isActingTool } from '../../../../shared/agent-capabilities';
 import { classifyServedModel } from '../../../../shared/llm/served-by';
 import type { RouteExplanation } from '../../domain/services/agent-routing';
-import {
-  threadKey,
-  turnOfError,
-  type TurnSnapshot,
-} from '../../../../shared/observability/turn-recorder';
+import { turnOfError, type TurnSnapshot } from '../../../../shared/observability/turn-recorder';
+import { threadKey } from '../../../../shared/observability/thread-key';
 import type { TurnTimings } from './agent-turn-timings';
 import type { SlackHandlerInternals } from './handler-internals';
 

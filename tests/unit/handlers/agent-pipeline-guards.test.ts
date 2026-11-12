@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import { observeTurn } from '../../../src/features/notification/infrastructure/handlers/agent-pipeline';
 import { auditFailedRun } from '../../../src/features/notification/infrastructure/handlers/agent-run-audit';
-import { threadKey } from '../../../src/shared/observability/turn-recorder';
+import { threadKey } from '../../../src/shared/observability/thread-key';
 
 describe('observeTurn', () => {
   it('une pièce qui lève dégrade en undefined, sans propager', () => {

@@ -27,6 +27,15 @@ function summary(report: StructureReport): string {
   ].join('\n');
 }
 
+function scoped(report: StructureReport, root: string): StructureReport {
+  const prefix = `${root}/`;
+  const files = Object.entries(report.files).filter(([path]) => path.startsWith(prefix));
+  const directories = Object.entries(report.directories).filter(
+    ([path]) => path === root || path.startsWith(prefix),
+  );
+  return { files: Object.fromEntries(files), directories: Object.fromEntries(directories) };
+}
+
 function write(current: StructureReport, worse: readonly string[]): number {
   if (worse.length > 0 && existsSync(BASELINE_PATH)) {
     console.error(`Refus : ${worse.length} écart(s) AGGRAVÉ(S)\n  ${worse.join('\n  ')}`);
@@ -39,7 +48,9 @@ function write(current: StructureReport, worse: readonly string[]): number {
 
 const current = measureStructure(ENFORCED_ROOTS);
 const verdict = ratchet(readBaseline(), current);
-console.log(summary(current));
+for (const root of ENFORCED_ROOTS) {
+  console.log(`${root}/\n${summary(scoped(current, root))}`);
+}
 if (process.argv.includes('--write')) {
   process.exit(write(current, verdict.worse));
 }
