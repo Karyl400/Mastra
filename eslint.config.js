@@ -4,6 +4,15 @@ import tseslint from 'typescript-eslint';
 import { defineConfig } from 'eslint/config';
 import security from 'eslint-plugin-security';
 import sonarjs from 'eslint-plugin-sonarjs';
+import { readFileSync } from 'node:fs';
+
+// Les quatre règles de structure (docs/adr/008-regles-de-structure-du-code.md). La liste des écarts connus est la MÊME
+// que celle du test `structure-rules.test.ts` : un fichier qui y figure n'est pas encore tenu par
+// le lint, tous les autres le sont. Elle ne peut que rétrécir, donc le lint ne peut que s'étendre.
+const structureDebt = Object.keys(
+  JSON.parse(readFileSync(new URL('./scripts/structure/baseline.json', import.meta.url), 'utf8'))
+    .files,
+);
 
 export default defineConfig([
   {
@@ -101,6 +110,25 @@ export default defineConfig([
     languageOptions: {
       ecmaVersion: 2022,
       globals: globals.node,
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // Structure : 100 lignes par fichier, 20 lignes par fonction
+  // ══════════════════════════════════════════════════════════════════════════
+  //
+  // Le lint tient ici deux des quatre règles, pour que l'écart se voie dans l'éditeur et au
+  // commit. Les deux autres (5 fonctions par fichier, 10 fichiers par dossier) n'ont pas de règle
+  // ESLint : c'est le test qui les tient, avec les deux premières.
+  {
+    files: ['src/**/*.{ts,mts}', 'scripts/**/*.{js,mjs,cjs,ts,mts,cts}'],
+    ignores: structureDebt,
+    rules: {
+      'max-lines': ['error', { max: 100, skipBlankLines: false, skipComments: false }],
+      'max-lines-per-function': [
+        'error',
+        { max: 20, skipBlankLines: false, skipComments: false, IIFEs: true },
+      ],
     },
   },
 

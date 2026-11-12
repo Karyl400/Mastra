@@ -42,7 +42,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check \"src/**/*.ts\"",
     "knowledge:forget": "npx tsx --env-file=.env scripts/knowledge-forget.mts",
-    "audit:gate": "npm audit --omit=dev --json | npx tsx scripts/security/audit-gate.mts"
+    "audit:gate": "npm audit --omit=dev --json | npx tsx scripts/security/audit-gate.mts",
+    "structure": "npx tsx scripts/structure/report.mts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.48",
@@ -64,7 +65,7 @@
     "nodemailer": "^9.0.4",
     "pdfkit": "^0.19.1",
     "pdfmake": "^0.3.11",
-    "sanitize-html": "^2.17.5",
+    "sanitize-html": "2.17.5",
     "validator": "^13.15.35",
     "zod": "3.25.76"
   },

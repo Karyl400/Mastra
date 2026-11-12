@@ -5,7 +5,7 @@ jour dans le même commit que le correctif.
 
 | # | Constat | Gravité | État |
 | --- | --- | --- | --- |
-| S1 | 23 vulnérabilités dans les dépendances de production | Haute | **Partiel** : 23 → 16, le reste attend la montée de Mastra |
+| S1 | 23 vulnérabilités dans les dépendances de production | Haute | **Partiel** : 23 → 17, le reste attend la montée de Mastra |
 | S2 | Pas de `Content-Security-Policy` sur `/dashboard` et `/observability` | Moyenne | **Corrigé** le 2026-11-12 |
 | S3 | CI sans contrôle de vulnérabilités ni permissions minimales | Moyenne | **Corrigé** le 2026-11-12 |
 | S4 | `DASHBOARD_TOKEN` sans longueur minimale | Basse | **Corrigé** le 2026-11-12 |
@@ -39,8 +39,29 @@ un qui relance les flux en erreur — donc qui touche la chaîne de repli et le 
 framework se fait dans un lot à part, validée par `npm run eval`, jamais en passant.
 
 **Remède appliqué le 2026-11-12** : mise à jour ciblée de `undici` (7.30.2), `hono` (4.13.18),
-`nodemailer` (9.1.1), `sanitize-html` (2.18.1), `fast-uri`, `js-yaml` et `source-map-js`, sans toucher
-à Mastra. Mesuré après coup : **16 vulnérabilités** (1 critique, 8 hautes, 3 modérées, 4 basses).
+`nodemailer` (9.1.1), `fast-uri`, `js-yaml` et `source-map-js`, sans toucher à Mastra. Mesuré après
+coup : **17 vulnérabilités** (1 critique, 8 hautes, 4 modérées, 4 basses).
+
+⚠️ **`sanitize-html` est resté en 2.17.5, épinglé, et c'est le résultat d'une panne.** Sa version
+2.18.1 corrige deux contournements XSS, mais elle tire `htmlparser2` 12, publié uniquement en module
+ES. `sanitize-html` le charge par `require()`, ce que le runtime de Vercel refuse
+(`ERR_REQUIRE_ESM`) : le déploiement `a7ycddrmh` a répondu 500 sur toutes les routes pendant environ
+deux minutes, le 2026-11-12 à 09:08 UTC, avant retour au déploiement précédent. Aucun événement Slack
+n'apparaît dans les journaux de cette fenêtre.
+
+La vérification du bundle était verte en local pour deux raisons, toutes deux corrigées dans
+`scripts/verify-vercel-bundle.js` :
+
+1. Node 22.12 et suivants acceptent `require()` d'un module ES ; le runtime de Vercel non. Le bundle
+   est désormais démarré avec `--no-experimental-require-module`.
+2. La sonde n'affichait que le message de l'erreur, alors que son motif cherchait le **code**
+   `ERR_REQUIRE_ESM`. Elle affiche maintenant les deux.
+
+Rejoué sur l'arbre fautif, le contrôle échoue ; sur l'arbre corrigé, il passe.
+
+L'exposition des deux avis restants sur `sanitize-html` est nulle ici : le filtre est appelé avec
+`allowedTags: []`, il ne laisse passer aucune balise. Le remède de fond est de remplacer cette
+dépendance (six paquets pour retirer des balises) — hors de ce lot.
 
 Les neuf paquets encore signalés en gravité haute ou critique sont nommés, chacun avec sa raison,
 dans `scripts/security/accepted-advisories.json`. `npm run audit:gate` échoue sur toute vulnérabilité

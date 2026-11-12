@@ -1,0 +1,1232 @@
+{
+  "files": {
+    "scripts/_audit/measure.mts": {
+      "lines": 137,
+      "functions": 6,
+      "longFunctions": 4,
+      "longest": 32
+    },
+    "scripts/apply-ddl.mts": {
+      "longFunctions": 1,
+      "longest": 27
+    },
+    "scripts/eval-golden.mts": {
+      "lines": 286,
+      "functions": 6,
+      "longFunctions": 2,
+      "longest": 72
+    },
+    "scripts/eval/judge.ts": {
+      "lines": 181,
+      "functions": 7,
+      "longFunctions": 1,
+      "longest": 65
+    },
+    "scripts/fix-vercel-output.js": {
+      "lines": 844,
+      "functions": 11,
+      "longFunctions": 9,
+      "longest": 156
+    },
+    "scripts/invite-profile-completion.mts": {
+      "lines": 171,
+      "longFunctions": 1,
+      "longest": 77
+    },
+    "scripts/knowledge-forget.mts": {
+      "lines": 167,
+      "longFunctions": 2,
+      "longest": 67
+    },
+    "scripts/probe-arrival.mts": {
+      "lines": 974,
+      "functions": 12,
+      "longFunctions": 4,
+      "longest": 427
+    },
+    "scripts/probe-authz.mts": {
+      "lines": 190,
+      "longFunctions": 1,
+      "longest": 22
+    },
+    "scripts/probe-campaign.mts": {
+      "lines": 706,
+      "functions": 8,
+      "longFunctions": 1,
+      "longest": 31
+    },
+    "scripts/probe-deterministic-replies.mts": {
+      "lines": 202,
+      "longFunctions": 1,
+      "longest": 35
+    },
+    "scripts/probe-distress-boundary.mts": {
+      "lines": 284,
+      "functions": 8,
+      "longFunctions": 2,
+      "longest": 50
+    },
+    "scripts/probe-erasure.mts": {
+      "lines": 217,
+      "functions": 7,
+      "longFunctions": 1,
+      "longest": 26
+    },
+    "scripts/probe-knowledge.mts": {
+      "lines": 250,
+      "longFunctions": 2,
+      "longest": 36
+    },
+    "scripts/probe-message.mts": {
+      "lines": 111
+    },
+    "scripts/probe-stale-event.mts": {
+      "lines": 126,
+      "longFunctions": 1,
+      "longest": 36
+    },
+    "scripts/production-scenarios.mjs": {
+      "lines": 1504,
+      "functions": 39,
+      "longFunctions": 17,
+      "longest": 113
+    },
+    "scripts/prune-employees-without-slack.mts": {
+      "lines": 146
+    },
+    "scripts/purge-dm-facts.mts": {
+      "lines": 117
+    },
+    "scripts/replay-transcript.mts": {
+      "lines": 267,
+      "longFunctions": 1,
+      "longest": 33
+    },
+    "scripts/set-role.mts": {
+      "lines": 242,
+      "longFunctions": 1,
+      "longest": 35
+    },
+    "scripts/show-directory.mts": {
+      "lines": 147
+    },
+    "scripts/slack-ack-function/index.mjs": {
+      "lines": 196,
+      "longFunctions": 1,
+      "longest": 105
+    },
+    "scripts/slack-event-mock.js": {
+      "lines": 295,
+      "functions": 12,
+      "longFunctions": 3,
+      "longest": 26
+    },
+    "scripts/smoke-email.mjs": {
+      "lines": 233,
+      "longFunctions": 2,
+      "longest": 34
+    },
+    "scripts/smoke-slack.mjs": {
+      "lines": 147,
+      "longFunctions": 1,
+      "longest": 22
+    },
+    "scripts/sync-slack-directory.mts": {
+      "lines": 257,
+      "functions": 14,
+      "longFunctions": 1,
+      "longest": 115
+    },
+    "scripts/vercel-bundle-deps.js": {
+      "lines": 561,
+      "functions": 15,
+      "longFunctions": 7,
+      "longest": 138
+    },
+    "scripts/verify-vercel-bundle.js": {
+      "lines": 264
+    },
+    "src/api/dashboard-page.script.ts": {
+      "lines": 159
+    },
+    "src/api/dashboard.route.ts": {
+      "lines": 101,
+      "longFunctions": 1,
+      "longest": 26
+    },
+    "src/api/interview-card.ts": {
+      "longFunctions": 1,
+      "longest": 21
+    },
+    "src/api/interview-send.action.ts": {
+      "longFunctions": 1,
+      "longest": 57
+    },
+    "src/api/observability-page.script.ts": {
+      "lines": 120
+    },
+    "src/api/observability-serve.ts": {
+      "longFunctions": 1,
+      "longest": 32
+    },
+    "src/api/reminders-dispatch.route.ts": {
+      "lines": 136,
+      "longFunctions": 1,
+      "longest": 67
+    },
+    "src/api/slack-events-handler.factory.ts": {
+      "functions": 6,
+      "longFunctions": 1,
+      "longest": 27
+    },
+    "src/api/slack-events.route.ts": {
+      "lines": 148,
+      "longFunctions": 1,
+      "longest": 85
+    },
+    "src/api/slack-interaction-dispatch.ts": {
+      "longFunctions": 1,
+      "longest": 53
+    },
+    "src/api/slack-interaction-payload.ts": {
+      "longFunctions": 1,
+      "longest": 27
+    },
+    "src/api/slack-interaction-replies.ts": {
+      "functions": 7
+    },
+    "src/api/slack-interactions.route.ts": {
+      "lines": 115,
+      "longFunctions": 1,
+      "longest": 58
+    },
+    "src/features/conversation/domain/services/token-window.ts": {
+      "longFunctions": 1,
+      "longest": 39
+    },
+    "src/features/conversation/infrastructure/repositories/drizzle-conversation.repository.ts": {
+      "longFunctions": 1,
+      "longest": 25
+    },
+    "src/features/conversation/infrastructure/repositories/drizzle-pinned-fact.repository.ts": {
+      "longFunctions": 1,
+      "longest": 23
+    },
+    "src/features/dashboard/domain/services/dashboard-snapshot.ts": {
+      "lines": 230,
+      "functions": 11,
+      "longFunctions": 5,
+      "longest": 44
+    },
+    "src/features/dashboard/domain/services/metric-catalogue-ai.ts": {
+      "lines": 137
+    },
+    "src/features/dashboard/infrastructure/repositories/dashboard-fact-queries.ts": {
+      "lines": 167,
+      "longFunctions": 3,
+      "longest": 63
+    },
+    "src/features/dashboard/infrastructure/repositories/dashboard-fact-readers.ts": {
+      "longFunctions": 1,
+      "longest": 50
+    },
+    "src/features/dashboard/infrastructure/repositories/drizzle-dashboard-facts.repository.ts": {
+      "longFunctions": 1,
+      "longest": 62
+    },
+    "src/features/directory/application/services/access-guard.ts": {
+      "lines": 182,
+      "functions": 7,
+      "longFunctions": 3,
+      "longest": 41
+    },
+    "src/features/directory/application/services/channel-coverage.service.ts": {
+      "lines": 174,
+      "functions": 6,
+      "longFunctions": 5,
+      "longest": 41
+    },
+    "src/features/directory/application/services/channel-inventory-recorder.ts": {
+      "lines": 120,
+      "longFunctions": 2,
+      "longest": 55
+    },
+    "src/features/directory/application/services/directory-sync.service.ts": {
+      "lines": 174,
+      "longFunctions": 3,
+      "longest": 71
+    },
+    "src/features/directory/application/services/welcome-channels.service.ts": {
+      "lines": 173,
+      "longFunctions": 3,
+      "longest": 70
+    },
+    "src/features/directory/infrastructure/providers/slack-channel-access.adapter.ts": {
+      "lines": 135,
+      "longFunctions": 2,
+      "longest": 42
+    },
+    "src/features/directory/infrastructure/providers/slack-member-source.adapter.ts": {
+      "lines": 106,
+      "longFunctions": 1,
+      "longest": 44
+    },
+    "src/features/directory/infrastructure/repositories/drizzle-channel.repository.ts": {
+      "lines": 159,
+      "functions": 9,
+      "longFunctions": 3,
+      "longest": 34
+    },
+    "src/features/directory/infrastructure/repositories/drizzle-directory.repository.ts": {
+      "lines": 196,
+      "functions": 11,
+      "longFunctions": 3,
+      "longest": 41
+    },
+    "src/features/directory/infrastructure/repositories/in-memory-channel.repository.ts": {
+      "functions": 8
+    },
+    "src/features/directory/infrastructure/repositories/in-memory-directory.repository.ts": {
+      "lines": 129,
+      "functions": 12,
+      "longFunctions": 2,
+      "longest": 26
+    },
+    "src/features/document/application/tools/document-delivery-intent.ts": {
+      "longFunctions": 2,
+      "longest": 39
+    },
+    "src/features/document/application/tools/document-delivery.ts": {
+      "lines": 154,
+      "functions": 6,
+      "longFunctions": 3,
+      "longest": 50
+    },
+    "src/features/document/application/tools/document-persistence.ts": {
+      "lines": 121,
+      "functions": 6,
+      "longFunctions": 3,
+      "longest": 44
+    },
+    "src/features/document/application/tools/document-render.ts": {
+      "lines": 148,
+      "longFunctions": 3,
+      "longest": 61
+    },
+    "src/features/document/application/tools/generate-document.ts": {
+      "lines": 223,
+      "longFunctions": 3,
+      "longest": 100
+    },
+    "src/features/document/domain/services/document-markdown.ts": {
+      "lines": 130,
+      "functions": 9,
+      "longFunctions": 1,
+      "longest": 77
+    },
+    "src/features/document/domain/services/document-sections.ts": {
+      "lines": 144,
+      "functions": 9,
+      "longFunctions": 2,
+      "longest": 34
+    },
+    "src/features/document/domain/services/printable-text.ts": {
+      "longFunctions": 1,
+      "longest": 23
+    },
+    "src/features/document/infrastructure/repositories/in-memory-document.repository.ts": {
+      "functions": 6
+    },
+    "src/features/document/infrastructure/services/docx.service.ts": {
+      "longFunctions": 1,
+      "longest": 32
+    },
+    "src/features/document/infrastructure/services/pdfmake.service.ts": {
+      "lines": 205,
+      "functions": 10,
+      "longFunctions": 2,
+      "longest": 36
+    },
+    "src/features/employee/application/tools/find-employee-by-email.ts": {
+      "lines": 169,
+      "longFunctions": 2,
+      "longest": 100
+    },
+    "src/features/employee/application/tools/find-person-by-name.ts": {
+      "lines": 166,
+      "functions": 6,
+      "longFunctions": 4,
+      "longest": 57
+    },
+    "src/features/employee/application/tools/get-employee-profile.ts": {
+      "lines": 141,
+      "longFunctions": 3,
+      "longest": 87
+    },
+    "src/features/employee/infrastructure/repositories/drizzle-employee.repository.ts": {
+      "lines": 172,
+      "functions": 10,
+      "longFunctions": 2,
+      "longest": 24
+    },
+    "src/features/employee/infrastructure/repositories/in-memory-employee.repository.ts": {
+      "functions": 6
+    },
+    "src/features/knowledge/application/agents/knowledge-agent.ts": {
+      "longFunctions": 1,
+      "longest": 24
+    },
+    "src/features/knowledge/application/services/directory-names.ts": {
+      "longFunctions": 1,
+      "longest": 42
+    },
+    "src/features/knowledge/application/services/fact-curtain.service.ts": {
+      "lines": 178,
+      "longFunctions": 1,
+      "longest": 95
+    },
+    "src/features/knowledge/application/services/knowledge-erasure.service.ts": {
+      "longFunctions": 1,
+      "longest": 40
+    },
+    "src/features/knowledge/application/services/knowledge-ingestion.service.ts": {
+      "lines": 108,
+      "longFunctions": 2,
+      "longest": 30
+    },
+    "src/features/knowledge/application/services/prune-knowledge.ts": {
+      "longFunctions": 1,
+      "longest": 37
+    },
+    "src/features/knowledge/application/tools/channel-digest-delivery.ts": {
+      "longFunctions": 1,
+      "longest": 53
+    },
+    "src/features/knowledge/application/tools/channel-history-excerpts.ts": {
+      "longFunctions": 1,
+      "longest": 26
+    },
+    "src/features/knowledge/application/tools/channel-name-lookup.ts": {
+      "longFunctions": 1,
+      "longest": 30
+    },
+    "src/features/knowledge/application/tools/expertise-sources.ts": {
+      "lines": 112,
+      "functions": 6,
+      "longFunctions": 2,
+      "longest": 37
+    },
+    "src/features/knowledge/application/tools/find-expertise.ts": {
+      "lines": 104,
+      "longFunctions": 2,
+      "longest": 51
+    },
+    "src/features/knowledge/application/tools/get-channel-history.ts": {
+      "lines": 230,
+      "longFunctions": 4,
+      "longest": 88
+    },
+    "src/features/knowledge/application/tools/get-user-conversations.ts": {
+      "lines": 222,
+      "functions": 6,
+      "longFunctions": 4,
+      "longest": 86
+    },
+    "src/features/knowledge/application/tools/list-channels.ts": {
+      "lines": 104,
+      "longFunctions": 2,
+      "longest": 47
+    },
+    "src/features/knowledge/application/tools/search-knowledge-admission.ts": {
+      "lines": 142,
+      "longFunctions": 2,
+      "longest": 48
+    },
+    "src/features/knowledge/application/tools/search-knowledge-scan.ts": {
+      "lines": 156,
+      "functions": 6,
+      "longFunctions": 3,
+      "longest": 30
+    },
+    "src/features/knowledge/application/tools/search-knowledge.ts": {
+      "lines": 190,
+      "longFunctions": 3,
+      "longest": 89
+    },
+    "src/features/knowledge/domain/services/channel-name-matching.ts": {
+      "longFunctions": 1,
+      "longest": 29
+    },
+    "src/features/knowledge/domain/services/disclosure-policy.ts": {
+      "lines": 105,
+      "functions": 6
+    },
+    "src/features/knowledge/domain/services/excerpt-budget.ts": {
+      "functions": 6
+    },
+    "src/features/knowledge/domain/services/excerpt-salience.ts": {
+      "longFunctions": 2,
+      "longest": 30
+    },
+    "src/features/knowledge/infrastructure/providers/in-memory-channel-history.adapter.ts": {
+      "functions": 10
+    },
+    "src/features/knowledge/infrastructure/providers/slack-channel-history.adapter.ts": {
+      "lines": 265,
+      "functions": 9,
+      "longFunctions": 6,
+      "longest": 42
+    },
+    "src/features/knowledge/infrastructure/repositories/drizzle-bot-memory.repository.ts": {
+      "longFunctions": 1,
+      "longest": 29
+    },
+    "src/features/knowledge/infrastructure/repositories/drizzle-knowledge-fact.repository.ts": {
+      "lines": 124,
+      "functions": 6,
+      "longFunctions": 1,
+      "longest": 22
+    },
+    "src/features/knowledge/infrastructure/repositories/drizzle-message-archive.repository.ts": {
+      "lines": 154,
+      "functions": 9,
+      "longFunctions": 1,
+      "longest": 22
+    },
+    "src/features/knowledge/infrastructure/repositories/in-memory-knowledge-fact.repository.ts": {
+      "functions": 7
+    },
+    "src/features/knowledge/infrastructure/repositories/in-memory-message-archive.repository.ts": {
+      "functions": 7
+    },
+    "src/features/knowledge/infrastructure/services/model-fact-summarizer.service.ts": {
+      "longFunctions": 1,
+      "longest": 23
+    },
+    "src/features/notification/application/services/dispatch-due-reminders.ts": {
+      "lines": 204,
+      "longFunctions": 2,
+      "longest": 98
+    },
+    "src/features/notification/application/tools/get-notification-history.ts": {
+      "lines": 142,
+      "functions": 6,
+      "longFunctions": 2,
+      "longest": 80
+    },
+    "src/features/notification/application/tools/invite-to-channel.ts": {
+      "lines": 200,
+      "functions": 7,
+      "longFunctions": 3,
+      "longest": 46
+    },
+    "src/features/notification/application/tools/schedule-reminder.ts": {
+      "lines": 174,
+      "longFunctions": 3,
+      "longest": 92
+    },
+    "src/features/notification/application/tools/send-notification.ts": {
+      "lines": 253,
+      "functions": 9,
+      "longFunctions": 4,
+      "longest": 94
+    },
+    "src/features/notification/domain/services/agent-routing.ts": {
+      "lines": 290,
+      "functions": 10,
+      "longFunctions": 1,
+      "longest": 33
+    },
+    "src/features/notification/domain/services/claim-reconciliation.ts": {
+      "lines": 190,
+      "functions": 9
+    },
+    "src/features/notification/domain/services/context-preamble.ts": {
+      "longFunctions": 1,
+      "longest": 54
+    },
+    "src/features/notification/domain/services/deterministic-replies.ts": {
+      "lines": 150,
+      "functions": 19
+    },
+    "src/features/notification/domain/services/email-fact-check.ts": {
+      "lines": 169,
+      "functions": 8,
+      "longFunctions": 3,
+      "longest": 27
+    },
+    "src/features/notification/domain/services/intent-chain.ts": {
+      "lines": 135,
+      "longFunctions": 1,
+      "longest": 30
+    },
+    "src/features/notification/domain/services/reminder-dispatch.ts": {
+      "lines": 166,
+      "functions": 10,
+      "longFunctions": 2,
+      "longest": 29
+    },
+    "src/features/notification/infrastructure/handlers/accept-event.ts": {
+      "longFunctions": 1,
+      "longest": 44
+    },
+    "src/features/notification/infrastructure/handlers/access-guard.factory.ts": {
+      "longFunctions": 2,
+      "longest": 49
+    },
+    "src/features/notification/infrastructure/handlers/acting-shortcuts.ts": {
+      "lines": 147,
+      "longFunctions": 2,
+      "longest": 77
+    },
+    "src/features/notification/infrastructure/handlers/agent-pipeline.ts": {
+      "lines": 324,
+      "functions": 6,
+      "longFunctions": 5,
+      "longest": 83
+    },
+    "src/features/notification/infrastructure/handlers/agent-run-audit.ts": {
+      "lines": 127,
+      "longFunctions": 2,
+      "longest": 39
+    },
+    "src/features/notification/infrastructure/handlers/agent-run-logs.ts": {
+      "functions": 7,
+      "longFunctions": 1,
+      "longest": 29
+    },
+    "src/features/notification/infrastructure/handlers/agent-turn-epilogue.ts": {
+      "longFunctions": 1,
+      "longest": 59
+    },
+    "src/features/notification/infrastructure/handlers/agent-turn-timings.ts": {
+      "longFunctions": 1,
+      "longest": 21
+    },
+    "src/features/notification/infrastructure/handlers/answer-fact-check.ts": {
+      "longFunctions": 1,
+      "longest": 21
+    },
+    "src/features/notification/infrastructure/handlers/channel-archive.ts": {
+      "longFunctions": 1,
+      "longest": 38
+    },
+    "src/features/notification/infrastructure/handlers/claim-requalification.ts": {
+      "longFunctions": 1,
+      "longest": 36
+    },
+    "src/features/notification/infrastructure/handlers/conversation-memory.ts": {
+      "lines": 202,
+      "functions": 8,
+      "longFunctions": 5,
+      "longest": 43
+    },
+    "src/features/notification/infrastructure/handlers/event-dedup.ts": {
+      "lines": 185,
+      "functions": 7,
+      "longFunctions": 2,
+      "longest": 52
+    },
+    "src/features/notification/infrastructure/handlers/event-gating.ts": {
+      "lines": 115,
+      "longFunctions": 4,
+      "longest": 26
+    },
+    "src/features/notification/infrastructure/handlers/handle-message.ts": {
+      "lines": 215,
+      "longFunctions": 4,
+      "longest": 72
+    },
+    "src/features/notification/infrastructure/handlers/handler-core.ts": {
+      "lines": 177,
+      "functions": 9,
+      "longFunctions": 1,
+      "longest": 31
+    },
+    "src/features/notification/infrastructure/handlers/handler-internals.ts": {
+      "lines": 152
+    },
+    "src/features/notification/infrastructure/handlers/intent-chain-runner.ts": {
+      "longFunctions": 1,
+      "longest": 52
+    },
+    "src/features/notification/infrastructure/handlers/interview-journey.ts": {
+      "lines": 126,
+      "longFunctions": 2,
+      "longest": 43
+    },
+    "src/features/notification/infrastructure/handlers/message-context.ts": {
+      "lines": 137,
+      "longFunctions": 2,
+      "longest": 54
+    },
+    "src/features/notification/infrastructure/handlers/onboarding-turn-state.ts": {
+      "functions": 7,
+      "longFunctions": 1,
+      "longest": 22
+    },
+    "src/features/notification/infrastructure/handlers/pending-email.ts": {
+      "lines": 115,
+      "longFunctions": 1,
+      "longest": 90
+    },
+    "src/features/notification/infrastructure/handlers/profile-done-check.ts": {
+      "lines": 115,
+      "longFunctions": 1,
+      "longest": 66
+    },
+    "src/features/notification/infrastructure/handlers/profile-form.ts": {
+      "longFunctions": 1,
+      "longest": 41
+    },
+    "src/features/notification/infrastructure/handlers/profile-journey.ts": {
+      "lines": 152,
+      "functions": 7,
+      "longFunctions": 3,
+      "longest": 42
+    },
+    "src/features/notification/infrastructure/handlers/rate-limit-gate.ts": {
+      "lines": 186,
+      "functions": 6,
+      "longFunctions": 3,
+      "longest": 54
+    },
+    "src/features/notification/infrastructure/handlers/reminder-cancellation.ts": {
+      "lines": 135,
+      "longFunctions": 2,
+      "longest": 83
+    },
+    "src/features/notification/infrastructure/handlers/requester-identity.ts": {
+      "lines": 130,
+      "longFunctions": 3,
+      "longest": 55
+    },
+    "src/features/notification/infrastructure/handlers/response-notices.ts": {
+      "functions": 6,
+      "longFunctions": 1,
+      "longest": 22
+    },
+    "src/features/notification/infrastructure/handlers/slack-events.handler.ts": {
+      "lines": 135,
+      "functions": 10,
+      "longFunctions": 1,
+      "longest": 30
+    },
+    "src/features/notification/infrastructure/handlers/team-join.ts": {
+      "lines": 126,
+      "longFunctions": 3,
+      "longest": 36
+    },
+    "src/features/notification/infrastructure/handlers/top-role-claim-notice.ts": {
+      "longFunctions": 1,
+      "longest": 61
+    },
+    "src/features/notification/infrastructure/providers/brevo.adapter.ts": {
+      "longFunctions": 1,
+      "longest": 39
+    },
+    "src/features/notification/infrastructure/providers/email-provider.factory.ts": {
+      "longFunctions": 1,
+      "longest": 23
+    },
+    "src/features/notification/infrastructure/providers/slack-join-outcome.ts": {
+      "longFunctions": 1,
+      "longest": 21
+    },
+    "src/features/notification/infrastructure/providers/slack-member-mapping.ts": {
+      "longFunctions": 1,
+      "longest": 22
+    },
+    "src/features/notification/infrastructure/providers/slack-progress.ts": {
+      "functions": 6,
+      "longFunctions": 1,
+      "longest": 66
+    },
+    "src/features/notification/infrastructure/providers/slack-workspace.service.ts": {
+      "lines": 207,
+      "functions": 10,
+      "longFunctions": 3,
+      "longest": 34
+    },
+    "src/features/notification/infrastructure/providers/slack.adapter.ts": {
+      "lines": 139,
+      "functions": 7,
+      "longFunctions": 2,
+      "longest": 32
+    },
+    "src/features/notification/infrastructure/providers/smtp.adapter.ts": {
+      "lines": 102,
+      "longFunctions": 2,
+      "longest": 45
+    },
+    "src/features/notification/infrastructure/repositories/drizzle-notification.repository.ts": {
+      "lines": 101,
+      "functions": 9,
+      "longFunctions": 1,
+      "longest": 21
+    },
+    "src/features/notification/infrastructure/repositories/drizzle-slack-event-dedup.repository.ts": {
+      "longFunctions": 1,
+      "longest": 45
+    },
+    "src/features/notification/infrastructure/repositories/in-memory-notification.repository.ts": {
+      "functions": 8,
+      "longFunctions": 1,
+      "longest": 23
+    },
+    "src/features/notification/infrastructure/services/model-budget-claim.ts": {
+      "longFunctions": 2,
+      "longest": 29
+    },
+    "src/features/notification/infrastructure/services/slack-rate-limiter.ts": {
+      "lines": 211,
+      "functions": 10,
+      "longFunctions": 3,
+      "longest": 52
+    },
+    "src/features/notification/infrastructure/services/workspace-token-budget.ts": {
+      "longFunctions": 1,
+      "longest": 23
+    },
+    "src/features/notification/infrastructure/ui/welcome-blocks.ts": {
+      "functions": 6
+    },
+    "src/features/observability/domain/services/fact-filters.ts": {
+      "longFunctions": 1,
+      "longest": 30
+    },
+    "src/features/observability/domain/services/observability-snapshot.ts": {
+      "lines": 104,
+      "longFunctions": 1,
+      "longest": 53
+    },
+    "src/features/observability/domain/services/reading-kit.ts": {
+      "lines": 106,
+      "functions": 10
+    },
+    "src/features/observability/domain/services/readings-drift.ts": {
+      "lines": 115,
+      "functions": 12,
+      "longFunctions": 1,
+      "longest": 42
+    },
+    "src/features/observability/domain/services/readings-overview.ts": {
+      "longFunctions": 1,
+      "longest": 29
+    },
+    "src/features/observability/domain/services/readings-quality.ts": {
+      "longFunctions": 1,
+      "longest": 35
+    },
+    "src/features/observability/domain/services/readings-reliability.ts": {
+      "longFunctions": 1,
+      "longest": 35
+    },
+    "src/features/observability/domain/services/readings-routing.ts": {
+      "longFunctions": 1,
+      "longest": 41
+    },
+    "src/features/observability/domain/services/readings-tokens.ts": {
+      "longFunctions": 1,
+      "longest": 55
+    },
+    "src/features/observability/domain/services/readings-tools.ts": {
+      "longFunctions": 1,
+      "longest": 61
+    },
+    "src/features/observability/domain/services/run-derivations.ts": {
+      "lines": 108,
+      "functions": 7
+    },
+    "src/features/observability/domain/services/signal-catalogue-kit.ts": {
+      "longFunctions": 1,
+      "longest": 27
+    },
+    "src/features/observability/domain/services/signal-catalogue-ops.ts": {
+      "lines": 171
+    },
+    "src/features/observability/domain/services/signal-catalogue-quality.ts": {
+      "lines": 164
+    },
+    "src/features/observability/domain/services/signal-catalogue-reliability.ts": {
+      "lines": 109
+    },
+    "src/features/observability/domain/services/signal-catalogue-service.ts": {
+      "lines": 234
+    },
+    "src/features/observability/domain/services/signal-catalogue-tokens.ts": {
+      "lines": 126
+    },
+    "src/features/observability/domain/services/signal-readings-ops.ts": {
+      "lines": 103,
+      "longFunctions": 1,
+      "longest": 86
+    },
+    "src/features/observability/domain/services/signal-readings-service.ts": {
+      "lines": 121,
+      "longFunctions": 2,
+      "longest": 63
+    },
+    "src/features/observability/infrastructure/repositories/drizzle-observability-facts.repository.ts": {
+      "lines": 155,
+      "longFunctions": 3,
+      "longest": 40
+    },
+    "src/features/observability/infrastructure/repositories/observability-fact-mappers.ts": {
+      "lines": 141,
+      "functions": 11,
+      "longFunctions": 1,
+      "longest": 43
+    },
+    "src/features/onboarding/application/agents/onboarding-orchestrator.ts": {
+      "longFunctions": 1,
+      "longest": 21
+    },
+    "src/features/onboarding/application/services/run-onboarding.ts": {
+      "lines": 129,
+      "longFunctions": 1,
+      "longest": 67
+    },
+    "src/features/onboarding/application/tools/update-onboarding-status.ts": {
+      "lines": 132,
+      "longFunctions": 3,
+      "longest": 55
+    },
+    "src/features/onboarding/application/workflows/create-employee.step.ts": {
+      "longFunctions": 2,
+      "longest": 65
+    },
+    "src/features/onboarding/application/workflows/employee-onboarding.ts": {
+      "longFunctions": 1,
+      "longest": 29
+    },
+    "src/features/onboarding/application/workflows/init-onboarding.step.ts": {
+      "longFunctions": 2,
+      "longest": 47
+    },
+    "src/features/onboarding/application/workflows/invite-to-slack.step.ts": {
+      "longFunctions": 3,
+      "longest": 74
+    },
+    "src/features/onboarding/application/workflows/send-welcome-email.step.ts": {
+      "longFunctions": 2,
+      "longest": 70
+    },
+    "src/features/onboarding/domain/services/interview-chat.ts": {
+      "functions": 6,
+      "longFunctions": 1,
+      "longest": 21
+    },
+    "src/features/onboarding/domain/services/onboarding-plan.ts": {
+      "longFunctions": 2,
+      "longest": 25
+    },
+    "src/features/onboarding/domain/services/profile-chat.ts": {
+      "lines": 204,
+      "functions": 12,
+      "longFunctions": 2,
+      "longest": 24
+    },
+    "src/features/onboarding/domain/services/profile-completion.ts": {
+      "longFunctions": 1,
+      "longest": 26
+    },
+    "src/features/onboarding/domain/services/welcome-email.ts": {
+      "longFunctions": 1,
+      "longest": 44
+    },
+    "src/features/onboarding/infrastructure/repositories/drizzle-onboarding-interview.repository.ts": {
+      "longFunctions": 1,
+      "longest": 25
+    },
+    "src/features/onboarding/infrastructure/repositories/drizzle-onboarding.repository.ts": {
+      "longFunctions": 1,
+      "longest": 27
+    },
+    "src/features/recruitment/application/agents/recruitment-agent.ts": {
+      "longFunctions": 1,
+      "longest": 22
+    },
+    "src/features/recruitment/application/services/confirm-pending-email.ts": {
+      "lines": 146,
+      "functions": 8,
+      "longFunctions": 2,
+      "longest": 52
+    },
+    "src/features/recruitment/application/tools/schedule-candidate-interview.ts": {
+      "lines": 215,
+      "longFunctions": 3,
+      "longest": 82
+    },
+    "src/features/recruitment/domain/services/interview-email.ts": {
+      "longFunctions": 1,
+      "longest": 27
+    },
+    "src/features/recruitment/domain/value-objects/interview-schedule.ts": {
+      "longFunctions": 1,
+      "longest": 27
+    },
+    "src/features/recruitment/infrastructure/handlers/interview-confirm.ts": {
+      "lines": 156,
+      "functions": 8,
+      "longFunctions": 1,
+      "longest": 52
+    },
+    "src/features/recruitment/infrastructure/repositories/drizzle-pending-email.repository.ts": {
+      "functions": 6
+    },
+    "src/infrastructure/audit/audit-log.ts": {
+      "longFunctions": 1,
+      "longest": 24
+    },
+    "src/infrastructure/database/connection-close.ts": {
+      "longFunctions": 1,
+      "longest": 27
+    },
+    "src/infrastructure/database/connection-health.ts": {
+      "longFunctions": 1,
+      "longest": 28
+    },
+    "src/infrastructure/database/connection-migrations.ts": {
+      "longFunctions": 1,
+      "longest": 31
+    },
+    "src/infrastructure/database/connection-shutdown.ts": {
+      "longFunctions": 1,
+      "longest": 24
+    },
+    "src/infrastructure/database/connection.ts": {
+      "lines": 184,
+      "functions": 14,
+      "longFunctions": 1,
+      "longest": 49
+    },
+    "src/infrastructure/database/schema-document.ts": {
+      "lines": 115,
+      "longFunctions": 1,
+      "longest": 21
+    },
+    "src/infrastructure/database/schema-employee.ts": {
+      "lines": 120,
+      "longFunctions": 1,
+      "longest": 27
+    },
+    "src/infrastructure/database/schema-onboarding.ts": {
+      "lines": 133
+    },
+    "src/infrastructure/database/schema-questionnaire.ts": {
+      "lines": 121,
+      "longFunctions": 1,
+      "longest": 27
+    },
+    "src/infrastructure/database/schema-slack.ts": {
+      "lines": 104
+    },
+    "src/mastra/agent-tools.ts": {
+      "lines": 155,
+      "longFunctions": 3,
+      "longest": 100
+    },
+    "src/mastra/index.ts": {
+      "lines": 190,
+      "functions": 6
+    },
+    "src/mastra/runtime-dependencies.ts": {
+      "longFunctions": 1,
+      "longest": 58
+    },
+    "src/shared/cancel-reminder.ts": {
+      "lines": 164,
+      "functions": 6,
+      "longFunctions": 2,
+      "longest": 34
+    },
+    "src/shared/confirmation.ts": {
+      "functions": 6
+    },
+    "src/shared/distress-phrases.ts": {
+      "lines": 146
+    },
+    "src/shared/distress.ts": {
+      "lines": 225,
+      "functions": 13,
+      "longFunctions": 2,
+      "longest": 37
+    },
+    "src/shared/errors.ts": {
+      "functions": 7
+    },
+    "src/shared/french-date.ts": {
+      "longFunctions": 1,
+      "longest": 21
+    },
+    "src/shared/french-datetime.ts": {
+      "functions": 7
+    },
+    "src/shared/llm/model-fallback.ts": {
+      "lines": 153,
+      "longFunctions": 3,
+      "longest": 62
+    },
+    "src/shared/llm/model-health.ts": {
+      "longFunctions": 2,
+      "longest": 29
+    },
+    "src/shared/log-masking.ts": {
+      "lines": 192,
+      "functions": 9,
+      "longFunctions": 3,
+      "longest": 47
+    },
+    "src/shared/log-pii-keys.ts": {
+      "lines": 136
+    },
+    "src/shared/logger.ts": {
+      "lines": 189,
+      "functions": 13,
+      "longFunctions": 2,
+      "longest": 38
+    },
+    "src/shared/observability/tool-timing.ts": {
+      "longFunctions": 1,
+      "longest": 23
+    },
+    "src/shared/observability/turn-recorder.ts": {
+      "functions": 6
+    },
+    "src/shared/observability/ungrounded-entities.ts": {
+      "functions": 6
+    },
+    "src/shared/pin-fact.ts": {
+      "longFunctions": 1,
+      "longest": 28
+    },
+    "src/shared/profile-request.ts": {
+      "lines": 130,
+      "longFunctions": 1,
+      "longest": 30
+    },
+    "src/shared/security/agent-api-guard.ts": {
+      "lines": 157,
+      "longFunctions": 5,
+      "longest": 35
+    },
+    "src/shared/security/agent-output.ts": {
+      "lines": 148,
+      "functions": 7,
+      "longFunctions": 1,
+      "longest": 25
+    },
+    "src/shared/security/api-auth.ts": {
+      "functions": 7,
+      "longFunctions": 1,
+      "longest": 33
+    },
+    "src/shared/security/caller-error-mapping.ts": {
+      "longFunctions": 2,
+      "longest": 43
+    },
+    "src/shared/security/delimiter-generator.ts": {
+      "longFunctions": 2,
+      "longest": 34
+    },
+    "src/shared/security/http-headers.ts": {
+      "longFunctions": 1,
+      "longest": 21
+    },
+    "src/shared/security/input-neutralization.ts": {
+      "longFunctions": 2,
+      "longest": 25
+    },
+    "src/shared/security/input-wrapping.ts": {
+      "lines": 177,
+      "longFunctions": 2,
+      "longest": 100
+    },
+    "src/shared/security/key-manager.ts": {
+      "functions": 6
+    },
+    "src/shared/security/outbound-links.ts": {
+      "longFunctions": 1,
+      "longest": 32
+    },
+    "src/shared/security/request-context-guard.ts": {
+      "longFunctions": 2,
+      "longest": 22
+    },
+    "src/shared/security/session-manager.ts": {
+      "lines": 134,
+      "functions": 12,
+      "longFunctions": 3,
+      "longest": 34
+    },
+    "src/shared/security/slack-mrkdwn.ts": {
+      "functions": 6,
+      "longFunctions": 1,
+      "longest": 22
+    },
+    "src/shared/security/slack-signature.ts": {
+      "longFunctions": 1,
+      "longest": 41
+    },
+    "src/shared/security/system-prompt-vault.ts": {
+      "lines": 170,
+      "functions": 9,
+      "longFunctions": 4,
+      "longest": 56
+    },
+    "src/shared/security/tool-execution-guard.ts": {
+      "longFunctions": 2,
+      "longest": 25
+    },
+    "src/shared/security/vault-decrypt.ts": {
+      "longFunctions": 1,
+      "longest": 34
+    },
+    "src/shared/slack-context-notes.ts": {
+      "functions": 13
+    },
+    "src/shared/slack-request-context.ts": {
+      "lines": 191,
+      "functions": 10,
+      "longFunctions": 2,
+      "longest": 51
+    },
+    "src/shared/slack/slack-error.ts": {
+      "functions": 6,
+      "longFunctions": 1,
+      "longest": 22
+    },
+    "src/shared/tool-idempotency.ts": {
+      "functions": 6,
+      "longFunctions": 1,
+      "longest": 39
+    },
+    "src/shared/tool-step-outcome.ts": {
+      "lines": 119,
+      "longFunctions": 2,
+      "longest": 44
+    },
+    "src/shared/types.ts": {
+      "lines": 144
+    },
+    "src/shared/user-facing-failure.ts": {
+      "longFunctions": 2,
+      "longest": 35
+    },
+    "src/shared/validation.ts": {
+      "lines": 146
+    }
+  },
+  "directories": {
+    "scripts": 44,
+    "src/api": 24,
+    "src/features/knowledge/application/tools": 13,
+    "src/features/notification/domain/services": 12,
+    "src/features/notification/infrastructure/handlers": 40,
+    "src/features/observability/domain/services": 27,
+    "src/infrastructure/database": 20,
+    "src/shared": 48,
+    "src/shared/security": 28
+  }
+}

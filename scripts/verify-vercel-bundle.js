@@ -201,9 +201,8 @@ if (!failed) {
 // d'export avait changé. Aucune heuristique de version ne distingue ce cas d'un
 // pair non satisfait inoffensif ; importer réellement le point d'entrée, si.
 //
-// C'est le même geste que le smoke test PDF juste au-dessus, appliqué à la
-// fonction entière plutôt qu'à une seule chaîne.
-//
+// Même geste que le smoke test PDF, appliqué à la fonction entière. `require()` d'un module
+// ES est INTERDIT ici comme sur Vercel : Node 22.12+ l'accepte en local (panne du 2026-11-12).
 // ⚠️ On ne juge QUE la liaison. Le module lève volontairement
 // `CRITICAL: DATABASE_URL is required` au chargement, et un `file:` factice ne
 // garantit rien sur la vraie base : toute erreur qui n'est pas une faute de
@@ -215,8 +214,9 @@ if (existsSync(join(bundleDir, 'index.mjs'))) {
   const probe = spawnSync(
     process.execPath,
     [
+      '--no-experimental-require-module',
       '-e',
-      "import('./index.mjs').then(()=>process.exit(0)).catch(e=>{console.error(e.message);process.exit(3)})",
+      "import('./index.mjs').then(()=>process.exit(0)).catch(e=>{console.error(e.code,e.message);process.exit(3)})",
     ],
     {
       cwd: bundleDir,

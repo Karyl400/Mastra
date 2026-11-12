@@ -2,7 +2,7 @@
 
 ## 1. Les quatre règles
 
-Demandées le 2026-11-11, et fixées par l'[ADR-008](../adr/ADR-008.md) :
+Demandées le 2026-11-11, et fixées par l'[ADR-008](../adr/008-regles-de-structure-du-code.md) :
 
 | Règle | Limite | Définition exacte |
 | --- | --- | --- |
