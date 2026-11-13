@@ -9,7 +9,7 @@ import {
   noRequesterRefusal,
   readSlackContext,
 } from '../../../../shared/slack-request-context';
-import { buildRunKey, makeRunGuard } from '../../../../shared/tool-idempotency';
+import { buildRunKey, makeRunGuard } from '../../../../shared/idempotency/guard';
 import { ESCALATION_CONTACT } from '../../../../shared/escalation';
 import { clampToPlan } from '../../domain/services/onboarding-plan';
 
@@ -54,7 +54,7 @@ export function makeUpdateOnboardingStatus(repo: OnboardingRepository) {
         'updateOnboardingStatus',
         [data.employeeId, data.status, String(data.currentStep ?? '')],
       );
-      const already = runKey ? runGuard.get<Record<string, unknown>>(runKey) : undefined;
+      const already = runKey ? await runGuard.get<Record<string, unknown>>(runKey) : undefined;
       if (already) {
         logger.warn('Statut déjà mis à jour dans ce run — second appel ignoré', {
           employeeId: data.employeeId,
@@ -66,7 +66,7 @@ export function makeUpdateOnboardingStatus(repo: OnboardingRepository) {
       const result = await persistStatus(repo, data);
 
       if (result.updated && runKey) {
-        runGuard.remember(runKey, result);
+        await runGuard.remember(runKey, result);
       }
 
       return result;

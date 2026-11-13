@@ -1100,11 +1100,6 @@
       "longFunctions": 1,
       "longest": 22
     },
-    "src/shared/tool-idempotency.ts": {
-      "functions": 6,
-      "longFunctions": 1,
-      "longest": 39
-    },
     "src/shared/tool-step-outcome.ts": {
       "lines": 119,
       "longFunctions": 2,
@@ -1128,7 +1123,7 @@
     "src/features/notification/domain/services": 12,
     "src/features/notification/infrastructure/handlers": 40,
     "src/infrastructure/database": 20,
-    "src/shared": 48,
+    "src/shared": 47,
     "src/shared/security": 28
   }
 }

@@ -302,7 +302,7 @@ doivent pas se marcher dessus. En DM `threadTs` est absent par conception, donc 
 canal EST la conversation — exactement la règle de la mémoire conversationnelle, et
 
 on la réutilise plutôt que de la redériver ici.
-**Avant `if (runKey) { runGuard.remember(runKey, true); }`**
+**Avant `if (runKey) { await runGuard.remember(runKey, true); }`**
 
 ⚠️ Mémorisé APRÈS la publication réussie, jamais avant : un échec d'affichage ne doit
 

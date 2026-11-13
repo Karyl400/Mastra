@@ -5331,7 +5331,7 @@ Une valeur inconnue est IGNORÉE, jamais interprétée : une faute de frappe cô
 producteur ne doit pas se traduire par un refus silencieux, ni par une autorisation
 
 silencieuse. Elle ramène au cas « non évalué », qui est le comportement historique.
-## `shared/tool-idempotency.ts`
+## `shared/idempotency/guard.ts`
 
 **Avant `const RUN_GUARD_TTL_MS = 10 * 60 * 1000;`**
 
@@ -5390,21 +5390,50 @@ Dix minutes, et non la durée d'un run (≈ 21 s au pire) : le doublon mesuré e
 le 2026-08-12 s'étalait sur HUIT minutes et sept messages — « As-tu envoyé le rapport ? »
 régénérait à chaque fois. Trop court laisse passer ce cas ; trop long refuserait une
 demande légitimement répétée plus tard dans la journée.
+## `shared/idempotency/memory-run-cache.ts`
+
 **Avant `const RUN_GUARD_MAX_ENTRIES = 200;`**
 
  Plafond de sécurité — l'instance est réutilisée entre requêtes.
 
-**Avant `get<T>(key: string): T | undefined;`**
-
- Le résultat déjà produit pour cette clé dans ce run, ou `undefined`.
-
-**Avant `remember(key: string, value: unknown): void;`**
-
- Mémorise le résultat produit.
-
-**Avant `while (entries.size >= RUN_GUARD_MAX_ENTRIES) {`**
+**Avant `for (const key of entries.keys()) {`**
 
 Map conserve l'ordre d'insertion : la plus ancienne clé est la première.
+
+## `shared/idempotency/guard.ts`
+
+**Avant `get<T>(key: string): Promise<T | undefined>;`**
+
+Le résultat déjà produit pour cette clé, ou `undefined`. La mémoire de l'instance est lue
+d'abord (aucune E/S, cas le plus fréquent), puis le registre partagé `tool_run_keys`.
+
+⚠️ **Asynchrone depuis le 2026-11-13**, et chaque appel est ATTENDU : une promesse non attendue
+est toujours « vraie », donc un `if (already)` sans `await` aurait déclaré doublon chaque appel.
+
+**Avant `remember(key: string, value: unknown): Promise<void>;`**
+
+Mémorise le résultat produit, dans l'instance puis dans le registre partagé.
+
+Le registre ferme la dette nommée jusqu'au 2026-11-12 (« cinq outils dont l'anti-doublon vit en
+mémoire, par instance ») : quand une prise d'événement Slack est reprise après la grâce de 60 s
+alors que la première invocation tourne encore, la seconde instance voit l'effet déjà produit.
+Reste un trou, nommé par le signal `residual_risk` : un effet réussi juste avant un arrêt de la
+fonction, avant son inscription.
+
+## `shared/idempotency/run-key-store.ts`
+
+**Avant `export async function recallRunKey(key: string, at: number): Promise<unknown> {`**
+
+⚠️ **Fail-open, comme la déduplication Slack** : un registre illisible (table absente, Turso
+indisponible) rend `undefined` avec un `warn`, et la garde retombe sur la mémoire de l'instance.
+Un doublon possible vaut mieux qu'un outil qui ne répond plus.
+
+**Avant `let sharedStore: RunKeyStore | undefined;`**
+
+Posé UNE fois, au câblage (`src/mastra/runtime-dependencies.ts`). Les tests unitaires ne
+l'importent pas : sans registre, la garde est celle d'avant, sans aucune E/S.
+
+## `shared/idempotency/guard.ts`
 
 **Avant `export function buildRunKey(`**
 

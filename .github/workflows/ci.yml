@@ -67,6 +67,11 @@ jobs:
 
     - name: Typecheck
       run: npm run typecheck
+
+    # Aucun cycle d'import à l'EXÉCUTION (`.madgerc` ignore les `import type`, qui disparaissent à
+    # la compilation). Audit du 2026-11-11 : trois cycles de types étaient passés sans contrôle.
+    - name: Cycles d'import
+      run: npm run cycles
       
     - name: Test
       run: npm run test:unit

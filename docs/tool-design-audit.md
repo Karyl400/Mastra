@@ -270,7 +270,7 @@ venaient exactement de là. Le dépôt écrit noir sur blanc que **ce lot n'est 
 ou `sendNotification` formerait le canal d'exfiltration de §6. *Les PERSONNES oui, les CANAUX
 non.*
 
-**Un tool-idempotency partagé** (`src/shared/tool-idempotency.ts`) : LRU de 200 entrées, TTL
+**Un tool-idempotency partagé** (`src/shared/tool-idempotency.ts`, remplacé le 2026-11-13 par `src/shared/idempotency/guard.ts`) : LRU de 200 entrées, TTL
 10 min, clé `(eventTs, toolId, …parts)`. Il ferme le cas des **7 documents et 3 emails
 identiques en 8 minutes** observés en production.
 

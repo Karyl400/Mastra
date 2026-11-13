@@ -1,5 +1,5 @@
 import { logger } from '../../../../shared/logger';
-import { buildRunKey } from '../../../../shared/tool-idempotency';
+import { buildRunKey } from '../../../../shared/idempotency/guard';
 import { DocumentFormat, DocumentType } from '../../../../shared/types';
 import type { DeliveryIntent } from './document-hints';
 

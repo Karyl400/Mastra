@@ -81,7 +81,8 @@ export const OPS_DELIVERY_SIGNALS: readonly SignalDefinition[] = [
     minSample: 0,
     thresholds: null,
     persistence: 1,
-    action: 'Plan P2-3 : registre `tool_run_keys` en base.',
+    action:
+      'Si `tool_run_keys` manque en base, la garde retombe sur la mémoire de l’instance : appliquer `scripts/ddl/tool-run-keys.sql`.',
     source: { notMeasured: 'Risque connu, nommé par conception.' },
   },
 ];

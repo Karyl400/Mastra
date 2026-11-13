@@ -47,7 +47,9 @@
     "refactor": "npx tsx scripts/refactor/run-plan.mts",
     "docs:refile": "npx tsx scripts/refactor/docs/docs-refile.mts",
     "equivalence:observability": "npx tsx scripts/equivalence/observability/snapshot-bench.mts",
-    "equivalence:observability-db": "npx tsx scripts/equivalence/observability/repository-bench.mts"
+    "equivalence:observability-db": "npx tsx scripts/equivalence/observability/repository-bench.mts",
+    "deploy:safe": "npx tsx scripts/deploy/deploy-safe.mts",
+    "cycles": "madge --circular src"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.48",
@@ -65,8 +67,7 @@
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
     "lru-cache": "^11.5.2",
-    "mastra": "^1.22.0",
-    "nodemailer": "^9.0.4",
+    "nodemailer": "^10.2.1",
     "pdfkit": "^0.19.1",
     "pdfmake": "^0.3.11",
     "sanitize-html": "2.17.5",
@@ -75,7 +76,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "26.1.2",
+    "@mastra/schema-compat": "1.3.7",
+    "@types/node": "22.20.5",
     "@types/nodemailer": "^8.0.1",
     "@types/pdfmake": "^0.3.3",
     "@types/sanitize-html": "^2.16.1",
@@ -93,6 +95,8 @@
     "husky": "^9.1.7",
     "jszip": "^3.10.1",
     "lint-staged": "^16.4.0",
+    "madge": "8.0.0",
+    "mastra": "^1.22.0",
     "prettier": "^3.9.6",
     "semver": "^7.8.5",
     "tsx": "^4.19.0",

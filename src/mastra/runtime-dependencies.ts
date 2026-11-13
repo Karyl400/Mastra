@@ -19,6 +19,10 @@ import { SlackAdapter } from '../features/notification/infrastructure/providers/
 import { SlackWorkspaceService } from '../features/notification/infrastructure/providers/slack-workspace.service';
 import { PdfmakeService } from '../features/document/infrastructure/services/pdfmake.service';
 import { DocxService } from '../features/document/infrastructure/services/docx.service';
+import { DrizzleRunKeyStore } from '../infrastructure/idempotency/drizzle-run-key-store';
+import { setRunKeyStore } from '../shared/idempotency/run-key-store';
+
+setRunKeyStore(new DrizzleRunKeyStore());
 
 export function buildRuntimeDependencies() {
   const employeeRepo = new DrizzleEmployeeRepository();

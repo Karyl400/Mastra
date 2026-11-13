@@ -1,4 +1,4 @@
-import { sqliteTable, text, index } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, index, integer } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 import type { InferSelectModel, InferInsertModel } from 'drizzle-orm';
 
@@ -43,3 +43,15 @@ export const auditLogs = sqliteTable(
 export type AuditLog = InferSelectModel<typeof auditLogs>;
 
 export type NewAuditLog = InferInsertModel<typeof auditLogs>;
+
+export const toolRunKeys = sqliteTable(
+  'tool_run_keys',
+  {
+    key: text('key').primaryKey(),
+    value: text('value').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+  },
+  (table) => ({
+    expiresAtIdx: index('idx_tool_run_keys_expires_at').on(table.expiresAt),
+  }),
+);

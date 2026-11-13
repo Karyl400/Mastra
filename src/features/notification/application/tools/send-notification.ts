@@ -16,7 +16,7 @@ import {
   noRequesterRefusal,
   readSlackContext,
 } from '../../../../shared/slack-request-context';
-import { buildRunKey, makeRunGuard, textFingerprint } from '../../../../shared/tool-idempotency';
+import { buildRunKey, makeRunGuard, textFingerprint } from '../../../../shared/idempotency/guard';
 
 const TRANSPORTED_CHANNELS = ['email', 'slack'] as const;
 
@@ -188,7 +188,7 @@ export function makeSendNotification(
       const recipientType = (data.recipientType ?? 'employee') as RecipientType;
 
       const runKey = sendRunKey(_ctx?.requestContext, data, channel);
-      const already = runKey ? runGuard.get<Record<string, unknown>>(runKey) : undefined;
+      const already = runKey ? await runGuard.get<Record<string, unknown>>(runKey) : undefined;
       if (already) {
         logger.warn('Notification déjà envoyée dans ce run — second appel ignoré', {
           recipientId: data.recipientId,
@@ -244,7 +244,7 @@ export function makeSendNotification(
       };
 
       if (runKey && status === NotificationStatus.Sent) {
-        runGuard.remember(runKey, result);
+        await runGuard.remember(runKey, result);
       }
 
       return result;

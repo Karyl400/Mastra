@@ -8,8 +8,8 @@ const RESIDUAL_RISK: SignalReading = {
   id: 'residual_risk',
   state: 'warn',
   value:
-    'generateDocument, sendNotification, scheduleReminder, updateOnboardingStatus, scheduleCandidateInterview',
-  n: 5,
+    'Un effet réussi juste avant un arrêt de la fonction, avant son inscription au registre tool_run_keys',
+  n: 1,
 };
 
 function outcomeCount(dedup: readonly DedupFact[], outcome: DedupFact['outcome']): number {

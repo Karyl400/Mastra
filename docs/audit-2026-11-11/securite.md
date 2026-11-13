@@ -132,6 +132,27 @@ cette branche rejoint `main`.
 - `jszip` et `@mastra/schema-compat` sont importés par des tests sans être déclarés.
 - `@noble/hashes` est déclaré et n'est importé nulle part.
 
+**État au 2026-11-13** :
+
+- `mastra` (CLI de build) est passé en `devDependencies`, **sans changer aucune version** : le
+  fichier de verrouillage du commit précédent a été repris tel quel, et la comparaison paquet par
+  paquet ne montre que des paquets reclassés « développement ». Le build Vercel installe les
+  dépendances de développement (`tsc` en est une), et le bundle ne contient plus la CLI. Effet :
+  la vulnérabilité **critique** (`shell-quote`) et quatre autres avis sortent de la production.
+- `nodemailer` monté de 9.1.1 à **10.2.1** (douze avis, tous corrigés avant 10.1.4). Seule rupture
+  annoncée par la 10.0 : Node 20 minimum. Le paquet est double (`require` et `import`), chargé en
+  mode strict (`--no-experimental-require-module`) puis embarqué et démarré par `verify:bundle`.
+- `@types/node` aligné sur le runtime (**22.20.5**) : le compilateur accepte le code tel quel, donc
+  aucune API de Node 23+ n'est employée.
+- `@mastra/schema-compat`, importé par un test, est déclaré.
+- ⚠️ `@noble/hashes` n'est **pas** inutilisé, contrairement à ce que disait ce constat : le build le
+  recopie dans le bundle (`MODULES_TO_COPY` de `scripts/fix-vercel-output.js`). Il reste déclaré.
+- `@mastra/deployer-vercel` reste en `dependencies` : `src/mastra/index.ts` l'importe.
+
+Vulnérabilités des dépendances de production : **23 → 17 → 8** (0 critique, 3 hautes : `@mastra/core`,
+`@modelcontextprotocol/server`, `zod`, toutes fermées par le lot de montée de Mastra). Avis acceptés :
+9 → 3.
+
 ## S6 — Conditions des fournisseurs de modèles
 
 Constat du rapport du 2026-11-09, toujours ouvert : le palier gratuit de Gemini autorise

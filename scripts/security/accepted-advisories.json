@@ -1,11 +1,5 @@
 [
-  { "name": "@mastra/core", "reason": "Via @modelcontextprotocol/server ; aucun serveur MCP n'est exposé. Se ferme avec la montée de Mastra (lot dédié, validé par npm run eval)." },
-  { "name": "@modelcontextprotocol/server", "reason": "Transitif de @mastra/core ; aucun serveur MCP n'est exposé." },
-  { "name": "brace-expansion", "reason": "Transitif de mastra (outil de build) ; hors du chemin d'une requête." },
-  { "name": "compression", "reason": "Transitif de mastra (serveur de développement) ; hors production." },
-  { "name": "mastra", "reason": "Outil de build déclaré en dépendance ; se ferme avec la montée de Mastra." },
-  { "name": "nodemailer", "reason": "Correctif en version majeure 10. Un seul transport, destinataire issu de l'annuaire : les deux avis ne sont pas atteignables." },
-  { "name": "serve", "reason": "Transitif de mastra (serveur de développement) ; hors production." },
-  { "name": "shell-quote", "reason": "Transitif de mastra (outil de build) ; aucune commande n'est construite à partir d'une entrée distante." },
-  { "name": "zod", "reason": "Aucun correctif en 3.x ; migration vers Zod 4 dans le lot de montée de Mastra. Entrées bornées (modèle ou appelant authentifié)." }
+  {"name": "@mastra/core", "reason": "Via @modelcontextprotocol/server ; aucun serveur MCP n'est exposé. Se ferme avec la montée de Mastra (lot dédié, validé par npm run eval)."},
+  {"name": "@modelcontextprotocol/server", "reason": "Transitif de @mastra/core ; aucun serveur MCP n'est exposé."},
+  {"name": "zod", "reason": "Aucun correctif en 3.x ; migration vers Zod 4 dans le lot de montée de Mastra. Entrées bornées (modèle ou appelant authentifié)."}
 ]

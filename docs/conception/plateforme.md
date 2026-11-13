@@ -3440,3 +3440,18 @@ prennent une `Date`, l'un comme seuil d'ancienneté, l'autre comme instant coura
 Le verbe seul ne pouvait pas porter la distinction. Elle est maintenant dans le nom
 (`pruneExpired` supprime ce qui a expiré à l'instant donné ; `pruneOlderThan` supprime ce qui
 précède un seuil) et l'unité est dans le paramètre (`cutoff: Date`, `cutoffMs: number`).
+
+## `infrastructure/idempotency/drizzle-run-key-store.ts`
+
+**Avant `function storedKey(key: string): string {`**
+
+La clé de run contient des séparateurs NUL et des empreintes de texte rédigé par le modèle :
+elle est stockée sous son SHA-256, jamais en clair. Une clé brute avec NUL risquerait aussi
+d'être tronquée par un pilote.
+
+**Avant `await db.delete(toolRunKeys).where(lte(toolRunKeys.expiresAt, at));`**
+
+Purge des entrées expirées à chaque écriture : la table reste bornée sans cron, et l'index
+`idx_tool_run_keys_expires_at` rend ce `DELETE` négligeable. DDL :
+`scripts/ddl/tool-run-keys.sql` (rejouable). Sans la table, la garde retombe sur la mémoire de
+l'instance.

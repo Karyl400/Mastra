@@ -9,7 +9,7 @@ import {
   writeDocumentRecipient,
   noRequesterRefusal,
 } from '../../../../shared/slack-request-context';
-import { makeRunGuard } from '../../../../shared/tool-idempotency';
+import { makeRunGuard } from '../../../../shared/idempotency/guard';
 import type { GenerateDocumentDeps } from './generate-document-deps';
 import { generateDocumentInputSchema } from './generate-document.schema';
 import { HINTS, NO_SUBJECT_RESULT, type DeliveryVerdict } from './document-hints';
@@ -128,7 +128,7 @@ async function produceAndDeliver(
   };
 
   if (dedupKey && (delivery === 'slack' || delivery === 'email')) {
-    runGuard.remember(dedupKey, { result, eventTs: slackCtx?.eventTs });
+    await runGuard.remember(dedupKey, { result, eventTs: slackCtx?.eventTs });
   }
 
   return result;
@@ -195,7 +195,7 @@ export function makeGenerateDocument(deps: GenerateDocumentDeps) {
       }
 
       const previous = dedupKey
-        ? runGuard.get<{ result: Record<string, unknown>; eventTs?: string }>(dedupKey)
+        ? await runGuard.get<{ result: Record<string, unknown>; eventTs?: string }>(dedupKey)
         : undefined;
 
       if (previous) {

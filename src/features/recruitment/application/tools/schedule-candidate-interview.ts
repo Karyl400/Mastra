@@ -2,7 +2,7 @@ import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
 
 import { logger } from '../../../../shared/logger';
-import { buildRunKey, makeRunGuard } from '../../../../shared/tool-idempotency';
+import { buildRunKey, makeRunGuard } from '../../../../shared/idempotency/guard';
 import {
   canPerformSideEffects,
   readSlackContext,
@@ -141,7 +141,7 @@ export function makeScheduleCandidateInterview(deps: ScheduleCandidateInterviewD
       }
 
       const runKey = buildRunKey(slack.eventTs, 'scheduleCandidateInterview', []);
-      if (runKey && runGuard.get(runKey)) {
+      if (runKey && (await runGuard.get(runKey))) {
         logger.warn('Invitation déjà préparée dans ce run — second appel ignoré', {
           recipientDomain: data.candidateEmail.split('@')[1] ?? 'inconnu',
         });
@@ -185,7 +185,7 @@ export function makeScheduleCandidateInterview(deps: ScheduleCandidateInterviewD
       }
 
       if (runKey) {
-        runGuard.remember(runKey, true);
+        await runGuard.remember(runKey, true);
       }
 
       return {

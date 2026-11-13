@@ -1,0 +1,44 @@
+# Mises à jour de dépendances proposées en branches, jamais appliquées seules.
+# Audit du 2026-11-11 (§3, chaîne d'approvisionnement) : une version publiée depuis moins de
+# quelques jours est la cible des vers de 2026 (Shai-Hulud). Le délai `cooldown` laisse ce temps
+# aux registres pour retirer une version piégée. `npm` local (10.9.2) ne sait pas encore le faire
+# (`min-release-age` exige npm ≥ 11.10) : ce délai est donc tenu ici.
+# Chaque branche passe la CI complète (audit, lint, typecheck, tests, build et `verify:bundle`,
+# qui démarre le bundle comme Vercel) avant toute fusion — et la production ne change que par
+# `npm run deploy:safe`.
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    target-branch: 'refactor/cleanup-20260810'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+      semver-patch-days: 7
+      semver-minor-days: 14
+      semver-major-days: 30
+    groups:
+      outils-de-developpement:
+        dependency-type: 'development'
+        update-types: ['minor', 'patch']
+    ignore:
+      # Épinglé : le parseur de schémas du SDK d'IA casse sur certaines constructions de Zod 4.
+      - dependency-name: 'zod'
+      # Épinglé : 2.18 tire `htmlparser2` 12, module ES seul, refusé par le runtime Vercel
+      # (deux pannes : 2026-10-29 et 2026-11-12).
+      - dependency-name: 'sanitize-html'
+        versions: ['>=2.18.0']
+      # Lot dédié, validé par `npm run eval` : une montée de Mastra change le comportement.
+      - dependency-name: '@mastra/*'
+      - dependency-name: 'mastra'
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    target-branch: 'refactor/cleanup-20260810'
+    schedule:
+      interval: 'weekly'
+    cooldown:
+      default-days: 7
