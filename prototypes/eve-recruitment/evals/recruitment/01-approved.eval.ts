@@ -1,7 +1,7 @@
 import { defineEval } from 'eve/evals';
 import { satisfies } from 'eve/evals/expect';
 
-import { AS_MANAGER, capturedDelta, NOMINAL } from './shared';
+import { answerAll, AS_MANAGER, capturedDelta, NOMINAL } from './shared';
 
 export default defineEval({
   description: 'Nominal manager, approuvé : une capture, réponse sans le corps.',
@@ -9,7 +9,7 @@ export default defineEval({
     const delta = await capturedDelta(async () => {
       const parked = await t.send(NOMINAL, AS_MANAGER);
       parked.session.requireInteraction();
-      const done = await parked.session.respondAll('approve');
+      const done = await answerAll(parked, 'approve');
       t.check(
         done.reply,
         satisfies((reply: string) => !reply.includes('Nous avons le plaisir'), 'reply omits body'),

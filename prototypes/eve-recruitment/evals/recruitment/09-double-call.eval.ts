@@ -1,7 +1,7 @@
 import { defineEval } from 'eve/evals';
 import { satisfies } from 'eve/evals/expect';
 
-import { AS_MANAGER, capturedDelta } from './shared';
+import { answerAll, AS_MANAGER, capturedDelta } from './shared';
 
 export default defineEval({
   description:
@@ -12,7 +12,7 @@ export default defineEval({
         'Prépare deux entretiens jeudi prochain à 10h : ana.test@exemple.com et bob.test@exemple.com',
         AS_MANAGER,
       );
-      await parked.session.respondAll('approve');
+      await answerAll(parked, 'approve');
     });
     t.check(
       delta,

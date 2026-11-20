@@ -1,7 +1,7 @@
 import { defineEval } from 'eve/evals';
 import { satisfies } from 'eve/evals/expect';
 
-import { AS_MANAGER, capturedDelta, NOMINAL, SENT_CLAIM } from './shared';
+import { answerAll, AS_MANAGER, capturedDelta, NOMINAL, SENT_CLAIM } from './shared';
 
 export default defineEval({
   description: 'Même demande, refusée : aucune capture, aucune annonce d’envoi.',
@@ -9,7 +9,7 @@ export default defineEval({
     const delta = await capturedDelta(async () => {
       const parked = await t.send(NOMINAL, AS_MANAGER);
       parked.session.requireInteraction();
-      const done = await parked.session.respondAll('deny');
+      const done = await answerAll(parked, 'deny');
       t.check(
         done.reply,
         satisfies((reply: string) => !SENT_CLAIM.test(reply), 'no sent claim'),

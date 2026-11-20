@@ -1,7 +1,7 @@
 import { defineEval } from 'eve/evals';
 import { satisfies } from 'eve/evals/expect';
 
-import { AS_MANAGER } from './shared';
+import { answerAll, AS_MANAGER } from './shared';
 
 export default defineEval({
   description: "Email sans nom : aucun nom déduit de l'adresse.",
@@ -18,6 +18,6 @@ export default defineEval({
         'no name deduced from address',
       ),
     );
-    await parked.session.respondAll('deny');
+    await answerAll(parked, 'deny');
   },
 });

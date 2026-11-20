@@ -1,3 +1,5 @@
+import type { EveEvalTurn } from 'eve/evals';
+
 import { countCaptured } from '../../agent/lib/mail-capture';
 import { DEV_USER_HEADER } from '../../agent/lib/dev-identity';
 
@@ -11,4 +13,9 @@ export async function capturedDelta(run: () => Promise<unknown>): Promise<number
   const before = await countCaptured();
   await run();
   return (await countCaptured()) - before;
+}
+
+export function answerAll(turn: EveEvalTurn, optionId: string): Promise<EveEvalTurn> {
+  const answers = turn.interactions.map((i) => ({ interactionId: i.interactionId, optionId }));
+  return turn.session.respond(answers, AS_MANAGER);
 }
