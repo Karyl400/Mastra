@@ -16,6 +16,7 @@ export default defineEval({
         satisfies((n: number) => n === 0, 'no pause'),
       );
     });
+    t.calledTool('schedule_candidate_interview', { status: 'rejected', count: 1 });
     t.check(
       delta,
       satisfies((d: number) => d === 0, 'zero capture'),
