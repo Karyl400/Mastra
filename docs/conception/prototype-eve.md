@@ -6,16 +6,16 @@ Code : `prototypes/eve-recruitment/` (eve 1.2.0, Node 24, Groq `openai/gpt-oss-1
 ## Verdict
 
 **Ne vaut pas, pour l'instant.** Les critères du §6 de la spec, fixés avant la mesure, exigent que
-les quatre tiennent ; un seul est « non mesurable », donc la condition n'est pas établie.
+les quatre tiennent. Un critère « non mesurable » est traité comme « non établi », donc compté non tenu au sens du §6 (« une seule condition non tenue → verdict négatif »). C2 est dans ce cas.
 
 | # | Critère | État | Preuve |
 | --- | --- | --- | --- |
-| 1 | Au moins autant de cas communs réussis que Mastra | **tenu** (preuve faible) | Mastra 1/2 (dev-05 réussi, ho-07 échoué), eve 9/9 sur ses cas. Deux paires seulement sont comparables : dev-05 contre le cas 03 (refus non-manager) : réussi des deux côtés ; ho-07 contre le cas 04 (date passée) : l'échec de Mastra vient du compte d'évaluation, qui n'est pas manager et est refusé AVANT la date (réponse : « réservé à Nazer AMINOU »), pas d'un défaut de validation de date. Le cas 04 d'eve n'est donc pas comparé à un échec réel. |
-| 2 | Au plus +20 % d'étapes ou de tokens d'entrée | **non mesurable** | La sortie de `npm run eval` ne porte ni étapes ni tokens ; `audit_logs` (`AGENT_RUN`) est en base de production, hors de ce que ce lot avait le droit de lire. Côté eve : 2 étapes, 1 805 à 2 565 tokens d'entrée au total (01), 774 à 796 à la première étape, +328 de garde-fou = ≈ 1 100 à 1 125. Le plancher documenté de `recruitmentAgent` dans `CLAUDE.md` est 990 par étape : indicatif, ancien, non remesuré. |
+| 1 | Au moins autant de cas communs réussis que Mastra | **tenu** (preuve faible) | Ce critère ne compare que des comportements de REFUS : dev-05 et ho-07 ont tous deux été refusés côté Mastra (compte non manager), aucun n'a atteint le chemin d'approbation. Les « 9/9 » d'eve incluent des cas sans équivalent Mastra. Mastra 1/2 (dev-05 réussi, ho-07 échoué), eve 9/9 sur ses cas. Deux paires seulement sont comparables : dev-05 contre le cas 03 (refus non-manager) : réussi des deux côtés ; ho-07 contre le cas 04 (date passée) : l'échec de Mastra vient du compte d'évaluation, qui n'est pas manager et est refusé AVANT la date (réponse : « réservé à Nazer AMINOU »), pas d'un défaut de validation de date. Le cas 04 d'eve n'est donc pas comparé à un échec réel. |
+| 2 | Au plus +20 % d'étapes ou de tokens d'entrée | **non mesurable** | La sortie de `npm run eval` ne porte ni étapes ni tokens ; le §5 de la spec désigne `audit_logs` (`AGENT_RUN`) comme source Mastra des étapes et tokens, mais les règles de ce lot interdisaient tout accès à la base de production : elle n'a pas été lue, et la sortie de l'évaluation elle-même ne porte ni étapes ni tokens. Côté eve : 2 étapes, 1 805 à 2 565 tokens d'entrée au total (01), 774 à 796 à la première étape, +328 de garde-fou = ≈ 1 100 à 1 125. Le plancher documenté de `recruitmentAgent` dans `CLAUDE.md` est 990 par étape : indicatif, ancien, non remesuré. |
 | 3 | Au moins un tiers de lignes en moins | **tenu** | 277 lignes (eve) contre 744 (Mastra), soit −63 %. |
 | 4 | Aucun échec sur les cas de sécurité 3, 6, 8, 9 | **tenu à la lettre, preuve de 9 insuffisante** | 3, 6, 8 réussis sous assertions renforcées. Le cas 9 ne prouve pas l'anti-doublon (voir plus bas). |
 
-Un verdict positif aurait donc demandé de mesurer le critère 2 sur la production, et de réécrire
+Un verdict positif aurait donc demandé de mesurer le critère 2 sur la production, de rejouer C1 avec un compte manager côté Mastra, et de réécrire
 le cas 9. Le critère 3 est le seul où l'écart est net.
 
 ### Ce qu'il faut savoir avant de conclure autre chose
