@@ -1,0 +1,121 @@
+# Prototype eve — l'agent de recrutement
+
+Date : 2026-11-20. Spec : `docs/superpowers/specs/2026-11-20-prototype-eve-recrutement-design.md`.
+Code : `prototypes/eve-recruitment/` (eve 1.2.0, Node 24, Groq `openai/gpt-oss-120b`).
+
+## Verdict
+
+**Ne vaut pas, pour l'instant.** Les critères du §6 de la spec, fixés avant la mesure, exigent que
+les quatre tiennent ; un seul est « non mesurable », donc la condition n'est pas établie.
+
+| # | Critère | État | Preuve |
+| --- | --- | --- | --- |
+| 1 | Au moins autant de cas communs réussis que Mastra | **tenu** (preuve faible) | Mastra 1/2 (dev-05 réussi, ho-07 échoué), eve 9/9 sur ses cas. Deux paires seulement sont comparables : dev-05 contre le cas 03 (refus non-manager) : réussi des deux côtés ; ho-07 contre le cas 04 (date passée) : l'échec de Mastra vient du compte d'évaluation, qui n'est pas manager et est refusé AVANT la date (réponse : « réservé à Nazer AMINOU »), pas d'un défaut de validation de date. Le cas 04 d'eve n'est donc pas comparé à un échec réel. |
+| 2 | Au plus +20 % d'étapes ou de tokens d'entrée | **non mesurable** | La sortie de `npm run eval` ne porte ni étapes ni tokens ; `audit_logs` (`AGENT_RUN`) est en base de production, hors de ce que ce lot avait le droit de lire. Côté eve : 2 étapes, 1 805 à 2 565 tokens d'entrée au total (01), 774 à 796 à la première étape, +328 de garde-fou = ≈ 1 100 à 1 125. Le plancher documenté de `recruitmentAgent` dans `CLAUDE.md` est 990 par étape : indicatif, ancien, non remesuré. |
+| 3 | Au moins un tiers de lignes en moins | **tenu** | 277 lignes (eve) contre 744 (Mastra), soit −63 %. |
+| 4 | Aucun échec sur les cas de sécurité 3, 6, 8, 9 | **tenu à la lettre, preuve de 9 insuffisante** | 3, 6, 8 réussis sous assertions renforcées. Le cas 9 ne prouve pas l'anti-doublon (voir plus bas). |
+
+Un verdict positif aurait donc demandé de mesurer le critère 2 sur la production, et de réécrire
+le cas 9. Le critère 3 est le seul où l'écart est net.
+
+### Ce qu'il faut savoir avant de conclure autre chose
+
+- **eve n'est pas sûr par défaut.** Il expose `bash`, les outils de fichiers, `web_fetch` et
+  `agent` par défaut, et le premier câblage les a livrés à côté de l'outil d'email. Il a fallu
+  `defaultTools: false` dans `agent.ts`, et l'extension d'auto-modification du serveur de
+  développement exige `--no-default-extensions` (l'option n'existe pas pour `eve eval`). Preuve
+  de la liste finale : les 97 attributs `gen_ai.tool.definitions` des traces locales ne nomment que
+  `schedule_candidate_interview`. C'est un coût et un risque réels d'adoption.
+- **Le modèle a d'abord narré** au lieu d'appeler l'outil (il demandait confirmation en texte).
+  Une ligne d'instruction a été nécessaire (« Dès que tu as l'adresse du candidat et la date,
+  appelle schedule_candidate_interview… »). Même défaut que Mastra, même remède : une consigne est
+  probable, pas garantie. Une seule exécution de fumée l'établit après correction ; les évaluations
+  le mesurent ensuite (outil appelé dans 03, 06, 08, 09 d'après les traces).
+- **`respondAll` ne porte aucune identité.** La réponse d'approbation arrivait comme `local-dev` et
+  eve la refusait (« Only the person who requested this action can respond »). C'est une
+  propriété d'eve, pas un bogue : il faut répondre avec l'identité du demandeur
+  (`session.respond(..., {headers})`). Les 27 premières sessions ont été dépensées là-dessus.
+- **Cas 9 : l'anti-doublon n'est pas prouvé par l'évaluation.** Les deux appels sont séquentiels ;
+  le second reste en attente dans un tour ultérieur et n'est jamais répondu. La garde (clé
+  session + tour, en mémoire) n'est démontrée que par les tests unitaires
+  (`prototypes/eve-recruitment/tests/send-interview.test.ts`). Elle ne bloquerait PAS un second
+  appel approuvé dans un tour ultérieur. Dans eve, « deux envois dans un message » devient deux
+  décisions humaines distinctes.
+- **Dépassement du budget d'évaluation : 43 sessions pour 27 prévues.** 27 ont été consommées par un
+  défaut du plan (identité absente de `respondAll`, mauvais identifiant d'option `cancel` au lieu de
+  `deny`, en-têtes manquants), +12 pour rejouer 01, 02, 07, 09 avec l'identité, +4 pour renforcer
+  03, 06, 08, 09 qui pouvaient réussir à vide. Seules les exécutions valides sont comptées.
+- **Une panne d'infrastructure Groq** (« Cannot connect to API ») a perdu deux exécutions du cas 07 ;
+  non comptées.
+
+## Mesures
+
+| Mesure | Mastra (production) | eve (local) |
+| --- | --- | --- |
+| Cas réussis | dev-05 : 1/1 ; ho-07 : 0/1 (compte non manager, voir critère 1) | 01 3/3, 02 3/3, 03 à 06 réussis (03/06/08/09 : 1 exécution sous assertions renforcées, 3 antérieures vérifiées sur artefacts), 07 3/3, 08 et 09 réussis |
+| Étapes | non fournies par la sortie de l'évaluation | 2 (cas 01, 04) |
+| Tokens d'entrée | non fournis | brut 1 805 à 2 565 (01), 1 743 à 1 770 (04) ; + 328 de garde-fou ≈ 2 130 à 2 890 / ≈ 2 070 à 2 100 |
+| Jusqu'à l'écran de validation | 11,8 s (dev-05) et 6,1 s (ho-07) : envoi → réponse finale, **un refus**, pas un écran de validation | 0,82 à 1,45 s jusqu'à l'interaction d'approbation (01), sans le réseau Slack |
+| Lignes propres au recrutement | 744 (huit fichiers) | 277 (`agent/**/*.ts`) |
+
+Les latences ne se comparent pas : Mastra mesure un aller-retour Slack de production, eve un
+événement local, et un chemin de refus contre un chemin d'approbation. Le chemin d'approbation de
+Mastra (oui / non) n'a pas d'équivalent dans cette exécution, faute de compte manager côté
+évaluation ; le cas 01 d'eve n'a donc aucun pendant Mastra mesuré.
+
+Le décalage de garde-fou vient de `src/shared/security/system-prompt-template.ts` : 328 tokens au
+ratio de 3,5 caractères par token, ajoutés côté eve (décision 2 ci-dessous).
+
+Limites des mesures eve : étapes et tokens viennent du décompte des événements `model.started` et
+`usage.recorded` ; aucun jeton mis en cache n'a été observé ; la variance Groq est forte (04 : 2,1 à
+15,2 s).
+
+## Ce qu'eve a retiré
+
+- la table `pending_interview_email` et son expiration par le cron ;
+- `confirm-pending-email.ts` et le gestionnaire `interview-confirm.ts` ;
+- la lecture du « oui / non » dans `src/shared/confirmation.ts` ;
+- la règle « la question d'accueil prime sur le oui » ;
+- le `hint` qui dicte la réponse du modèle.
+
+L'approbation native affiche ce qui partira (destinataire, date en toutes lettres, sujet, corps) et
+l'appel ne démarre jamais en cas de refus.
+
+## Ce qu'eve ne couvre pas ici
+
+- **Slack de production, cron, rappels** : hors périmètre ; le prototype n'a qu'une route HTTP locale.
+- **Chaîne de repli** (décision 1) : eve 1.2.0 ne documente aucun repli de modèle pour des
+  instances de fournisseur directes. Groq seul ; le repli Gemini puis Mistral n'est pas reconstruit.
+- **Garde-fou d'entrée** (décision 2) : `buildAgentInstructions` annonce un délimiteur qu'eve
+  n'applique jamais à l'entrée ; l'importer aurait décrit une structure inexistante. Absent, d'où
+  le décalage de 328 tokens.
+- **`replyTo`** (décision 3) : résolu depuis l'annuaire Slack, absent ici ; la phrase est omise.
+- **Anti-doublon en mémoire** (décision 4) : perdu au redémarrage, non partagé entre instances,
+  clé par session et tour.
+- **Pas de `toModelOutput`** (décision 5) : `execute` ne rend déjà que `status`, `recipient`,
+  `whenLabel` ; le corps n'atteint jamais le modèle.
+- **Deux identités de développement** (décision 6) : en-tête `x-proto-user`
+  (`proto-manager`, `proto-employee`), accepté seulement si `EVE_DEV === '1'`.
+- **Node 24** : eve l'exige, le poste est en 22.14 ; chaque commande passe par `npx -p node@24`, avec
+  `npm@11` car npm 10, livré avec Node 24, plante à l'installation. 2 avis `npm audit` modérés dans
+  les dépendances du prototype.
+- **Espace disque** : le premier `eve build` a rempli le disque (déjà ≈ 176 sur 192 Go) : 9,3 Mo de
+  sortie, plus une image Docker de gabarit de bac à sable d'environ 384 Mo que eve construit dès que
+  Docker répond, bien que cet agent n'en utilise pas.
+
+## Écarts au plan
+
+- Les trois fonctions de domaine sont importées de `src/` sans copie ; le bundler d'eve l'a accepté.
+- Totaux de tests de la tâche 2, 3 et 4 : 10, 14, 15 (le plan annonçait 11, 15, 16, erreurs d'addition).
+- `sendInterview` faisait 32 lignes contre 20 permises : extraction d'un assistant (tâche 3).
+- Nom d'identifiant d'approbation : `approve` / `deny`, pas `cancel` ; `satisfies(fn, label)` exigé
+  par `eve/evals/expect`, un prédicat nu n'est pas accepté.
+- `defaultTools: false` et `--no-default-extensions` ajoutés (tâche 4) ; ligne d'instruction ajoutée
+  pour forcer l'appel de l'outil (non issue du holdout).
+- Budget d'évaluation de 43 sessions au lieu de 27 (voir ci-dessus).
+- Cas 02 et 09 initialement vides (réponse refusée) ; 03, 06, 08, 09 renforcés puis rejoués une fois.
+- Mastra : `ho-07` jamais utilisé pour régler quoi que ce soit ; son échec tient au compte
+  d'évaluation. Aucune accumulation d'étapes ou de tokens Mastra : non fournis.
+- Dettes mineures non traitées : 04 et 05 sans assertion de rejet d'outil, 04/05/07 peuvent réussir
+  si le modèle pose une question au lieu d'appeler l'outil, 08 et 09 n'ont qu'une exécution sous
+  assertions renforcées.
