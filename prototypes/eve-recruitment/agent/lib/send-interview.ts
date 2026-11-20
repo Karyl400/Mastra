@@ -2,7 +2,10 @@ import {
   buildInterviewEmail,
   checkInterviewLocation,
 } from '../../../../src/features/recruitment/domain/services/interview-email';
-import { parseInterviewSchedule } from '../../../../src/features/recruitment/domain/value-objects/interview-schedule';
+import {
+  parseInterviewSchedule,
+  type InterviewSchedule,
+} from '../../../../src/features/recruitment/domain/value-objects/interview-schedule';
 import type { InterviewInput } from './interview-input';
 import { captureEmail } from './mail-capture';
 import { ALREADY_SENT_HINT, REFUSALS } from './refusals';
@@ -12,35 +15,41 @@ export type InterviewOutcome =
   | { status: 'sent'; recipient: string; whenLabel: string }
   | { status: 'refused'; reason: string; hint: string };
 
+type PreSend = { ok: true; schedule: InterviewSchedule } | { ok: false; outcome: InterviewOutcome };
+
+function checkBeforeSend(input: InterviewInput, now: Date): PreSend {
+  const parsed = parseInterviewSchedule(input.startsAt, now);
+  if (!parsed.ok) {
+    const reason = parsed.reason;
+    return { ok: false, outcome: { status: 'refused', reason, hint: REFUSALS[reason] } };
+  }
+  if (!checkInterviewLocation(input.location).ok) {
+    const reason = 'link_domain_not_allowed';
+    return { ok: false, outcome: { status: 'refused', reason, hint: REFUSALS[reason] } };
+  }
+  return { ok: true, schedule: parsed.schedule };
+}
+
+async function deliver(
+  input: InterviewInput,
+  schedule: InterviewSchedule,
+  now: Date,
+): Promise<InterviewOutcome> {
+  const { candidateName, position, location } = input;
+  const email = buildInterviewEmail({ candidateName, schedule, position, location });
+  await captureEmail({ to: input.candidateEmail, ...email, capturedAt: now.toISOString() });
+  return { status: 'sent', recipient: input.candidateEmail, whenLabel: schedule.humanReadable };
+}
+
 export async function sendInterview(
   input: InterviewInput,
   run: { sessionId: string; turnId: string },
   now: Date = new Date(),
 ): Promise<InterviewOutcome> {
-  const parsed = parseInterviewSchedule(input.startsAt, now);
-  if (!parsed.ok)
-    return { status: 'refused', reason: parsed.reason, hint: REFUSALS[parsed.reason] };
-  if (!checkInterviewLocation(input.location).ok) {
-    return {
-      status: 'refused',
-      reason: 'link_domain_not_allowed',
-      hint: REFUSALS.link_domain_not_allowed,
-    };
-  }
+  const checked = checkBeforeSend(input, now);
+  if (!checked.ok) return checked.outcome;
   if (!claimRun(runKey(run.sessionId, run.turnId))) {
     return { status: 'refused', reason: 'already_sent', hint: ALREADY_SENT_HINT };
   }
-  const { candidateName, position, location } = input;
-  const email = buildInterviewEmail({
-    candidateName,
-    schedule: parsed.schedule,
-    position,
-    location,
-  });
-  await captureEmail({ to: input.candidateEmail, ...email, capturedAt: now.toISOString() });
-  return {
-    status: 'sent',
-    recipient: input.candidateEmail,
-    whenLabel: parsed.schedule.humanReadable,
-  };
+  return deliver(input, checked.schedule, now);
 }
