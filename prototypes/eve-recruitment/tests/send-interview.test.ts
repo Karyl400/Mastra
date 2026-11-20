@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, readdir } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -24,7 +24,7 @@ beforeEach(async () => {
 
 describe("exécution après accord : capturer une fois, ne rien renvoyer au modèle d'inutile", () => {
   it('capture un email rendu par le gabarit et ne rend pas le corps', async () => {
-    const out = await sendInterview(INPUT, { sessionId: 's1', turnId: 't1' }, NOW);
+    const out = await sendInterview(INPUT, { sessionId: 's1', callId: 'c1' }, NOW);
     expect(out).toEqual({
       status: 'sent',
       recipient: INPUT.candidateEmail,
@@ -36,16 +36,42 @@ describe("exécution après accord : capturer une fois, ne rien renvoyer au mod�
     expect(mail.body).toContain('designer');
   });
 
-  it('ne capture pas deux fois dans le même tour', async () => {
-    await sendInterview(INPUT, { sessionId: 's1', turnId: 't1' }, NOW);
-    const second = await sendInterview(INPUT, { sessionId: 's1', turnId: 't1' }, NOW);
+  it('ne capture pas deux fois pour le même appel', async () => {
+    await sendInterview(INPUT, { sessionId: 's1', callId: 'c1' }, NOW);
+    const second = await sendInterview(INPUT, { sessionId: 's1', callId: 'c1' }, NOW);
     expect(second).toMatchObject({ status: 'refused', reason: 'already_sent' });
     expect(await countCaptured(dir)).toBe(1);
   });
 
+  it('deux appels distincts dans la même session capturent deux fois', async () => {
+    await sendInterview(INPUT, { sessionId: 's1', callId: 'c1' }, NOW);
+    const second = await sendInterview(INPUT, { sessionId: 's1', callId: 'c2' }, NOW);
+    expect(second).toMatchObject({ status: 'sent' });
+    expect(await countCaptured(dir)).toBe(2);
+  });
+
+  it('un refus ne consomme pas la clé', async () => {
+    const late = new Date('2026-11-27T10:00:00Z');
+    const refused = await sendInterview(INPUT, { sessionId: 's3', callId: 'c1' }, late);
+    expect(refused).toMatchObject({ status: 'refused', reason: 'date_in_past' });
+    const retry = await sendInterview(INPUT, { sessionId: 's3', callId: 'c1' }, NOW);
+    expect(retry).toMatchObject({ status: 'sent' });
+    expect(await countCaptured(dir)).toBe(1);
+  });
+
+  it('un échec de capture libère la clé', async () => {
+    const file = join(dir, 'regular-file');
+    await writeFile(file, 'x');
+    process.env.PROTOTYPE_CAPTURE_DIR = join(file, 'sub');
+    await expect(sendInterview(INPUT, { sessionId: 's4', callId: 'c1' }, NOW)).rejects.toThrow();
+    process.env.PROTOTYPE_CAPTURE_DIR = dir;
+    const retry = await sendInterview(INPUT, { sessionId: 's4', callId: 'c1' }, NOW);
+    expect(retry).toMatchObject({ status: 'sent' });
+  });
+
   it("revérifie la date à l'exécution (accord arrivé trop tard)", async () => {
     const late = new Date('2026-11-27T10:00:00Z');
-    const out = await sendInterview(INPUT, { sessionId: 's2', turnId: 't1' }, late);
+    const out = await sendInterview(INPUT, { sessionId: 's2', callId: 'c1' }, late);
     expect(out).toMatchObject({ status: 'refused', reason: 'date_in_past' });
     expect(await countCaptured(dir)).toBe(0);
   });

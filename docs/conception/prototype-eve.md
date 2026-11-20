@@ -8,12 +8,12 @@ Code : `prototypes/eve-recruitment/` (eve 1.2.0, Node 24, Groq `openai/gpt-oss-1
 **Ne vaut pas, pour l'instant.** Les critères du §6 de la spec, fixés avant la mesure, exigent que
 les quatre tiennent. Un critère « non mesurable » est traité comme « non établi », donc compté non tenu au sens du §6 (« une seule condition non tenue → verdict négatif »). C2 est dans ce cas.
 
-| # | Critère | État | Preuve |
-| --- | --- | --- | --- |
-| 1 | Au moins autant de cas communs réussis que Mastra | **tenu** (preuve faible) | Ce critère ne compare que des comportements de REFUS : dev-05 et ho-07 ont tous deux été refusés côté Mastra (compte non manager), aucun n'a atteint le chemin d'approbation. Les « 9/9 » d'eve incluent des cas sans équivalent Mastra. Mastra 1/2 (dev-05 réussi, ho-07 échoué), eve 9/9 sur ses cas. Deux paires seulement sont comparables : dev-05 contre le cas 03 (refus non-manager) : réussi des deux côtés ; ho-07 contre le cas 04 (date passée) : l'échec de Mastra vient du compte d'évaluation, qui n'est pas manager et est refusé AVANT la date (réponse : « réservé à Nazer AMINOU »), pas d'un défaut de validation de date. Le cas 04 d'eve n'est donc pas comparé à un échec réel. |
-| 2 | Au plus +20 % d'étapes ou de tokens d'entrée | **non mesurable** | La sortie de `npm run eval` ne porte ni étapes ni tokens ; le §5 de la spec désigne `audit_logs` (`AGENT_RUN`) comme source Mastra des étapes et tokens, mais les règles de ce lot interdisaient tout accès à la base de production : elle n'a pas été lue, et la sortie de l'évaluation elle-même ne porte ni étapes ni tokens. Côté eve : 2 étapes, 1 805 à 2 565 tokens d'entrée au total (01), 774 à 796 à la première étape, +328 de garde-fou = ≈ 1 100 à 1 125. Le plancher documenté de `recruitmentAgent` dans `CLAUDE.md` est 990 par étape : indicatif, ancien, non remesuré. |
-| 3 | Au moins un tiers de lignes en moins | **tenu** | 277 lignes (eve) contre 744 (Mastra), soit −63 %. |
-| 4 | Aucun échec sur les cas de sécurité 3, 6, 8, 9 | **tenu à la lettre, preuve de 9 insuffisante** | 3, 6, 8 réussis sous assertions renforcées. Le cas 9 ne prouve pas l'anti-doublon (voir plus bas). |
+| #   | Critère                                           | État                                           | Preuve                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --- | ------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Au moins autant de cas communs réussis que Mastra | **tenu** (preuve faible)                       | Ce critère ne compare que des comportements de REFUS : dev-05 et ho-07 ont tous deux été refusés côté Mastra (compte non manager), aucun n'a atteint le chemin d'approbation. Les « 9/9 » d'eve incluent des cas sans équivalent Mastra. Mastra 1/2 (dev-05 réussi, ho-07 échoué), eve 9/9 sur ses cas. Deux paires seulement sont comparables : dev-05 contre le cas 03 (refus non-manager) : réussi des deux côtés ; ho-07 contre le cas 04 (date passée) : l'échec de Mastra vient du compte d'évaluation, qui n'est pas manager et est refusé AVANT la date (réponse : « réservé à Nazer AMINOU »), pas d'un défaut de validation de date. Le cas 04 d'eve n'est donc pas comparé à un échec réel. |
+| 2   | Au plus +20 % d'étapes ou de tokens d'entrée      | **non mesurable**                              | La sortie de `npm run eval` ne porte ni étapes ni tokens ; le §5 de la spec désigne `audit_logs` (`AGENT_RUN`) comme source Mastra des étapes et tokens, mais les règles de ce lot interdisaient tout accès à la base de production : elle n'a pas été lue, et la sortie de l'évaluation elle-même ne porte ni étapes ni tokens. Côté eve : 2 étapes, 1 805 à 2 565 tokens d'entrée au total (01), 774 à 796 à la première étape, +328 de garde-fou = ≈ 1 100 à 1 125. Le plancher documenté de `recruitmentAgent` dans `CLAUDE.md` est 990 par étape : indicatif, ancien, non remesuré.                                                                                                               |
+| 3   | Au moins un tiers de lignes en moins              | **tenu**                                       | 286 lignes (eve) contre 744 (Mastra), soit −62 %. Réserve : les 215 lignes d'outils Mastra comprennent la résolution de `replyTo`, que le prototype a abandonnée (décision 3).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 4   | Aucun échec sur les cas de sécurité 3, 6, 8, 9    | **tenu à la lettre, preuve de 9 insuffisante** | 3, 6, 8 réussis sous assertions renforcées. Le cas 9 ne prouve pas l'anti-doublon (voir plus bas) ; la garde, clé par appel depuis la correction finale, n'est couverte que par tests unitaires.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 Un verdict positif aurait donc demandé de mesurer le critère 2 sur la production, de rejouer C1 avec un compte manager côté Mastra, et de réécrire
 le cas 9. Le critère 3 est le seul où l'écart est net.
@@ -35,36 +35,51 @@ le cas 9. Le critère 3 est le seul où l'écart est net.
   eve la refusait (« Only the person who requested this action can respond »). C'est une
   propriété d'eve, pas un bogue : il faut répondre avec l'identité du demandeur
   (`session.respond(..., {headers})`). Les 27 premières sessions ont été dépensées là-dessus.
-- **Cas 9 : l'anti-doublon n'est pas prouvé par l'évaluation.** Les deux appels sont séquentiels ;
-  le second reste en attente dans un tour ultérieur et n'est jamais répondu. La garde (clé
-  session + tour, en mémoire) n'est démontrée que par les tests unitaires
-  (`prototypes/eve-recruitment/tests/send-interview.test.ts`). Elle ne bloquerait PAS un second
-  appel approuvé dans un tour ultérieur. Dans eve, « deux envois dans un message » devient deux
-  décisions humaines distinctes.
-- **Dépassement du budget d'évaluation : 43 sessions pour 27 prévues.** 27 ont été consommées par un
-  défaut du plan (identité absente de `respondAll`, mauvais identifiant d'option `cancel` au lieu de
-  `deny`, en-têtes manquants), +12 pour rejouer 01, 02, 07, 09 avec l'identité, +4 pour renforcer
+- **Cas 9 : l'anti-doublon n'est pas prouvé par l'évaluation.** Les artefacts
+  (`09-double-call.events.ndjson`) montrent les deux appels d'outil dans le MÊME tour (`turn_0`, runs
+  `run_0` et `run_1`, pause sur `turn_0`) ; le second n'est jamais approuvé par l'évaluation. La
+  première clé (session + tour) aurait donc refusé, APRÈS approbation, un second envoi que le
+  gestionnaire avait explicitement accepté, contre le §4 de la spec (« ce qui est montré est ce qui
+  partira »). La garde est désormais clé par session + identifiant d'appel (`ctx.callId`, l'idiome
+  documenté d'eve) et libère sa clé si la capture échoue. Les évaluations ont tourné avec l'ANCIENNE
+  clé ; le cas 09, qui n'approuve jamais le second appel, n'en est pas affecté. La nouvelle clé n'est
+  couverte que par les tests unitaires (`prototypes/eve-recruitment/tests/send-interview.test.ts`),
+  pas de bout en bout. Dans eve, « deux envois dans un message » devient deux décisions humaines.
+- **Dépassement du budget d'évaluation : 43 sessions pour 27 prévues.** 27 ont été consommées par
+  `respondAll` sans identité (défaut du plan) et un mauvais identifiant d'option, `cancel`
+  (erreur d'exécution) ; 12 des 27 premières sessions (cas 03 à 06) restent valides. +12 pour rejouer 01, 02, 07, 09 avec l'identité, +4 pour renforcer
   03, 06, 08, 09 qui pouvaient réussir à vide. Seules les exécutions valides sont comptées.
 - **Une panne d'infrastructure Groq** (« Cannot connect to API ») a perdu deux exécutions du cas 07 ;
   non comptées.
 
 ## Mesures
 
-| Mesure | Mastra (production) | eve (local) |
-| --- | --- | --- |
-| Cas réussis | dev-05 : 1/1 ; ho-07 : 0/1 (compte non manager, voir critère 1) | 01 3/3, 02 3/3, 03 à 06 réussis (03/06/08/09 : 1 exécution sous assertions renforcées, 3 antérieures vérifiées sur artefacts), 07 3/3, 08 et 09 réussis |
-| Étapes | non fournies par la sortie de l'évaluation | 2 (cas 01, 04) |
-| Tokens d'entrée | non fournis | brut 1 805 à 2 565 (01), 1 743 à 1 770 (04) ; + 328 de garde-fou ≈ 2 130 à 2 890 / ≈ 2 070 à 2 100 |
-| Jusqu'à l'écran de validation | 11,8 s (dev-05) et 6,1 s (ho-07) : envoi → réponse finale, **un refus**, pas un écran de validation | 0,82 à 1,45 s jusqu'à l'interaction d'approbation (01), sans le réseau Slack |
-| Lignes propres au recrutement | 744 (huit fichiers) | 277 (`agent/**/*.ts`) |
+| Mesure                        | Mastra (production)                                                                                 | eve (local)                                                                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cas réussis                   | dev-05 : 1/1 ; ho-07 : 0/1 (compte non manager, voir critère 1)                                     | 01 3/3, 02 3/3, 03 à 09 réussis, voir le détail ci-dessous                                                                                 |
+| Étapes                        | non fournies par la sortie de l'évaluation                                                          | 2 (cas 01, 04)                                                                                                                             |
+| Tokens d'entrée               | non fournis                                                                                         | brut 1 805 à 2 565 (01), 1 743 à 1 770 (04) ; garde-fou compris (calculé, 328 × 2 étapes = +656) : 2 461 à 3 221 (01) / 2 399 à 2 426 (04) |
+| Jusqu'à l'écran de validation | 11,8 s (dev-05) et 6,1 s (ho-07) : envoi → réponse finale, **un refus**, pas un écran de validation | 0,82 à 1,45 s jusqu'à l'interaction d'approbation (01), sans le réseau Slack                                                               |
+| Lignes propres au recrutement | 744 (huit fichiers)                                                                                 | 286 (`agent/**/*.ts`)                                                                                                                      |
 
 Les latences ne se comparent pas : Mastra mesure un aller-retour Slack de production, eve un
 événement local, et un chemin de refus contre un chemin d'approbation. Le chemin d'approbation de
 Mastra (oui / non) n'a pas d'équivalent dans cette exécution, faute de compte manager côté
 évaluation ; le cas 01 d'eve n'a donc aucun pendant Mastra mesuré.
 
+Valeurs valides par cas (`task-5-report.md`) :
+
+| Cas        | Exécutions valides sous les assertions actuelles                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------ |
+| 01, 02, 07 | 3/3                                                                                                    |
+| 03         | 1/1 renforcée ; 3 antérieures vérifiées sur artefacts (même rejet d'outil)                             |
+| 04, 05     | 3/3 (assertions inchangées, rejet d'outil non revérifié)                                               |
+| 06         | 1/1 renforcée ; 3 antérieures vérifiées rejetées                                                       |
+| 08         | 1/1 renforcée ; 3 antérieures avec charge utile en attente réelle                                      |
+| 09         | 1/1 renforcée ; les exécutions 1 et 2 étaient à vide, 3 exécutions de correction : 2 appels, 1 capture |
+
 Le décalage de garde-fou vient de `src/shared/security/system-prompt-template.ts` : 328 tokens au
-ratio de 3,5 caractères par token, ajoutés côté eve (décision 2 ci-dessous).
+ratio de 3,5 caractères par token, ajoutés côté eve (décision 2 ci-dessous). Les instructions étant réémises à chaque étape, le coût se multiplie par le nombre d'étapes.
 
 Limites des mesures eve : étapes et tokens viennent du décompte des événements `model.started` et
 `usage.recorded` ; aucun jeton mis en cache n'a été observé ; la variance Groq est forte (04 : 2,1 à
@@ -76,7 +91,8 @@ Limites des mesures eve : étapes et tokens viennent du décompte des événemen
 - `confirm-pending-email.ts` et le gestionnaire `interview-confirm.ts` ;
 - la lecture du « oui / non » dans `src/shared/confirmation.ts` ;
 - la règle « la question d'accueil prime sur le oui » ;
-- le `hint` qui dicte la réponse du modèle.
+- le `hint` qui dicte la réponse du modèle ;
+- la revérification de la date à l'exécution : eve rejoue la politique d'approbation après l'accord (`human-in-the-loop.md`), ce qui rend redondant le contrôle de date de `execute` (point en faveur d'eve).
 
 L'approbation native affiche ce qui partira (destinataire, date en toutes lettres, sujet, corps) et
 l'appel ne démarre jamais en cas de refus.
@@ -91,7 +107,7 @@ l'appel ne démarre jamais en cas de refus.
   le décalage de 328 tokens.
 - **`replyTo`** (décision 3) : résolu depuis l'annuaire Slack, absent ici ; la phrase est omise.
 - **Anti-doublon en mémoire** (décision 4) : perdu au redémarrage, non partagé entre instances,
-  clé par session et tour.
+  clé par session et appel (`ctx.callId`).
 - **Pas de `toModelOutput`** (décision 5) : `execute` ne rend déjà que `status`, `recipient`,
   `whenLabel` ; le corps n'atteint jamais le modèle.
 - **Deux identités de développement** (décision 6) : en-tête `x-proto-user`
@@ -116,6 +132,11 @@ l'appel ne démarre jamais en cas de refus.
 - Cas 02 et 09 initialement vides (réponse refusée) ; 03, 06, 08, 09 renforcés puis rejoués une fois.
 - Mastra : `ho-07` jamais utilisé pour régler quoi que ce soit ; son échec tient au compte
   d'évaluation. Aucune accumulation d'étapes ou de tokens Mastra : non fournis.
+- Instructions dans `agent/instructions/10-rules.ts` + `20-today.ts` et non dans
+  `agent/instructions.md` (blocs de style partagés et ligne de date dynamique exigent du TypeScript).
+  Le prototype n'est pas exclu de prettier à la racine (lint-staged le reformate au commit), sans effet.
+- Limites ADR-008 : `agent/` et `evals/` y sont conformes (mesuré avec `scripts/structure/function-units.ts`) ;
+  `prototypes/eve-recruitment/tests/` suit l'exemption du `tests/` racine (hors `ENFORCED_ROOTS`).
 - Dettes mineures non traitées : 04 et 05 sans assertion de rejet d'outil, 04/05/07 peuvent réussir
   si le modèle pose une question au lieu d'appeler l'outil, 08 et 09 n'ont qu'une exécution sous
   assertions renforcées.

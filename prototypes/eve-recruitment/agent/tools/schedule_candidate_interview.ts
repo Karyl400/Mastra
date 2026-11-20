@@ -10,6 +10,5 @@ export default defineTool({
     "Envoie l'email d'invitation à un entretien pour un candidat externe. Le demandeur voit l'email complet et doit l'approuver avant tout envoi.",
   inputSchema: interviewInput,
   approval: { request: interviewApprovalPolicy, prompt: approvalPrompt },
-  execute: (input, ctx) =>
-    sendInterview(input, { sessionId: ctx.session.id, turnId: ctx.session.turn.id }),
+  execute: (input, ctx) => sendInterview(input, { sessionId: ctx.session.id, callId: ctx.callId }),
 });

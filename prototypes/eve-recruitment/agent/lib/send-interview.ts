@@ -9,7 +9,7 @@ import {
 import type { InterviewInput } from './interview-input';
 import { captureEmail } from './mail-capture';
 import { ALREADY_SENT_HINT, REFUSALS } from './refusals';
-import { claimRun, runKey } from './run-guard';
+import { claimRun, releaseRun, runKey } from './run-guard';
 
 export type InterviewOutcome =
   | { status: 'sent'; recipient: string; whenLabel: string }
@@ -43,13 +43,19 @@ async function deliver(
 
 export async function sendInterview(
   input: InterviewInput,
-  run: { sessionId: string; turnId: string },
+  run: { sessionId: string; callId: string },
   now: Date = new Date(),
 ): Promise<InterviewOutcome> {
   const checked = checkBeforeSend(input, now);
   if (!checked.ok) return checked.outcome;
-  if (!claimRun(runKey(run.sessionId, run.turnId))) {
+  const key = runKey(run.sessionId, run.callId);
+  if (!claimRun(key)) {
     return { status: 'refused', reason: 'already_sent', hint: ALREADY_SENT_HINT };
   }
-  return deliver(input, checked.schedule, now);
+  try {
+    return await deliver(input, checked.schedule, now);
+  } catch (error) {
+    releaseRun(key);
+    throw error;
+  }
 }
