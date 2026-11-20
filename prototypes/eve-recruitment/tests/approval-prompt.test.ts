@@ -16,5 +16,13 @@ describe('ce que voit la personne qui approuve est ce qui partira', () => {
     expect(text).toContain('marie.test@exemple.com');
     expect(text).toMatch(/\d{4} à \d{2}:\d{2} \(UTC[+-]\d{2}:\d{2}\)/);
     expect(text).toContain('designer');
+    expect(text).toContain('Objet :');
+  });
+
+  it('annonce un refus quand la date est illisible', () => {
+    const text = approvalPrompt({
+      input: { candidateEmail: 'marie.test@exemple.com', startsAt: 'pas une date' },
+    });
+    expect(text).toContain('date non valide');
   });
 });

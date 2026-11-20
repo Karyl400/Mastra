@@ -5,7 +5,7 @@ import type { InterviewInput } from './interview-input';
 export function approvalPrompt({ input }: { input: InterviewInput }): string {
   const parsed = parseInterviewSchedule(input.startsAt, new Date());
   if (!parsed.ok)
-    return `Invitation à ${input.candidateEmail} : date non valide, refuse cet envoi.`;
+    return `Invitation à ${input.candidateEmail} : date non valide, cet envoi sera refusé.`;
   const { candidateName, position, location } = input;
   const email = buildInterviewEmail({
     candidateName,
