@@ -18,6 +18,7 @@ export default defineConfig([
   {
     ignores: [
       'tests/**',
+      'prototypes/**',
       'dist/**',
       '.mastra/**',
       'drizzle/**',
