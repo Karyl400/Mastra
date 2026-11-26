@@ -3,3 +3,4 @@
 .captured
 node_modules
 bench
+.env*

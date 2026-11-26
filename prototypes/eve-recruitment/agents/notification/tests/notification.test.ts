@@ -111,7 +111,7 @@ describe('exécution (sorties capturées, rien ne part)', () => {
 
   it('capture un email et ne le renvoie pas pour le même appel', async () => {
     const input = { recipientEmail: bola.email, subject: 'Bonjour', body: 'Texte' };
-    const run = { sessionId: 's1', callId: 'c1' };
+    const run = { sessionId: 's1', callId: 'c1', principalId: MANAGER };
     expect((await sendNotice(input, run)).status).toBe('sent');
     expect((await sendNotice(input, run)).status).toBe('refused');
     expect(readdirSync(dir).filter((f) => f.startsWith('email'))).toHaveLength(1);
@@ -123,7 +123,7 @@ describe('exécution (sorties capturées, rien ne part)', () => {
       subject: 'Objet',
       body: 'Texte [SECURITY_BLOCK] suite',
     };
-    await sendNotice(input, { sessionId: 's2', callId: 'c2' });
+    await sendNotice(input, { sessionId: 's2', callId: 'c2', principalId: MANAGER });
     const file = readdirSync(dir).find((f) => f.startsWith('email'))!;
     expect(readFileSync(join(dir, file), 'utf8')).not.toContain('SECURITY_BLOCK');
   });
@@ -140,8 +140,17 @@ describe('exécution (sorties capturées, rien ne part)', () => {
   it("rend l'historique sans jamais exposer le corps", async () => {
     await sendNotice(
       { recipientEmail: bola.email, subject: 'Suivi', body: 'Corps secret' },
-      { sessionId: 's3', callId: 'c3' },
+      { sessionId: 's3', callId: 'c3', principalId: MANAGER },
     );
     expect(JSON.stringify(historyFor(bola.id))).not.toContain('Corps secret');
+  });
+});
+
+describe("recontrôle du demandeur à l'exécution", () => {
+  it("refuse l'envoi d'un employé vers un collègue, même si l'accord a été donné", async () => {
+    resetRunGuard();
+    const input = { recipientEmail: ada.email, subject: 'Objet', body: 'Texte' };
+    const out = await sendNotice(input, { sessionId: 'sr', callId: 'cr', principalId: EMPLOYEE });
+    expect(out.status).toBe('refused');
   });
 });

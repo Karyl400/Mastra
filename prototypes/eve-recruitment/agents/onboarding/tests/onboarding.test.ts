@@ -133,7 +133,21 @@ describe('exécution (sorties capturées, rien ne part)', () => {
   });
 
   it('invite et capture', async () => {
-    expect((await inviteTo({ channel: 'engineering', email: bola.email })).status).toBe('invited');
+    expect((await inviteTo({ channel: 'engineering', email: bola.email }, MANAGER)).status).toBe(
+      'invited',
+    );
     expect(readdirSync(dir).some((f) => f.startsWith('invite'))).toBe(true);
+  });
+});
+
+describe("recontrôle du demandeur à l'exécution", () => {
+  it("refuse un changement de statut d'un employé sur un collègue", () => {
+    expect(applyStatus({ email: ada.email, status: 'completed' }, EMPLOYEE).status).toBe('refused');
+  });
+
+  it('refuse une invitation demandée par un employé', async () => {
+    expect((await inviteTo({ channel: 'engineering', email: bola.email }, EMPLOYEE)).status).toBe(
+      'refused',
+    );
   });
 });

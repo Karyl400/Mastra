@@ -69,3 +69,18 @@ describe('tokenIdentity', () => {
     expect(await weak(request(sign('proto-manager', 'court')))).toBeNull();
   });
 });
+
+describe('durée de vie du jeton', () => {
+  const auth = tokenIdentity({ PROTOTYPE_JWT_SECRET: SECRET });
+
+  it('refuse un jeton sans expiration', async () => {
+    const header = b64({ alg: 'HS256', typ: 'JWT' });
+    const payload = b64({ iss: TOKEN_ISSUER, aud: TOKEN_AUDIENCE, sub: 'proto-manager' });
+    const signature = createHmac('sha256', SECRET).update(`${header}.${payload}`).digest();
+    expect(await auth(request(`${header}.${payload}.${b64(signature)}`))).toBeNull();
+  });
+
+  it('refuse un jeton valable plus d’une heure', async () => {
+    expect(await auth(request(sign('proto-manager', SECRET, 7200)))).toBeNull();
+  });
+});

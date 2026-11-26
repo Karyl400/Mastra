@@ -21,3 +21,13 @@ describe('identité de test, réservée au serveur de développement', () => {
     expect(await devIdentity({ EVE_DEV: '1' })(request('someone-else'))).toBeNull();
   });
 });
+
+describe('devIdentity sur Vercel', () => {
+  it("refuse l'en-tête même si EVE_DEV est posé par erreur", () => {
+    const auth = devIdentity({ EVE_DEV: '1', VERCEL: '1', VERCEL_ENV: 'production' });
+    const request = new Request('https://x.test', {
+      headers: { [DEV_USER_HEADER]: 'proto-manager' },
+    });
+    expect(auth(request)).toBeNull();
+  });
+});

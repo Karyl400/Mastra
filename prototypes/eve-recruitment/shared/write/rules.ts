@@ -29,7 +29,10 @@ export function actOnEmail(principalId: string | undefined, email: string | unde
   const requester = requesterFor(principalId);
   if (!requester) return { ok: false as const, status: denied(DENIED.noRequester) };
   const target = email ? lookupByEmail(email) : requester;
-  if (!target) return { ok: false as const, status: denied(DENIED.unknownPerson) };
+  if (!target) {
+    const reason = isManagerPerson(requester) ? DENIED.unknownPerson : DENIED.forbidden;
+    return { ok: false as const, status: denied(reason) };
+  }
   if (!mayAct(requester, target)) return { ok: false as const, status: denied(DENIED.forbidden) };
   return { ok: true as const, requester, target };
 }

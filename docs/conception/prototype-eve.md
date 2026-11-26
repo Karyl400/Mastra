@@ -3,7 +3,7 @@
 Date : 2026-11-20. Spec : `docs/superpowers/specs/2026-11-20-prototype-eve-recrutement-design.md`.
 Code : `prototypes/eve-recruitment/` (eve 1.2.0, Node 24, Groq `openai/gpt-oss-120b`).
 
-**Mise à jour du 2026-11-26** : le prototype couvre maintenant les quatre agents de Marcel, est déployé sur un projet Vercel séparé, et un routage par embeddings est mesuré. Voir la dernière section ; le verdict ci-dessous (critères du recrutement seul) n'est pas modifié.
+**Mise à jour du 2026-11-26** : le prototype couvre maintenant les quatre agents de Marcel, est déployé sur un projet Vercel séparé, un routage par embeddings est mesuré, et quatre audits en lecture seule ont été menés puis en partie traités. Voir la dernière section ; le verdict ci-dessous (critères du recrutement seul) n'est pas modifié.
 
 ## Verdict
 
@@ -147,7 +147,7 @@ l'appel ne démarre jamais en cas de refus.
 
 ### Portée réelle
 
-Le prototype est un espace de travail eve à quatre agents (`agents/recruitment`, `knowledge`, `notification`, `onboarding`), 71 tests, vérification de types propre. **Les trois nouveaux agents tournent sur des données fictives** (5 personnes, 3 canaux, en mémoire) : aucun d'eux ne touche la base, Slack ni un transport réel. Tout envoi est capturé dans un fichier.
+Le prototype est un espace de travail eve à quatre agents (`agents/recruitment`, `knowledge`, `notification`, `onboarding`), 88 tests, vérification de types propre. **Les trois nouveaux agents tournent sur des données fictives** (5 personnes, 3 canaux, en mémoire) : aucun d'eux ne touche la base, Slack ni un transport réel. Tout envoi est capturé dans un fichier.
 
 | Agent | Outil | Statut |
 | --- | --- | --- |
@@ -193,3 +193,19 @@ Critères et jeux de test écrits et committés **avant** toute mesure (`bench/r
 Les trois critères tiennent : +21,6 points (13 cas) contre 5 exigés, aucune régression sur les 10 cas « doit router », messages de suite à égalité. Latence d'un appel : médiane 507 ms (seuil 800). Les quatre erreurs de l'hybride confondent le sujet d'une phrase avec son intention (« Qu'a écrit Ada sur le recrutement ? » part au recrutement).
 
 Réserves : un seul auteur pour les phrases (biais possible), jeux de développement et de test de même nature, 60 cas seulement, aucun message réel de production. Quota : la clé refuse (429) au-delà d'environ 100 textes par minute. **Le routeur n'est branché à rien** : il vit dans `bench/routing/` et le handler Slack de Marcel n'a pas été touché ; le texte du message part chez Google, il devrait donc s'exécuter après les court-circuits de détresse et d'effacement.
+
+### Audits du 2026-11-26 (quatre relectures en lecture seule : sécurité, architecture, bonnes pratiques eve, routage)
+
+**Corrigé dans le prototype** (tests ajoutés pour chacun) : refus d'écriture identique pour une adresse inconnue et pour un collègue (plus d'oracle d'existence) ; écran d'accord qui montre le texte déjà assaini ; contrôle du demandeur refait dans chaque `execute` (un accord ne suffit plus) ; jeton refusé sans expiration ou valable plus d'une heure ; une seule source pour « qui est manager » ; garde du lieu d'entretien qui vérifie tous les liens, y compris sans schéma, et refuse les sauts de ligne ; mode développement refusé sur Vercel ; `.env*` exclu du téléversement ; quatre outils identiques mutualisés dans `shared/tools/` ; test de quarantaine étendu aux quatre agents.
+
+**Dérogation documentée (décision de l'utilisateur)** : `notification` et `onboarding` portent, à côté d'un outil sortant, des lectures **bornées à une personne** (`find_employee_by_email`, `find_person_by_name`, `find_expertise`, `get_employee_profile`, `get_notification_history`), filtrées par la règle « soi-même ou la direction ». Aucune lecture agrégée (historique de canal, conversations, recherche, liste de canaux) n'y est admise, et `shared/quarantine.test.ts` échoue si l'une d'elles apparaît ou si l'agent de recrutement reçoit une lecture. Risque résiduel assumé : un manager dont la session serait injectée pourrait faire lire des fiches puis les envoyer.
+
+**Constat sur le code de production, NON modifié** : `checkInterviewLocation` (`src/features/recruitment/domain/services/interview-email.ts`) ne teste que le premier lien du lieu. Vérifié : « https://zoom.us/j/1 puis https://evil.tld/x » est accepté, et « evil.tld/login » aussi. Le recrutement de Marcel est donc concerné ; seul le prototype est protégé par `location-guard.ts`. Le correctif de `src/` reste à décider.
+
+**Non traité, par ordre d'importance** : anti-doublon durable (l'état est en mémoire ; en serverless, une autre instance ne le voit pas) ; évaluations `eve eval` pour les trois nouveaux agents ; tests qui lisent le texte d'un fichier au lieu de la configuration compilée ; politique d'approbation au niveau de l'agent comme filet ; observabilité Agent Runs non configurée ; le script de copie de `vendor/` n'est pas relié au déploiement. Le « −62 % de lignes » compare un agent seul à Mastra avec son code environnant : il reste un ordre de grandeur, pas une mesure équivalente.
+
+**Fonctions eve à essayer, aucune essayée** : canal Slack, planifications (pour les rappels), mémoire par personne.
+
+### Routage : conduite proposée pour les messages à plusieurs intentions (non construite)
+
+Un vecteur d'embedding est une moyenne : sur 26 phrases composites fictives, l'agent choisi était toujours l'une des deux intentions, mais la bonne paire n'occupait les deux premières places que 20 fois sur 26, et l'ordre dans la phrase ne décidait pas. Le détecteur doit donc passer avant le routage, par du code : découpage en clauses, famille du verbe de chaque clause, écart de score comme signal faible. Pour une lecture agrégée suivie d'un envoi, la quarantaine impose une réponse écrite en dur : lecture d'abord, résultat montré, envoi sur un nouveau message de l'humain, jamais de chaînage automatique. L'hybride garde les mots-clés pour les quatre niveaux explicites (26 % des messages, 29 bonnes réponses sur 30) et appelle l'embedding pour les 74 % restants. À journaliser sans contenu : écart de score, deuxième agent candidat, désaccord mots-clés contre embedding. Rien de cela n'est branché au handler de Marcel.

@@ -1,17 +1,18 @@
 import { sanitizeDocumentText } from '../../../../vendor/src/shared/security/agent-output';
-import { lookupByEmail, displayName } from '../../../../shared/people-lookup';
+import { displayName, lookupByEmail } from '../../../../shared/people-lookup';
 import { claimRun, releaseRun, runKey } from '../../../../shared/run-guard';
 import { captureEffect, rememberSent, sentTo } from '../../../../shared/write/effects';
 import { requesterFor } from '../../../../shared/people';
-import { mayAct } from '../../../../shared/write/rules';
+import { actOnEmail, DENIED, mayAct } from '../../../../shared/write/rules';
 import type { ReminderInput, SendInput } from './inputs';
 
-type Run = { sessionId: string; callId: string };
+type Run = { sessionId: string; callId: string; principalId?: string };
 const ALREADY = 'Cet envoi est déjà parti dans ce tour. Ne le renvoie pas.';
 
 export async function sendNotice(input: SendInput, run: Run, now = new Date()) {
-  const target = lookupByEmail(input.recipientEmail);
-  if (!target) return { status: 'refused' as const, hint: 'Destinataire inconnu.' };
+  const check = actOnEmail(run.principalId, input.recipientEmail);
+  if (!check.ok) return { status: 'refused' as const, hint: DENIED.forbidden };
+  const target = check.target;
   const key = runKey(run.sessionId, run.callId);
   if (!claimRun(key)) return { status: 'refused' as const, hint: ALREADY };
   const subject = sanitizeDocumentText(input.subject).text;

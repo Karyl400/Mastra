@@ -5,6 +5,24 @@ export const TOKEN_AUDIENCE = 'marcel-eve';
 export const TOKEN_SUBJECTS: readonly string[] = ['proto-manager', 'proto-employee'];
 const MIN_SECRET_LENGTH = 32;
 const ISSUER_PREFIX = `${TOKEN_ISSUER}:`;
+export const MAX_TOKEN_LIFETIME_SECONDS = 3600;
+
+function expiryOf(request: Request): number | null {
+  const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+  try {
+    const payload = JSON.parse(
+      Buffer.from(token?.split('.')[1] ?? '', 'base64url').toString('utf8'),
+    );
+    return typeof payload.exp === 'number' ? payload.exp : null;
+  } catch {
+    return null;
+  }
+}
+
+function hasBoundedLifetime(request: Request, nowSeconds: number): boolean {
+  const exp = expiryOf(request);
+  return exp !== null && exp - nowSeconds <= MAX_TOKEN_LIFETIME_SECONDS;
+}
 
 function withoutIssuerPrefix(principalId: string): string {
   return principalId.startsWith(ISSUER_PREFIX)
@@ -24,7 +42,7 @@ export function tokenIdentity(env: NodeJS.ProcessEnv = process.env): AuthFn<Requ
   });
   return async (request) => {
     const auth = await verify(request);
-    if (!auth) return null;
+    if (!auth || !hasBoundedLifetime(request, Date.now() / 1000)) return null;
     return { ...auth, principalId: withoutIssuerPrefix(auth.principalId) };
   };
 }

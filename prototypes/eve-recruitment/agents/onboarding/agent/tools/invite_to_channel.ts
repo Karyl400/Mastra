@@ -9,5 +9,5 @@ export default defineTool({
   description: 'Invite un collègue dans un canal. Réservé à la direction, avec accord.',
   inputSchema: inviteInput,
   approval: { request: decideInvite, prompt: invitePrompt },
-  execute: (input) => inviteTo(input),
+  execute: (input, ctx) => inviteTo(input, ctx.session.auth.current?.principalId),
 });

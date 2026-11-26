@@ -1,6 +1,7 @@
 import { sanitizeDocumentText } from '../../../../vendor/src/shared/security/agent-output';
 import { channelByName } from '../../../../shared/channels';
-import { requesterFor } from '../../../../shared/people';
+import { isManagerPerson, requesterFor } from '../../../../shared/people';
+import { actOnEmail, DENIED } from '../../../../shared/write/rules';
 import { displayName, lookupByEmail } from '../../../../shared/people-lookup';
 import { claimRun, releaseRun, runKey } from '../../../../shared/run-guard';
 import { captureEffect, setStatus } from '../../../../shared/write/effects';
@@ -9,13 +10,10 @@ import type { DocumentInput, InviteInput, StatusInput } from './inputs';
 type Run = { sessionId: string; callId: string };
 const ALREADY = 'Ce document est déjà parti dans ce tour. Ne le régénère pas.';
 
-function targetOf(principalId: string | undefined, email: string | undefined) {
-  return email ? lookupByEmail(email) : requesterFor(principalId);
-}
-
 export function applyStatus(input: StatusInput, principalId: string | undefined) {
-  const target = targetOf(principalId, input.email);
-  if (!target) return { status: 'refused' as const };
+  const check = actOnEmail(principalId, input.email);
+  if (!check.ok) return { status: 'refused' as const };
+  const target = check.target;
   setStatus(target.id, input.status);
   return { status: 'updated' as const, newStatus: input.status };
 }
@@ -36,8 +34,9 @@ export async function produceDocument(
   run: Run,
   principalId: string | undefined,
 ) {
-  const target = targetOf(principalId, input.email);
-  if (!target) return { status: 'refused' as const, hint: 'Destinataire inconnu.' };
+  const check = actOnEmail(principalId, input.email);
+  if (!check.ok) return { status: 'refused' as const, hint: DENIED.forbidden };
+  const target = check.target;
   const key = runKey(run.sessionId, run.callId);
   if (!claimRun(key)) return { status: 'refused' as const, hint: ALREADY };
   const title = sanitizeDocumentText(input.title).text;
@@ -55,7 +54,8 @@ export async function produceDocument(
   };
 }
 
-export async function inviteTo(input: InviteInput) {
+export async function inviteTo(input: InviteInput, principalId: string | undefined) {
+  if (!isManagerPerson(requesterFor(principalId))) return { status: 'refused' as const };
   const channel = channelByName(input.channel);
   const target = lookupByEmail(input.email);
   if (!channel || !target) return { status: 'refused' as const };
