@@ -2,9 +2,11 @@
   "name": "eve-recruitment-prototype",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "dev": "eve dev --no-default-extensions",
+    "dev": "eve dev --no-default-extensions --agent",
     "build": "eve build",
     "eval": "eve eval",
     "test": "vitest run",

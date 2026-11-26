@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["agent/**/*", "tests/**/*", "evals/**/*"]
+  "include": ["agents/**/*"]
 }

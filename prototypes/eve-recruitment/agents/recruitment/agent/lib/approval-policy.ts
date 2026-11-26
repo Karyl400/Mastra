@@ -1,7 +1,7 @@
 import type { ApprovalContext, ApprovalStatus } from 'eve/tools/approval';
 
-import { checkInterviewLocation } from '../../../../src/features/recruitment/domain/services/interview-email';
-import { parseInterviewSchedule } from '../../../../src/features/recruitment/domain/value-objects/interview-schedule';
+import { checkInterviewLocation } from '../../../../../../src/features/recruitment/domain/services/interview-email';
+import { parseInterviewSchedule } from '../../../../../../src/features/recruitment/domain/value-objects/interview-schedule';
 import { isManager } from './authorize';
 import type { InterviewInput } from './interview-input';
 import { REFUSALS } from './refusals';

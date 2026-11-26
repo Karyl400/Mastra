@@ -1,6 +1,9 @@
 import { defineInstructions } from 'eve/instructions';
 
-import { AGENT_ANTI_INVENTION_BLOCK, AGENT_STYLE_BLOCK } from '../../../../src/shared/agent-style';
+import {
+  AGENT_ANTI_INVENTION_BLOCK,
+  AGENT_STYLE_BLOCK,
+} from '../../../../../../src/shared/agent-style';
 
 const RULES = `Chez Kisso, tu prépares les invitations à un entretien pour des candidats externes.
 Il te faut une adresse email ; le nom, le poste et le lieu sont facultatifs, ne les réclame pas.
