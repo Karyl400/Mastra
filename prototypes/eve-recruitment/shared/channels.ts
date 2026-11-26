@@ -61,3 +61,8 @@ export const CHANNELS: readonly Channel[] = [
 export function channelsOf(personId: string): readonly Channel[] {
   return CHANNELS.filter((channel) => channel.members.includes(personId));
 }
+
+export function channelByName(raw: string): Channel | null {
+  const wanted = raw.trim().replace(/^#/, '').toLowerCase();
+  return CHANNELS.find((channel) => channel.name === wanted) ?? null;
+}
