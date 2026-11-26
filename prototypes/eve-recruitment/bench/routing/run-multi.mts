@@ -2,6 +2,7 @@ import { DEV } from './dev';
 import { HOLDOUT } from './holdout';
 import { MUST } from './must';
 import { MULTI_DEV, type MultiCase } from './multi-dev';
+import { MULTI_EXTERNAL } from './multi-external';
 import { MULTI_HOLDOUT } from './multi-holdout';
 import { detect } from './multi-intent';
 
@@ -30,6 +31,35 @@ function evaluate(cases: readonly MultiCase[], label: string) {
   return { falseHard: falseHard.length, hard: hard.length };
 }
 
+if (stage === 'external') {
+  const rows = MULTI_EXTERNAL.map(([t, a, b]) => ({
+    t,
+    composite: a !== b,
+    sensitive: a !== b && (a === 'knowledge' || b === 'knowledge'),
+  }));
+  const comp = rows.filter((r) => r.composite);
+  const sens = rows.filter((r) => r.sensitive);
+  const single = rows.filter((r) => !r.composite);
+  const flagged = (t: string) => detect(t).plan !== 'single';
+  console.log('\n## jeu indépendant (autre auteur)');
+  console.log('rappel composites ', pct(comp.filter((r) => flagged(r.t)).length, comp.length));
+  console.log(
+    'rappel sensibles  ',
+    pct(
+      sens.filter((r) => detect(r.t).plan === 'read_first_then_human_confirms').length,
+      sens.length,
+    ),
+  );
+  console.log('faux positifs     ', pct(single.filter((r) => flagged(r.t)).length, single.length));
+  for (const r of comp.filter((x) => !flagged(x.t)))
+    console.log('  manqué:', r.t, JSON.stringify(detect(r.t).agents));
+  for (const r of sens.filter(
+    (x) => flagged(x.t) && detect(x.t).plan !== 'read_first_then_human_confirms',
+  ))
+    console.log('  sensible mal classé:', r.t);
+  for (const r of single.filter((x) => flagged(x.t))) console.log('  faux positif:', r.t);
+  process.exit(0);
+}
 const cases = stage === 'dev' ? MULTI_DEV : MULTI_HOLDOUT;
 const r = evaluate(cases, stage === 'dev' ? 'développement' : 'test final');
 const falseSingles = singles.filter((t) => detect(t).plan !== 'single');

@@ -206,6 +206,19 @@ Réserves : un seul auteur pour les phrases (biais possible), jeux de développe
 
 **Fonctions eve à essayer, aucune essayée** : canal Slack, planifications (pour les rappels), mémoire par personne.
 
-### Routage : conduite proposée pour les messages à plusieurs intentions (non construite)
+### Détecteur de messages composites : construit, mesuré, NON retenu comme garde-fou
 
-Un vecteur d'embedding est une moyenne : sur 26 phrases composites fictives, l'agent choisi était toujours l'une des deux intentions, mais la bonne paire n'occupait les deux premières places que 20 fois sur 26, et l'ordre dans la phrase ne décidait pas. Le détecteur doit donc passer avant le routage, par du code : découpage en clauses, famille du verbe de chaque clause, écart de score comme signal faible. Pour une lecture agrégée suivie d'un envoi, la quarantaine impose une réponse écrite en dur : lecture d'abord, résultat montré, envoi sur un nouveau message de l'humain, jamais de chaînage automatique. L'hybride garde les mots-clés pour les quatre niveaux explicites (26 % des messages, 29 bonnes réponses sur 30) et appelle l'embedding pour les 74 % restants. À journaliser sans contenu : écart de score, deuxième agent candidat, désaccord mots-clés contre embedding. Rien de cela n'est branché au handler de Marcel.
+Code pur dans `prototypes/eve-recruitment/bench/routing/multi-intent.ts` (lexique de verbes par agent, découpage en clauses). Critères écrits avant mesure (`CRITERES-MULTI.md`, commit `937f73d`) : au plus 3 % de faux positifs, au moins 80 % de rappel, **100 % de rappel sur les composites qui associent une lecture agrégée à une action sortante**.
+
+| Jeu | Composites | Sensibles | Faux positifs |
+| --- | --- | --- | --- |
+| développement (mon auteur) | 15/15 | 8/8 | 0/9 |
+| test final (mon auteur) | 24/24 | 12/12 | 0/12 |
+| mono-routage existants (114) | — | — | 0/114 |
+| **jeu indépendant (autre auteur, 30 phrases)** | **15/26 (57,7 %)** | **12/17 (70,6 %)** | 0/4 |
+
+⚠️ **Le 100 % est trompeur.** Les jeux de développement et de test final ont été écrits par la même personne qui a écrit le lexique ; la première version sur le test final n'atteignait que 10/12 de sensibles, et trois motifs ont été corrigés d'après ses échecs : ce jeu est donc dépensé pour le réglage. Seul le jeu d'un autre auteur mesure la généralisation, et elle est mauvaise : « Affiche le dossier de Bola et dis à Chidi qu'il est complet », « Retrouve Ada par son adresse et écris-lui », « Fais une synthèse du canal signals et poste-la dans management », « mets un rappel mardi » ne sont pas reconnus. **Les critères 2 et 3 ne sont pas atteints** ; corriger le lexique d'après ce jeu reviendrait à le régler sur le test.
+
+**Ce que cela change** : la sécurité ne doit pas dépendre de la détection. Un message composite mal détecté arrive chez UN agent, et la quarantaine par construction fait le reste : l'agent de connaissance n'a aucun outil sortant, les agents d'envoi n'ont aucune lecture agrégée (`shared/quarantine.test.ts`). Le pire cas est une demande à moitié satisfaite, pas une fuite. Le détecteur reste utile comme **aide à l'expérience** (proposer de scinder le message), jamais comme garde-fou. Pistes non essayées : un embedding par clause (un seul appel groupé), ou un classifieur par modèle, plus lent et plus cher.
+
+Conduite retenue, sans dépendre du détecteur : lecture d'abord, résultat montré, envoi sur un nouveau message de l'humain, jamais de chaînage automatique d'un agent à l'autre. L'hybride mots-clés + embeddings garde les mots-clés pour les quatre niveaux explicites (26 % des messages, 29 bonnes réponses sur 30) et appelle l'embedding pour les 74 % restants. À journaliser sans contenu : écart de score, deuxième agent candidat, désaccord mots-clés contre embedding. Rien de cela n'est branché au handler de Marcel.

@@ -9,7 +9,7 @@ export interface Detection {
 
 const KNOWLEDGE: readonly RegExp[] = [
   /\bresum/,
-  /\bsynthes/,
+  /\bsynthe[st]/,
   /\brecapitul/,
   /\bs'est[- ](?:il )?(?:dit|passe)/,
   /\bqu'a(?:-t-on| t on|vons-nous) decide/,
@@ -24,10 +24,11 @@ const KNOWLEDGE: readonly RegExp[] = [
   /\bdecisions? sur\b/,
 ];
 const NOTIFY_STRONG: readonly RegExp[] = [
-  /\bprevien/,
+  /\bprev(?:ien|enir)/,
   /\binforme/,
   /\bnotifie/,
-  /\btransmets\b|\btransmettre\b|\bfais(?:-le| le)? suivre\b|\bfais-le suivre\b/,
+  /\btransmet/,
+  /\bfais(?:-le| le)? suivre\b/,
   /\bcontacte/,
   /\bau courant\b/,
   /\brappel/,
