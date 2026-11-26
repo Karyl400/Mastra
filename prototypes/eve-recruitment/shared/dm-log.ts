@@ -1,4 +1,4 @@
-import type { ConversationExcerpt } from '../../../src/features/knowledge/domain/entities/conversation-excerpt';
+import type { ConversationExcerpt } from '../vendor/src/features/knowledge/domain/entities/conversation-excerpt';
 
 export const DM_LOG: Readonly<Record<string, readonly ConversationExcerpt[]>> = {
   'emp-bola': [

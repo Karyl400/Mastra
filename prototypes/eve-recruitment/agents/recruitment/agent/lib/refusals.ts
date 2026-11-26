@@ -1,4 +1,4 @@
-import { ESCALATION_CONTACT } from '../../../../../../src/shared/escalation';
+import { ESCALATION_CONTACT } from '../../../../vendor/src/shared/escalation';
 
 export const REFUSALS = {
   forbidden: `Seul ${ESCALATION_CONTACT} peut préparer une invitation à un entretien. Dis-le simplement, sans t'excuser, et ne propose aucun autre moyen de le faire.`,

@@ -1,4 +1,4 @@
-import { matchedTermCount } from '../../../../../../src/features/knowledge/domain/services/text-search';
+import { matchedTermCount } from '../../../../vendor/src/features/knowledge/domain/services/text-search';
 import { channelsOf } from '../../../../shared/channels';
 import type { Person } from '../../../../shared/people';
 

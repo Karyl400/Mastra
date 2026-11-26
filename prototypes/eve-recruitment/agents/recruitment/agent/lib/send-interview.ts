@@ -1,11 +1,11 @@
 import {
   buildInterviewEmail,
   checkInterviewLocation,
-} from '../../../../../../src/features/recruitment/domain/services/interview-email';
+} from '../../../../vendor/src/features/recruitment/domain/services/interview-email';
 import {
   parseInterviewSchedule,
   type InterviewSchedule,
-} from '../../../../../../src/features/recruitment/domain/value-objects/interview-schedule';
+} from '../../../../vendor/src/features/recruitment/domain/value-objects/interview-schedule';
 import type { InterviewInput } from './interview-input';
 import { captureEmail } from './mail-capture';
 import { ALREADY_SENT_HINT, REFUSALS } from './refusals';

@@ -1,5 +1,5 @@
-import { resolveChannelName } from '../../../../../../src/features/knowledge/domain/services/channel-name-matching';
-import { projectExcerpts } from '../../../../../../src/features/knowledge/domain/services/excerpt-budget';
+import { resolveChannelName } from '../../../../vendor/src/features/knowledge/domain/services/channel-name-matching';
+import { projectExcerpts } from '../../../../vendor/src/features/knowledge/domain/services/excerpt-budget';
 import { channelsOf } from '../../../../shared/channels';
 import type { Person } from '../../../../shared/people';
 

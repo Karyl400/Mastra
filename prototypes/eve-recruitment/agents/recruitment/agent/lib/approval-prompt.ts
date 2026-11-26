@@ -1,5 +1,5 @@
-import { buildInterviewEmail } from '../../../../../../src/features/recruitment/domain/services/interview-email';
-import { parseInterviewSchedule } from '../../../../../../src/features/recruitment/domain/value-objects/interview-schedule';
+import { buildInterviewEmail } from '../../../../vendor/src/features/recruitment/domain/services/interview-email';
+import { parseInterviewSchedule } from '../../../../vendor/src/features/recruitment/domain/value-objects/interview-schedule';
 import type { InterviewInput } from './interview-input';
 
 export function approvalPrompt({ input }: { input: InterviewInput }): string {

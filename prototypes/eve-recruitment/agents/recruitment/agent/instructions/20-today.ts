@@ -1,7 +1,7 @@
 import { defineDynamic } from 'eve';
 import { defineInstructions } from 'eve/instructions';
 
-import { DISPLAY_TIMEZONE, frenchDayLabel } from '../../../../../../src/shared/french-datetime';
+import { DISPLAY_TIMEZONE, frenchDayLabel } from '../../../../vendor/src/shared/french-datetime';
 
 export default defineDynamic(() =>
   defineInstructions({

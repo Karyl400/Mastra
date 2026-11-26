@@ -4,7 +4,7 @@ import {
   AGENT_ANTI_INVENTION_BLOCK,
   AGENT_STYLE_BLOCK,
   agentToolBoundary,
-} from '../../../../../../src/shared/agent-style';
+} from '../../../../vendor/src/shared/agent-style';
 
 const BOUNDARY = agentToolBoundary({
   search_knowledge: 1,

@@ -1,4 +1,4 @@
-import { sanitizeDocumentText } from '../../../../../../src/shared/security/agent-output';
+import { sanitizeDocumentText } from '../../../../vendor/src/shared/security/agent-output';
 import { lookupByEmail, displayName } from '../../../../shared/people-lookup';
 import { claimRun, releaseRun, runKey } from '../../../../shared/run-guard';
 import { captureEffect, rememberSent, sentTo } from '../../../../shared/write/effects';

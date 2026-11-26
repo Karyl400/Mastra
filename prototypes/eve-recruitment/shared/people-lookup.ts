@@ -1,5 +1,5 @@
-import { fullName, matchesName } from '../../../src/shared/name-matching';
-import { fold } from '../../../src/features/knowledge/domain/services/text-search';
+import { fullName, matchesName } from '../vendor/src/shared/name-matching';
+import { fold } from '../vendor/src/features/knowledge/domain/services/text-search';
 import { PEOPLE, type Person } from './people';
 
 export type PersonLookup =

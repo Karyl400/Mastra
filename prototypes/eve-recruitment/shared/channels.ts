@@ -1,4 +1,4 @@
-import type { ConversationExcerpt } from '../../../src/features/knowledge/domain/entities/conversation-excerpt';
+import type { ConversationExcerpt } from '../vendor/src/features/knowledge/domain/entities/conversation-excerpt';
 
 export interface Channel {
   readonly id: string;

@@ -1,4 +1,4 @@
-import { sanitizeDocumentText } from '../../../../../../src/shared/security/agent-output';
+import { sanitizeDocumentText } from '../../../../vendor/src/shared/security/agent-output';
 import { channelByName } from '../../../../shared/channels';
 import { requesterFor } from '../../../../shared/people';
 import { displayName, lookupByEmail } from '../../../../shared/people-lookup';

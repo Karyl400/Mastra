@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { assertNoOutboundTools } from '../../../../../src/features/knowledge/domain/services/outbound-tool-quarantine';
+import { assertNoOutboundTools } from '../../../vendor/src/features/knowledge/domain/services/outbound-tool-quarantine';
 import { requesterFor } from '../../../shared/people';
 import { lookupPerson } from '../../../shared/people-lookup';
 import { listMyChannels, readChannel } from '../agent/lib/channel-reads';

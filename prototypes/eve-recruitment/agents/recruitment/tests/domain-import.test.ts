@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseInterviewSchedule } from '../../../../../src/features/recruitment/domain/value-objects/interview-schedule';
-import { checkInterviewLocation } from '../../../../../src/features/recruitment/domain/services/interview-email';
+import { parseInterviewSchedule } from '../../../vendor/src/features/recruitment/domain/value-objects/interview-schedule';
+import { checkInterviewLocation } from '../../../vendor/src/features/recruitment/domain/services/interview-email';
 
 const NOW = new Date('2026-11-20T10:00:00Z');
 

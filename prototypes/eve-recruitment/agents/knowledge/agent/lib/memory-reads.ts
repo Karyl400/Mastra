@@ -1,4 +1,4 @@
-import { projectExcerpts } from '../../../../../../src/features/knowledge/domain/services/excerpt-budget';
+import { projectExcerpts } from '../../../../vendor/src/features/knowledge/domain/services/excerpt-budget';
 import { DM_LOG } from '../../../../shared/dm-log';
 import { isManagerPerson, type Person } from '../../../../shared/people';
 import { lookupPerson } from '../../../../shared/people-lookup';
