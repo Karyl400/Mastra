@@ -3,6 +3,8 @@
 Date : 2026-11-20. Spec : `docs/superpowers/specs/2026-11-20-prototype-eve-recrutement-design.md`.
 Code : `prototypes/eve-recruitment/` (eve 1.2.0, Node 24, Groq `openai/gpt-oss-120b`).
 
+**Mise à jour du 2026-11-26** : le prototype couvre maintenant les quatre agents de Marcel, est déployé sur un projet Vercel séparé, et un routage par embeddings est mesuré. Voir la dernière section ; le verdict ci-dessous (critères du recrutement seul) n'est pas modifié.
+
 ## Verdict
 
 **Ne vaut pas, pour l'instant.** Les critères du §6 de la spec, fixés avant la mesure, exigent que
@@ -140,3 +142,54 @@ l'appel ne démarre jamais en cas de refus.
 - Dettes mineures non traitées : 04 et 05 sans assertion de rejet d'outil, 04/05/07 peuvent réussir
   si le modèle pose une question au lieu d'appeler l'outil, 08 et 09 n'ont qu'une exécution sous
   assertions renforcées.
+
+## Extension du 2026-11-26 : quatre agents, déploiement, routage par embeddings
+
+### Portée réelle
+
+Le prototype est un espace de travail eve à quatre agents (`agents/recruitment`, `knowledge`, `notification`, `onboarding`), 71 tests, vérification de types propre. **Les trois nouveaux agents tournent sur des données fictives** (5 personnes, 3 canaux, en mémoire) : aucun d'eux ne touche la base, Slack ni un transport réel. Tout envoi est capturé dans un fichier.
+
+| Agent | Outil | Statut |
+| --- | --- | --- |
+| recruitment | `schedule_candidate_interview` | porté depuis le domaine réel, envoi capturé |
+| knowledge | `search_knowledge`, `get_channel_history`, `list_channels`, `get_user_conversations`, `find_expertise`, `find_person_by_name` | portés sur données fictives ; frontière par appartenance au canal, refus identique pour un canal privé et un canal inexistant ; aucun outil sortant (test de quarantaine) |
+| notification | `send_notification`, `schedule_reminder` | portés avec écran d'accord, envoi capturé, pas de cron |
+| notification | `get_notification_history`, `get_employee_profile`, `find_employee_by_email`, `find_person_by_name`, `find_expertise` | portés sur données fictives, plus stricts que Mastra : une adresse hors périmètre rend le même refus qu'une adresse inconnue |
+| onboarding | `update_onboarding_status`, `generate_document`, `invite_to_channel` | portés avec accord ; le document est du texte capturé (aucun PDF ni DOCX) ; l'invitation est réservée au manager |
+| onboarding | `get_employee_profile`, `find_employee_by_email`, `find_person_by_name`, `find_expertise` | comme ci-dessus |
+
+**Non portés** : entrée Slack et portier d'ACK, routage et collant, les neuf réponses sans modèle, limites de débit, base Turso (dossiers, conversations, base de connaissance, rôles), cron de rappels, rendu de documents, second rideau, tableau de bord.
+
+### Déploiement
+
+Projet Vercel `marcel-eve-prototype`, distinct de la production (`mastra-71ya`, identifiant différent). Quatre routes `/eve/<agent>/v1/*`. Authentification par jeton signé (HS256, secret d'au moins 32 caractères) ; la route de santé est publique, une requête sans jeton rend 401. Les variables posées : `GROQ_API_KEY` (même clé que Marcel, donc le même quota), `PROTOTYPE_JWT_SECRET`, `PROTOTYPE_CAPTURE_DIR=/tmp/captured`.
+
+⚠️ **La construction est distante** : Vercel construit chaque agent depuis le source, et le code partagé hors du dossier n'y est pas visible. 21 fichiers de `src/` sont donc copiés dans `vendor/src/` par `scripts/vendor-src.mjs`, et `shared/vendor-sync.test.ts` échoue si une copie diverge de l'original.
+
+Vérifié sur le déploiement, avec jeton valide, en 8 sessions Groq (7 + 1 rejouée) :
+
+| Cas | Résultat |
+| --- | --- |
+| connaissance, manager : « qui s'occupe du backend ? » | outil appelé, réponse correcte |
+| connaissance, employé : canal `management` | refus, aucun contenu |
+| notification, manager : email à un collègue | pause, accord, exécuté (capturé) |
+| notification, employé : email au manager | refusé par la règle avant tout écran d'accord |
+| onboarding, employé : « marque mon parcours terminé » | **défaut** : l'agent réclamait l'adresse ; consigne corrigée, rejoué, exécuté |
+| onboarding, employé : inviter un collègue dans un canal | refusé (réservé à la direction) |
+| recruitment, manager : invitation à un candidat | pause, accord, exécuté (capturé) |
+
+Limites : l'état (garde anti-doublon, statuts, historique) est en mémoire, donc non partagé entre instances, et une reprise après accord peut tomber sur une autre instance : non éprouvé. Les captures sont écrites dans `/tmp` et ne se consultent pas après coup ; « envoyé » dans les réponses veut dire « capturé ». Aucune évaluation `eve eval` n'a été écrite pour les trois nouveaux agents, et la latence et les tokens ne sont pas mesurés.
+
+### Routage par embeddings
+
+Critères et jeux de test écrits et committés **avant** toute mesure (`bench/routing/CRITERES.md`, commit `be53709`). Modèle : `gemini-embedding-001`, 768 dimensions (`mistral-embed` répond 402 sur cette clé). Routeur hybride : les échappements par mots-clés (rappel, échappement, invitation de canal, jeton de canal) restent prioritaires ; pour le reste, un score par agent (meilleur exemplaire) décide, avec le collant conservé tant que l'écart de score reste sous une marge. Réglage (marge 0,12 ; score minimal 0,6) choisi **sur le jeu de développement seul**, sur un plateau de 182 réglages équivalents, puis figé.
+
+| Routeur | Développement (44) | Test final (60) | Messages de suite (17) |
+| --- | --- | --- | --- |
+| mots-clés seuls | 72,7 % | 71,7 % (43) | 94,1 % |
+| embeddings seuls | 79,5 % | 81,7 % (49) | 52,9 % |
+| hybride | 93,2 % | **93,3 % (56)** | 94,1 % |
+
+Les trois critères tiennent : +21,6 points (13 cas) contre 5 exigés, aucune régression sur les 10 cas « doit router », messages de suite à égalité. Latence d'un appel : médiane 507 ms (seuil 800). Les quatre erreurs de l'hybride confondent le sujet d'une phrase avec son intention (« Qu'a écrit Ada sur le recrutement ? » part au recrutement).
+
+Réserves : un seul auteur pour les phrases (biais possible), jeux de développement et de test de même nature, 60 cas seulement, aucun message réel de production. Quota : la clé refuse (429) au-delà d'environ 100 textes par minute. **Le routeur n'est branché à rien** : il vit dans `bench/routing/` et le handler Slack de Marcel n'a pas été touché ; le texte du message part chez Google, il devrait donc s'exécuter après les court-circuits de détresse et d'effacement.
