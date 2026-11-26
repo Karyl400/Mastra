@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { devIdentity, DEV_USER_HEADER } from '../agent/lib/dev-identity';
+import { devIdentity, DEV_USER_HEADER } from './dev-identity';
 
 const request = (user?: string) =>
   new Request('http://127.0.0.1/eve/v1/session', {

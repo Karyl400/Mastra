@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
-import { tokenIdentity, TOKEN_AUDIENCE, TOKEN_ISSUER } from '../agent/lib/token-identity';
+import { tokenIdentity, TOKEN_AUDIENCE, TOKEN_ISSUER } from './token-identity';
 
 const SECRET = 'a'.repeat(40);
 
