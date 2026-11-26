@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { countCaptured } from '../agent/lib/mail-capture';
-import { resetRunGuard } from '../agent/lib/run-guard';
+import { resetRunGuard } from '../../../shared/run-guard';
 import { sendInterview } from '../agent/lib/send-interview';
 
 const NOW = new Date('2026-11-20T10:00:00Z');

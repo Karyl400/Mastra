@@ -9,7 +9,7 @@ import {
 import type { InterviewInput } from './interview-input';
 import { captureEmail } from './mail-capture';
 import { ALREADY_SENT_HINT, REFUSALS } from './refusals';
-import { claimRun, releaseRun, runKey } from './run-guard';
+import { claimRun, releaseRun, runKey } from '../../../../shared/run-guard';
 
 export type InterviewOutcome =
   | { status: 'sent'; recipient: string; whenLabel: string }
