@@ -55,32 +55,34 @@ export function buildInterviewEmail(input: InterviewEmailInput): InterviewEmail 
 export type LocationVerdict =
   { ok: true } | { ok: false; reason: 'link_domain_not_allowed'; host: string };
 
+const SCHEME_LINK = /(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+const BARE_LINK = /\b[\w.-]+\.[a-z]{2,}\/[^\s<>"']*/gi;
+
+function isAllowedHost(host: string): boolean {
+  return INTERVIEW_LINK_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`));
+}
+
+function extractUrls(value: string): URL[] {
+  const candidates = [...(value.match(SCHEME_LINK) ?? []), ...(value.match(BARE_LINK) ?? [])];
+  return candidates.flatMap((candidate) => {
+    try {
+      return [new URL(/^https?:\/\//i.test(candidate) ? candidate : `https://${candidate}`)];
+    } catch {
+      return [];
+    }
+  });
+}
+
 export function checkInterviewLocation(location: string | undefined): LocationVerdict {
   const value = location?.trim();
   if (!value) {
     return { ok: true };
   }
-
-  const url = extractUrl(value);
-  if (!url) {
-    return { ok: true };
+  for (const url of extractUrls(value)) {
+    const host = url.hostname.toLowerCase();
+    if (!isAllowedHost(host)) {
+      return { ok: false, reason: 'link_domain_not_allowed', host };
+    }
   }
-
-  const host = url.hostname.toLowerCase();
-  const allowed = INTERVIEW_LINK_DOMAINS.some(
-    (domain) => host === domain || host.endsWith(`.${domain}`),
-  );
-  return allowed ? { ok: true } : { ok: false, reason: 'link_domain_not_allowed', host };
-}
-
-function extractUrl(value: string): URL | null {
-  const match = /(https?:\/\/[^\s<>"']+)/i.exec(value);
-  if (!match) {
-    return null;
-  }
-  try {
-    return new URL(match[1]!);
-  } catch {
-    return null;
-  }
+  return { ok: true };
 }

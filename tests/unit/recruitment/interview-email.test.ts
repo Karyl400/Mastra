@@ -160,6 +160,17 @@ describe('checkInterviewLocation — REFUSER, et non retirer', () => {
     expect(out.ok).toBe(false);
   });
 
+  it('REFUSE un lien non autorisé placé APRÈS un lien autorisé', () => {
+    const out = checkInterviewLocation('https://zoom.us/j/1 puis https://evil.example/x');
+    expect(out).toEqual({ ok: false, reason: 'link_domain_not_allowed', host: 'evil.example' });
+  });
+
+  it('REFUSE un lien écrit sans schéma, et laisse passer un lien autorisé sans schéma', () => {
+    expect(checkInterviewLocation('evil.example/login').ok).toBe(false);
+    expect(checkInterviewLocation('www.evil.example').ok).toBe(false);
+    expect(checkInterviewLocation('meet.google.com/abc-defg-hij').ok).toBe(true);
+  });
+
   it('n’est pas contournable par la casse ni par un sous-domaine trompeur', () => {
     expect(checkInterviewLocation('HTTPS://EVIL.EXAMPLE/x').ok).toBe(false);
     // `meet.google.com.evil.example` ne doit PAS passer : le suffixe est vérifié avec le point.

@@ -489,6 +489,15 @@ message ; ici on REFUSE l'envoi. Un message Slack amputé de son lien reste util
 qui convoque quelqu'un « à [lien retiré] » est activement NUISIBLE — le candidat ne peut pas
 se connecter et personne ne sait pourquoi.
 
+⚠️ **LE CONTRÔLE PORTE SUR TOUS LES LIENS, depuis le 2026-11-26.** `checkInterviewLocation` ne
+testait que le PREMIER lien du lieu : « https://zoom.us/j/1 puis https://evil.example/x » passait,
+et « evil.example/login », écrit sans schéma, aussi. Trouvé par un audit du prototype eve, vérifié
+sur le code de production, corrigé avec deux tests. Le test « trouve une URL enfouie » existait
+déjà et donnait l'illusion de la couverture : il n'exerçait que le premier lien. Les liens sans
+`https://` (`www.…`, `domaine.tld/chemin`) sont désormais traités comme des liens. Reste hors du
+contrôle : un saut de ligne dans le lieu, que le schéma du tool ne refuse pas (le prototype eve le
+refuse).
+
 **Avant `readonly candidateName?: string;`**
 
 Nom du candidat — **OPTIONNEL depuis le 2026-08-14**, et ce changement vient d'un défaut
@@ -540,11 +549,15 @@ confrontée à {@link INTERVIEW_LINK_DOMAINS}.
 
 ⚠️ On refuse au lieu de retirer, voir le commentaire de la liste.
 
-**Avant `function extractUrl(value: string): URL | null {`**
+**Avant `function extractUrls(value: string): URL[] {`**
 
-⚠️ On cherche une URL N'IMPORTE OÙ dans le texte, pas seulement au début. « Visio :
-https://evil.example/x » contient une URL même si la chaîne ne commence pas par `http` —
-ne tester que le préfixe laisserait passer exactement ce cas.
+⚠️ On cherche les URL N'IMPORTE OÙ dans le texte, pas seulement au début, et TOUTES, pas
+seulement la première. « Visio : https://evil.example/x » contient une URL même si la chaîne ne
+commence pas par `http`, et « https://zoom.us/j/1 puis https://evil.example/x » en contient une
+autorisée suivie d'une qui ne l'est pas — ne tester que le préfixe, ou que la première,
+laisserait passer exactement ces cas. Un lien écrit sans schéma (`www.…`, `domaine.tld/chemin`)
+est traité comme un lien : un candidat le cliquera. Une chaîne qui ressemble à un lien mais ne se
+laisse pas lire comme URL est ignorée, comme avant.
 
 ## `features/recruitment/domain/services/read-tool-quarantine.ts`
 

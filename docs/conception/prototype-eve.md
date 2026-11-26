@@ -164,7 +164,7 @@ Le prototype est un espace de travail eve à quatre agents (`agents/recruitment`
 
 Projet Vercel `marcel-eve-prototype`, distinct de la production (`mastra-71ya`, identifiant différent). Quatre routes `/eve/<agent>/v1/*`. Authentification par jeton signé (HS256, secret d'au moins 32 caractères) ; la route de santé est publique, une requête sans jeton rend 401. Les variables posées : `GROQ_API_KEY` (même clé que Marcel, donc le même quota), `PROTOTYPE_JWT_SECRET`, `PROTOTYPE_CAPTURE_DIR=/tmp/captured`.
 
-⚠️ **La construction est distante** : Vercel construit chaque agent depuis le source, et le code partagé hors du dossier n'y est pas visible. 21 fichiers de `src/` sont donc copiés dans `vendor/src/` par `scripts/vendor-src.mjs`, et `shared/vendor-sync.test.ts` échoue si une copie diverge de l'original.
+⚠️ **La construction est distante** : Vercel construit chaque agent depuis le source, et le code partagé hors du dossier n'y est pas visible. 21 fichiers de `src/` sont donc copiés dans `vendor/src/` par `prototypes/eve-recruitment/scripts/vendor-src.mjs`, et `shared/vendor-sync.test.ts` échoue si une copie diverge de l'original.
 
 Vérifié sur le déploiement, avec jeton valide, en 8 sessions Groq (7 + 1 rejouée) :
 
