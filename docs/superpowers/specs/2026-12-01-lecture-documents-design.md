@@ -1,6 +1,6 @@
 # Lecture de documents joints — spécification (phase 1)
 
-Date : 2026-12-01 · Statut : à relire, rien n'est codé.
+Date : 2026-12-01 · Statut : tranche 1 codée (agent, outil, dépôt, purge) ; téléchargement, extraction, routage et `forget()` restent à faire.
 
 ## 1. But et périmètre
 
@@ -20,9 +20,12 @@ modification ou renvoi de documents, ingestion dans la base de connaissance.
 Un document est du contenu non fiable. La triade (données privées + contenu non fiable + sortie externe) ne doit
 jamais se former. Donc :
 - **Agent dédié `documentReaderAgent`, un seul outil : `readAttachment`** (effet `read`). Aucun outil d'envoi,
-  de génération, d'invitation ni de lecture agrégée. Comme `recruitmentAgent`, la fabrique **lève au démarrage**
-  si on lui câble un autre outil. Déclaré dans `AGENT_TOOLS` et `TOOL_EFFECTS` (le routage et les tests de budget
-  le dérivent).
+  de génération, d'invitation ni de lecture agrégée. La fabrique **lève à sa construction** (donc au chargement
+  du module, au démarrage) si on lui câble autre chose. ⚠️ Le mécanisme n'est PAS celui de `recruitmentAgent`
+  (liste d'interdits par préfixe : `find|get|list|read|search`) : `readAttachment` commence par `read`, cette
+  règle le refuserait, et c'est ici l'inverse qui compte. C'est une **liste d'AUTORISÉS** (`readAttachment`
+  seul) : tout outil futur au nom imprévu est arrêté par défaut. Déclaré dans `AGENT_TOOLS` et `TOOL_EFFECTS`
+  (le routage et les tests de budget le dérivent).
 - Le texte du document entre sous la bannière `[UNTRUSTED EXTERNAL DATA]`, comme les extraits de canaux. La phrase
   de couverture (« extrait de N caractères sur M ») est placée **avant** le contenu et **hors** de la bannière.
 - La réponse passe par `sanitizeAgentOutput` comme toutes les autres.

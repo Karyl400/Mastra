@@ -26,6 +26,7 @@ export const AGENT_TOOLS: Readonly<Record<string, readonly string[]>> = {
     'findPersonByName',
   ],
   recruitmentAgent: ['scheduleCandidateInterview'],
+  documentReaderAgent: ['readAttachment'],
 };
 
 export type ToolEffect = 'read' | 'write';
@@ -40,6 +41,7 @@ export const TOOL_EFFECTS: Readonly<Record<string, ToolEffect>> = {
   getUserConversations: 'read',
   searchKnowledge: 'read',
   getNotificationHistory: 'read',
+  readAttachment: 'read',
 
   generateDocument: 'write',
   sendNotification: 'write',

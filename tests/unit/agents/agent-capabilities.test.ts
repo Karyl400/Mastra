@@ -60,6 +60,7 @@ describe('AGENT_TOOLS — cohérence avec le routage par capacité', () => {
     // mauvais aiguillage mais un fil CONDAMNÉ jusqu'au TTL de 60 min. C'est ce qui serait
     // arrivé si `questionnaireEngine` était resté ici après son retrait du 2026-08-14.
     expect(Object.keys(AGENT_TOOLS).sort()).toEqual([
+      'documentReaderAgent',
       'knowledgeAgent',
       'notificationAgent',
       'onboardingOrchestrator',

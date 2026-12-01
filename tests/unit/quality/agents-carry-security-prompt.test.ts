@@ -6,6 +6,7 @@ import type { Agent } from '@mastra/core/agent';
 import { makeOnboardingOrchestrator } from '../../../src/features/onboarding/application/agents/onboarding-orchestrator';
 import { makeNotificationAgent } from '../../../src/features/notification/application/agents/notification-agent';
 import { makeKnowledgeAgent } from '../../../src/features/knowledge/application/agents/knowledge-agent';
+import { makeDocumentReaderAgent } from '../../../src/features/attachment/application/agents/document-reader-agent';
 import { makeRecruitmentAgent } from '../../../src/features/recruitment/application/agents/recruitment-agent';
 import { ModelFactSummarizer } from '../../../src/features/knowledge/infrastructure/services/model-fact-summarizer.service';
 
@@ -77,6 +78,10 @@ const EXERCISED: ReadonlyArray<readonly [string, () => Pick<Agent, 'getInstructi
   [
     'src/features/recruitment/application/agents/recruitment-agent.ts',
     () => makeRecruitmentAgent({}),
+  ],
+  [
+    'src/features/attachment/application/agents/document-reader-agent.ts',
+    () => makeDocumentReaderAgent({}),
   ],
   [
     'src/features/knowledge/infrastructure/services/model-fact-summarizer.service.ts',

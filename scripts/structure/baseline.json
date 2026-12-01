@@ -170,9 +170,9 @@
       "longest": 32
     },
     "src/api/reminders-dispatch.route.ts": {
-      "lines": 136,
+      "lines": 133,
       "longFunctions": 1,
-      "longest": 67
+      "longest": 62
     },
     "src/api/slack-events-handler.factory.ts": {
       "functions": 6,
@@ -941,7 +941,7 @@
       "longest": 100
     },
     "src/mastra/index.ts": {
-      "lines": 190,
+      "lines": 184,
       "functions": 6
     },
     "src/mastra/runtime-dependencies.ts": {

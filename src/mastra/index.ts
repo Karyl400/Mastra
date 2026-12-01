@@ -8,12 +8,11 @@ import { Mastra } from '@mastra/core';
 import { LibSQLStore } from '@mastra/libsql';
 import { VercelDeployer } from '@mastra/deployer-vercel';
 
-import { healthCheck } from '../infrastructure/database/connection';
-
 import { makeOnboardingOrchestrator } from '../features/onboarding/application/agents/onboarding-orchestrator';
 import { makeNotificationAgent } from '../features/notification/application/agents/notification-agent';
 import { makeKnowledgeAgent } from '../features/knowledge/application/agents/knowledge-agent';
 import { makeRecruitmentAgent } from '../features/recruitment/application/agents/recruitment-agent';
+import { makeDocumentReaderAgent } from '../features/attachment/application/agents/document-reader-agent';
 
 import { createEmployeeOnboardingWorkflow } from '../features/onboarding/application/workflows/employee-onboarding';
 import { makeDirectorySync } from '../features/directory/application/services/directory-sync.service';
@@ -21,6 +20,8 @@ import { makeChannelCoverage } from '../features/directory/application/services/
 
 import { buildRuntimeDependencies } from './runtime-dependencies';
 import { buildAgentTools } from './agent-tools';
+import { buildAttachmentTools } from './attachment-tools';
+import { runBootChecks } from './boot-checks';
 
 import { slackEventsRoute, slackEventsWorkRoute } from '../api/slack-events.route';
 import { dashboardMetricsRoute, dashboardPageRoute } from '../api/dashboard.route';
@@ -37,13 +38,8 @@ import { createRequestContextGuard } from '../shared/security/request-context-gu
 import { createSecurityHeadersMiddleware } from '../shared/security/http-headers';
 import { createAgentApiGuard } from '../shared/security/agent-api-guard';
 import { logger } from '../shared/logger';
-import { reportMissingCriticalEnv } from '../shared/startup-env-check';
 
-void healthCheck().catch((error) => {
-  logger.warn('Amorçage de la connexion à la base sans succès — chaque appelant dégradera', {
-    error,
-  });
-});
+const databaseUrl = runBootChecks();
 
 const deps = buildRuntimeDependencies();
 
@@ -106,6 +102,10 @@ const knowledgeAgent = makeKnowledgeAgent({
 
 const recruitmentAgent = makeRecruitmentAgent({ scheduleCandidateInterview });
 
+const { readAttachment } = buildAttachmentTools();
+
+const documentReaderAgent = makeDocumentReaderAgent({ readAttachment });
+
 const employeeOnboardingWorkflow = createEmployeeOnboardingWorkflow({
   employeeRepo: deps.employeeRepo,
   onboardingRepo: deps.onboardingRepo,
@@ -114,13 +114,6 @@ const employeeOnboardingWorkflow = createEmployeeOnboardingWorkflow({
   slackProvider: deps.slackWorkspace,
 });
 
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) {
-  throw new Error('CRITICAL: DATABASE_URL is required in production environment.');
-}
-
-reportMissingCriticalEnv(process.env, logger);
-
 export const mastra = new Mastra({
   deployer: new VercelDeployer(),
   agents: {
@@ -128,6 +121,7 @@ export const mastra = new Mastra({
     notificationAgent,
     knowledgeAgent,
     recruitmentAgent,
+    documentReaderAgent,
   },
   workflows: {
     employeeOnboardingWorkflow,

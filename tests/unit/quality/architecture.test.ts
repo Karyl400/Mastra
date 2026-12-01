@@ -106,7 +106,7 @@ describe('Règle de dépendance — la couche domain ne dépend de rien', () => 
     ).toEqual([]);
   });
 
-  it('scanne effectivement les 9 features et leurs fichiers domain (anti faux-négatif)', () => {
+  it('scanne effectivement toutes les features et leurs fichiers domain (anti faux-négatif)', () => {
     // Sans cette assertion, un renommage de dossier ferait passer le garde-fou
     // au vert à vide — exactement le défaut de la version précédente.
     //
@@ -121,6 +121,7 @@ describe('Règle de dépendance — la couche domain ne dépend de rien', () => 
     // quarantaine inverse — les trois garanties de la feature, toutes en TypeScript pur.
     const features = listFeatures();
     expect(features).toEqual([
+      'attachment',
       'conversation',
       'dashboard',
       'directory',

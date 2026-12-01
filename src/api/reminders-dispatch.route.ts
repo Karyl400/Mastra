@@ -15,8 +15,10 @@ import { pruneKnowledge } from '../features/knowledge/application/services/prune
 import { DrizzleMessageArchiveRepository } from '../features/knowledge/infrastructure/repositories/drizzle-message-archive.repository';
 import { DrizzleKnowledgeFactRepository } from '../features/knowledge/infrastructure/repositories/drizzle-knowledge-fact.repository';
 import { constantTimeEquals } from '../shared/security/api-auth';
+import { DrizzleAttachmentTextRepository } from '../features/attachment/infrastructure/repositories/drizzle-attachment-text.repository';
 import { DrizzlePendingInterviewEmailRepository } from '../features/recruitment/infrastructure/repositories/drizzle-pending-email.repository';
-import { PENDING_EMAIL_TTL_MS } from '../features/recruitment/domain/ports/pending-email.repository';
+import { prunePendingEmails } from '../features/recruitment/application/services/prune-pending-emails';
+import { pruneAttachmentTexts } from '../features/attachment/application/services/prune-attachment-texts';
 
 export function authorizeCron(
   header: string | undefined,
@@ -109,14 +111,8 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
         retentionDays: process.env.KNOWLEDGE_RETENTION_DAYS,
       });
 
-      const candidates = await new DrizzlePendingInterviewEmailRepository()
-        .pruneOlderThan(new Date(Date.now() - PENDING_EMAIL_TTL_MS))
-        .catch((error: unknown) => {
-          logger.warn('Purge des préparations de candidature impossible', {
-            error: String(error),
-          });
-          return null;
-        });
+      const candidates = await prunePendingEmails(new DrizzlePendingInterviewEmailRepository());
+      const attachments = await pruneAttachmentTexts(new DrizzleAttachmentTextRepository());
 
       await healthTrace;
       return c.json({
@@ -124,6 +120,7 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
         ...report,
         retention,
         candidates,
+        attachments,
         models: await models,
         curtain: await curtain,
       });

@@ -2036,7 +2036,7 @@ tableau de bord entier tombait **sans désigner sa cause**.
 sort (`source.from`), donc il n'y a aucune liste à tenir à jour en face. Ajouter une métrique sur
 une nouvelle table la protège d'avance.
 
-## `mastra/index.ts`
+## `mastra/boot-checks.ts`
 
 **Avant `void healthCheck().catch((error) => {`**
 
@@ -2078,6 +2078,8 @@ une base injoignable au boot ne doit pas faire échouer le chargement — chaque
 
 gère déjà sa propre dégradation. On journalise, on ne relance pas.
 ### `src/mastra/runtime-dependencies.ts`
+
+## `mastra/runtime-dependencies.ts`
 
 **Avant `const emailProvider = createEmailProvider();`**
 
@@ -2780,8 +2782,8 @@ Un dernier contrôle refuse toute VALEUR réelle dans le fichier (`xoxb-`, `sk-`
 
 ## Le démarrage signale ce qui manque (2026-08-20)
 
-`reportMissingCriticalEnv(process.env, logger)` est appelé dans `src/mastra/index.ts` juste
-après le `throw` de `DATABASE_URL`. Il journalise en `error` une ligne par variable critique
+`reportMissingCriticalEnv(process.env, logger)` est appelé par `runBootChecks`
+(`src/mastra/boot-checks.ts`, appelé depuis `src/mastra/index.ts`) juste après le `throw` de `DATABASE_URL`. Il journalise en `error` une ligne par variable critique
 absente, avec sa conséquence concrète — et ne bloque rien. Arbitrage, table des variables et
 raisons : `docs/conception/shared.md`, section `shared/startup-env-check.ts`.
 

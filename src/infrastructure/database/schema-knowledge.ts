@@ -38,3 +38,26 @@ export const knowledgeFacts = sqliteTable(
     scoreIdx: index('idx_knowledge_facts_score').on(table.score, table.postedAt),
   }),
 );
+
+export const attachmentTexts = sqliteTable(
+  'attachment_texts',
+  {
+    id: text('id').primaryKey(),
+    ownerSlackUserId: text('owner_slack_user_id').notNull(),
+    conversationKey: text('conversation_key').notNull(),
+    filename: text('filename').notNull(),
+    kind: text('kind').notNull(),
+    sha256: text('sha256').notNull(),
+    text: text('text').notNull(),
+    truncated: integer('truncated', { mode: 'boolean' }).notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+    expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [
+    index('idx_attachment_texts_conversation').on(table.conversationKey, table.createdAt),
+    index('idx_attachment_texts_owner').on(table.ownerSlackUserId),
+    index('idx_attachment_texts_expires_at').on(table.expiresAt),
+  ],
+);
+
+export type AttachmentTextRow = typeof attachmentTexts.$inferSelect;

@@ -21,6 +21,7 @@ nulle part le jour où il a été écrit. Les 5 424 ont été normalisées le 20
 | [`knowledge.md`](knowledge.md) | Lecture de canaux, saillance des extraits, quarantaine |
 | [`notification.md`](notification.md) | Routage Slack, limitation de débit, court-circuits, transports |
 | [`onboarding.md`](onboarding.md) | Parcours d'accueil, entretien, email de bienvenue |
+| [`attachment.md`](attachment.md) | Lecture de documents déposés (tranche 1 : agent, outil, dépôt, purge) |
 | [`recruitment.md`](recruitment.md) | Préparation d'un email d'entretien candidat |
 | [`shared.md`](shared.md) | Garde-fous de sécurité, chaîne de modèles, logger, contexte |
 | [`plateforme.md`](plateforme.md) | Routes HTTP, câblage Mastra, base de données |

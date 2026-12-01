@@ -39,8 +39,9 @@ function agentFactories(): string[] {
 describe('tout agent pose la marque d’issue sur ses outils', () => {
   const factories = agentFactories();
 
-  it('les quatre agents exposés sont bien trouvés', () => {
+  it('les agents sont bien trouvés', () => {
     expect(factories.map((file) => relative(FEATURES, file))).toEqual([
+      'attachment/application/agents/document-reader-agent.ts',
       'knowledge/application/agents/knowledge-agent.ts',
       'notification/application/agents/notification-agent.ts',
       'onboarding/application/agents/onboarding-orchestrator.ts',
