@@ -8,6 +8,12 @@ export const MAX_TEXT_CHARS = 60_000;
 
 export const CHUNK_CHARS = 6_000;
 
+export const MAX_PDF_PAGES = 100;
+
+export const MAX_ARCHIVE_ENTRIES = 2_000;
+
+export const MAX_ARCHIVE_UNCOMPRESSED_BYTES = 20 * 1024 * 1024;
+
 export const ATTACHMENT_TEXT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function expiryOf(createdAt: Date): Date {

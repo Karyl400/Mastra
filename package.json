@@ -67,10 +67,12 @@
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
     "lru-cache": "^11.5.2",
+    "mammoth": "1.13.0",
     "nodemailer": "^10.2.1",
     "pdfkit": "^0.19.1",
     "pdfmake": "^0.3.11",
     "sanitize-html": "2.17.5",
+    "unpdf": "1.9.1",
     "validator": "^13.15.35",
     "zod": "3.25.76"
   },

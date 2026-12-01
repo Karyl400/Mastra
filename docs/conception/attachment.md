@@ -6,10 +6,11 @@
 >
 > Chaque entrée est ancrée sur la **déclaration** qu'elle commente, jamais sur un numéro de ligne.
 
-⚠️ **État au 2026-12-01 : TRANCHE 1 SEULEMENT.** L'agent, l'outil, le dépôt (Drizzle + doublure) et la purge
-au cron existent et sont câblés dans `src/mastra/index.ts`. **Rien ne le rend encore atteignable** : pas de
-téléchargement Slack, pas d'extraction PDF/DOCX, pas de routage, pas d'écriture dans `attachment_texts`,
-et `forget()` ne couvre pas encore cette table. L'agent est enregistré mais n'est routé par personne.
+⚠️ **État au 2026-12-01 : TRANCHES 1 ET 2.** L'agent, l'outil, le dépôt (Drizzle + doublure), la purge
+au cron et les **extracteurs PDF/DOCX/Markdown** existent ; l'agent est câblé dans `src/mastra/index.ts`, les
+extracteurs ne le sont pas encore (ils n'ont pas d'appelant : `verify:bundle` ne les a donc jamais vus).
+**Rien ne le rend encore atteignable** : pas de téléchargement Slack, pas de routage, pas d'écriture dans
+`attachment_texts`, et `forget()` ne couvre pas encore cette table. L'agent est enregistré mais n'est routé par personne.
 La table doit être créée par `scripts/ddl/attachment-texts.sql` **avant** tout déploiement.
 
 ---
@@ -88,3 +89,29 @@ Session de délimiteurs PROPRE à cette feature, distincte de celle des extraits
 n'ont aucune raison de partager un marqueur, et une session partagée ferait dépendre l'intégrité de l'un
 de l'autre. La fonction ne peut pas échouer en silence : un faux délimiteur dans le document lève
 `SecurityBlockError`.
+
+## `features/attachment/domain/services/zip-inspection.ts`
+
+**Avant `export function inspectZip(bytes: Uint8Array): ZipSummary | null {`**
+
+Lecture du **répertoire central** d'une archive ZIP, sans rien décompresser : nombre d'entrées, somme des
+tailles DÉCLARÉES, noms. C'est ce qui permet de refuser une archive piégée (un DOCX de 100 Ko qui se
+décompresse en 30 Mio) **avant** que `mammoth` ne l'inflate. La somme déclarée est une borne fiable parce
+que `jszip`, qui sert `mammoth`, lève sur toute taille déclarée qui ne correspond pas aux octets réellement
+produits. Une archive ZIP64, tronquée ou sans répertoire central rend `null`, traité comme non sûr.
+⚠️ Ceci protège la MÉMOIRE de la décompression, pas le temps de calcul de `pdfjs` sur un PDF piégé : pour
+les PDF, seuls la taille du fichier (5 Mio) et le plafond de pages (100) bornent le travail.
+
+## `features/attachment/infrastructure/services/docx-text-extractor.ts`
+
+**Avant `export async function extractDocxText(bytes: Uint8Array): Promise<ExtractionResult> {`**
+
+Les bibliothèques sont **`unpdf` 1.9.1 et `mammoth` 1.13.0, épinglées exactement**, et le choix tient à une
+contrainte de plateforme : `unpdf` 2.x déclare `engines.node >= 24`, or le runtime de la fonction est forcé
+à `nodejs22.x` par `fix-vercel-output.js` — une version 2.x aurait été acceptée par le build (Node 24)
+et aurait pu casser à l'exécution. La 1.9.1 n'a aucune dépendance et vise Node ≥ 22. Mesuré sur des fichiers
+produits par les renderers du dépôt : PDF 83 ms, DOCX 19 ms, accents conservés. Le refus est TYPÉ
+(`no_text`, `unreadable`, `too_many_pages`, `archive_unsafe`) pour que la réponse puisse dire pourquoi, au lieu
+de prétendre avoir lu : un PDF scanné rend `no_text`, jamais un texte vide présenté comme lu.
+⚠️ `npm run audit:gate` a signalé `cross-spawn` comme avis NOUVEAU le jour de l'ajout : il vient de
+`@mastra/core → execa`, pas de ces deux paquets, et n'a pas été accepté dans la liste du garde-fou.
