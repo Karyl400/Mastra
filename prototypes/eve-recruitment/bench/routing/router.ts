@@ -54,3 +54,25 @@ export function hybrid(
   if (sticky && scores[top] - scores[sticky] < tuning.margin) return sticky;
   return top;
 }
+
+export type Routed = AgentId | 'uncertain';
+
+export interface UncertainTuning extends Tuning {
+  readonly gap: number;
+}
+
+export function hybridWithUncertainty(
+  text: string,
+  scores: Record<AgentId, number>,
+  tuning: UncertainTuning,
+  sticky?: AgentId,
+): Routed {
+  const keyword = explainRoute(text, sticky);
+  if (HIGH_PRECISION.has(keyword.tier)) return keyword.agentId as AgentId;
+  const ranked = [...AGENTS].sort((a, b) => scores[b] - scores[a]);
+  const [top, second] = ranked;
+  if (scores[top] < tuning.minScore) return keyword.agentId as AgentId;
+  if (sticky && scores[top] - scores[sticky] < tuning.margin) return sticky;
+  if (scores[top] - scores[second] < tuning.gap) return 'uncertain';
+  return top;
+}

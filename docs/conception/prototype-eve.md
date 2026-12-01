@@ -239,3 +239,12 @@ Code pur dans `prototypes/eve-recruitment/bench/routing/multi-intent.ts` (lexiqu
 **Ce que cela change** : la sécurité ne doit pas dépendre de la détection. Un message composite mal détecté arrive chez UN agent, et la quarantaine par construction fait le reste : l'agent de connaissance n'a aucun outil sortant, les agents d'envoi n'ont aucune lecture agrégée (`shared/quarantine.test.ts`). Le pire cas est une demande à moitié satisfaite, pas une fuite. Le détecteur reste utile comme **aide à l'expérience** (proposer de scinder le message), jamais comme garde-fou. Pistes non essayées : un embedding par clause (un seul appel groupé), ou un classifieur par modèle, plus lent et plus cher.
 
 Conduite retenue, sans dépendre du détecteur : lecture d'abord, résultat montré, envoi sur un nouveau message de l'humain, jamais de chaînage automatique d'un agent à l'autre. L'hybride mots-clés + embeddings garde les mots-clés pour les quatre niveaux explicites (26 % des messages, 29 bonnes réponses sur 30) et appelle l'embedding pour les 74 % restants. À journaliser sans contenu : écart de score, deuxième agent candidat, désaccord mots-clés contre embedding. Rien de cela n'est branché au handler de Marcel.
+
+## Zone d'incertitude du routage et exemples « presque » (2026-12-01)
+
+Banc : `prototypes/eve-recruitment/bench/routing/` (`CRITERES-INCERTAIN.md`, `run-incertain.mts`, `near-miss.ts`,
+`exemplars-near.ts`). Critères écrits avant mesure, jeu de test (48 quasi-collisions) écrit par un sous-agent qui n'avait
+vu ni exemples ni routeur. Résultat : non retenu (critère 3 : 2 erreurs sur 5 évitées, seuil 50 %). La zone d'incertitude
+(écart top1-top2 < 0,05) diffère 7 demandes pour une erreur évitée de plus ; les erreurs restantes ont une marge élevée.
+Les mots-clés seuls font 15 faux sur 48, l'hybride forcé 5 : l'apport des embeddings se confirme sur un jeu écrit par un
+autre auteur. Limites : un seul auteur de jeu, 48 cas, aucune donnée réelle, rien de branché à Marcel.
