@@ -1894,9 +1894,9 @@ coûtait quelque chose.
 
  Sous-type Slack d'un message portant une pièce jointe.
 
-**Avant `export const FILE_ATTACHMENT_REPLY =`**
+**Avant `resolveReply: fileRefusalReply,`**
 
-Réponse à une pièce jointe. Déterministe, zéro token.
+Réponse à une pièce jointe REFUSÉE (type non accepté, trop grosse, plusieurs fichiers). Déterministe, zéro token. Depuis le 2026-12-01 le court-circuit ne s'applique plus qu'aux fichiers que `documentReaderAgent` ne lira pas : un PDF, un DOCX ou un `.md` de moins de 5 Mio passe, coûte du budget modèle, et `isAnsweredWithoutModel` le sait (même prédicat, `isAcceptedUpload`). Le texte de la réponse vit dans `attachment/domain/services/intake-replies.ts`.
 
 Elle dit ce qui EST, jamais ce qui pourrait être : pas de « pour l'instant », pas de
 « bientôt ». Le produit ne lit aucun fichier et rien n'indique qu'il le fera ; laisser
@@ -4658,48 +4658,6 @@ calculée et journalisée, rien n'est refusé. C'est délibéré — une politiq
 configurée bloquerait des gens légitimes, et le symptôme (« le bot ne sait plus rien
 
 faire ») ne désignerait pas sa cause. On lit les logs, PUIS on active.
-**Avant `if (isDirectMessage && user) {`**
-
-Le canal `D…` est appris ICI et NULLE PART AILLEURS : `conversations.list({types:'im'})`
-
-répond `missing_scope` faute du scope `im:read`. Slack nous le livre gratuitement dans
-
-`event.channel`, et une fois perdu il l'est définitivement — d'où l'écriture
-
-conditionnelle côté repository, qui n'écrase jamais une valeur déjà connue.
-**Avant `logger.info('Processing Slack message', { user, channel, textLength: text.length });`**
-
-⚠️ Le TEXTE n'est PAS journalisé, et c'est le même raisonnement que pour `audit_logs`
-
-vingt lignes plus bas : le DM au bot est le canal privilégié pour parler d'un salaire,
-
-d'un arrêt maladie ou d'un litige. Le recopier en clair en niveau `info` l'expose à tout
-
-ce qui lit les logs — plateforme comprise. `maskPii` ne rattrapait rien ici : `text`
-
-n'est pas dans `PII_KEYS`.
-
-Ce qu'on garde est ce qui sert au diagnostic : qui, où, et la TAILLE — c'est elle qui
-
-distingue un message vide d'un pavé, sans en révéler le contenu.
-**Avant `status: 'accepted',`**
-
-⚠️ `accepted`, PAS `success` — correctif du 2026-08-19. Cette ligne est écrite avant
-
-le débit du budget, avant l'appel d'agent, avant la publication, et rien ne la met à
-
-jour ensuite : le défaut `?? 'success'` de `writeAuditLog` faisait donc enregistrer
-
-comme réussi un message qui allait échouer. La colonne est INDEXÉE pour qu'un humain
-
-filtre dessus, et les deux autres sites passent bien `'denied'` — c'était un oubli,
-
-pas un arbitrage. On dit ce qu'on a constaté : la demande est entrée.
-**Avant `details: { accessLevel: accessLevel ?? 'not_evaluated', isDirectMessage },`**
-
-Le TEXTE n'est jamais enregistré : le DM au bot est le canal privilégié pour parler
-
-d'un salaire ou d'un litige, et une table consultable n'expire pas comme un log.
 **Avant `await this.chargeModelBudget(user);`**
 
 ⚠️ LE DÉBIT DU BUDGET MODÈLE A LIEU ICI, et pas à l'ACK.
@@ -4748,7 +4706,7 @@ successifs ne reçoivent pas forcément la même phrase.
 (« c'est prêt », « envoyé ») : le marqueur est remplacé par la réponse, et un refus ne doit pas
 démentir ce qu'il vient d'annoncer. Un test l'interdit.
 
-**Avant `const chain = planIntentChain(ctx.text, ctx.history.at(-1)?.agentId);`**
+**Avant `const chain = ctx.forcedAgentId ? null : planIntentChain(ctx.text, ctx.history.at(-1)?.agentId);`**
 
 ⚠️ **DEUX DEMANDES DANS UN MESSAGE, ET LA SECONDE DISPARAISSAIT EN SILENCE — 2026-08-25.**
 
@@ -5422,7 +5380,7 @@ Dans les deux sens, un tel état doit se voir : il ne se déduit d'aucun symptô
 « le bot ne sait plus rien faire » ne désignerait pas sa cause.
 ### `src/features/notification/infrastructure/handlers/public-api.ts`
 
-**Avant `export { FILE_ATTACHMENT_REPLY } from '../../domain/services/deterministic-replies';`**
+**Avant `export { FILE_ATTACHMENT_REPLY } from '../../../attachment/domain/services/intake-replies';`**
 
 Réexports de compatibilité : `slack-interactions.route.ts` et trois tests importent
 
@@ -8012,3 +7970,50 @@ Le collant ne revendique un outil que s'il le **porte** : l'explication du routa
 **Avant `export function auditShortCircuit(`**
 
 La trace est écrite au moment du **choix**, avant d'agir : si l'action échoue ensuite, le court-circuit a bien été décidé et reste compté. `durationMs` est nul pour `profile_done`, qui ne connaît pas l'horodatage du message : un zéro inventé fausserait les médianes. Pour un genre privé (`PRIVATE_KINDS`, aujourd'hui `distress`) l'acteur est écrit `unknown` : la trace durable ne doit pas relier un compte Slack à un message classé détresse.
+
+### `src/features/notification/infrastructure/handlers/short-circuit-audit.ts`
+
+⚠️ Déplacé hors de `handle-message.ts` le 2026-12-01 (cliquet ADR-008 : l'étape pièce jointe ajoutait des lignes à un fichier déjà au-dessus des limites). Le texte des entrées est inchangé ; seule la déclaration a changé de fichier.
+
+**Avant `if (isDirectMessage && user) {`**
+
+Le canal `D…` est appris ICI et NULLE PART AILLEURS : `conversations.list({types:'im'})`
+
+répond `missing_scope` faute du scope `im:read`. Slack nous le livre gratuitement dans
+
+`event.channel`, et une fois perdu il l'est définitivement — d'où l'écriture
+
+conditionnelle côté repository, qui n'écrase jamais une valeur déjà connue.
+**Avant `logger.info('Processing Slack message', { user, channel, textLength: text.length });`**
+
+⚠️ Le TEXTE n'est PAS journalisé, et c'est le même raisonnement que pour `audit_logs`
+
+vingt lignes plus bas : le DM au bot est le canal privilégié pour parler d'un salaire,
+
+d'un arrêt maladie ou d'un litige. Le recopier en clair en niveau `info` l'expose à tout
+
+ce qui lit les logs — plateforme comprise. `maskPii` ne rattrapait rien ici : `text`
+
+n'est pas dans `PII_KEYS`.
+
+Ce qu'on garde est ce qui sert au diagnostic : qui, où, et la TAILLE — c'est elle qui
+
+distingue un message vide d'un pavé, sans en révéler le contenu.
+**Avant `status: 'accepted',`**
+
+⚠️ `accepted`, PAS `success` — correctif du 2026-08-19. Cette ligne est écrite avant
+
+le débit du budget, avant l'appel d'agent, avant la publication, et rien ne la met à
+
+jour ensuite : le défaut `?? 'success'` de `writeAuditLog` faisait donc enregistrer
+
+comme réussi un message qui allait échouer. La colonne est INDEXÉE pour qu'un humain
+
+filtre dessus, et les deux autres sites passent bien `'denied'` — c'était un oubli,
+
+pas un arbitrage. On dit ce qu'on a constaté : la demande est entrée.
+**Avant `details: { accessLevel: accessLevel ?? 'not_evaluated', isDirectMessage },`**
+
+Le TEXTE n'est jamais enregistré : le DM au bot est le canal privilégié pour parler
+
+d'un salaire ou d'un litige, et une table consultable n'expire pas comme un log.

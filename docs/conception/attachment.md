@@ -6,12 +6,13 @@
 >
 > Chaque entrée est ancrée sur la **déclaration** qu'elle commente, jamais sur un numéro de ligne.
 
-⚠️ **État au 2026-12-01 : TRANCHES 1 ET 2.** L'agent, l'outil, le dépôt (Drizzle + doublure), la purge
-au cron et les **extracteurs PDF/DOCX/Markdown** existent ; l'agent est câblé dans `src/mastra/index.ts`, les
-extracteurs ne le sont pas encore (ils n'ont pas d'appelant : `verify:bundle` ne les a donc jamais vus).
-**Rien ne le rend encore atteignable** : pas de téléchargement Slack, pas de routage, pas d'écriture dans
-`attachment_texts`, et `forget()` ne couvre pas encore cette table. L'agent est enregistré mais n'est routé par personne.
-La table doit être créée par `scripts/ddl/attachment-texts.sql` **avant** tout déploiement.
+⚠️ **État au 2026-12-01 : TRANCHES 1, 2 ET 3 — LE CHEMIN EST CÂBLÉ DE BOUT EN BOUT, ET NON DÉPLOYÉ.** Un
+PDF, un DOCX ou un `.md` déposé en DM (ou dans un fil engagé) est téléchargé côté serveur, lu, enregistré
+dans `attachment_texts`, puis confié à `documentReaderAgent`. Rien de tout cela n'est en production : il faut
+d'abord appliquer `scripts/ddl/attachment-texts.sql`, ajouter le scope `files:read` à l'app Slack **et la
+réinstaller**, puis déployer. Sans le scope, Slack répond une page de connexion HTML avec un statut 200 :
+l'adaptateur la reconnaît et rend `missing_scope`, ce que la personne lit comme « je n'ai pas le droit de
+télécharger les fichiers ».
 
 ---
 
@@ -53,7 +54,8 @@ Droit de lecture : son propre document toujours ; celui d'autrui au niveau `full
 
 ⚠️ **Coût en jetons.** Un tool-result est réémis à chaque aller-retour suivant. La tranche est donc
 plafonnée (`CHUNK_CHARS` = 6 000, ≈ 1 700 jetons au ratio du dépôt) et sa taille ne dépend pas de la
-longueur du document — verrouillé par `tests/unit/attachment/read-attachment.test.ts`. Le plafond de
+longueur du document — verrouillé par `tests/unit/attachment/read-attachment.test.ts`. FLOOR mesuré le 2026-12-01 (ratio 3,5, comme les autres agents) : **788 jetons** (701 d'instructions + 87
+d'outil), le plus léger des cinq agents — l'outil unique et les instructions courtes le permettent. Le plafond de
 6 000 est une valeur de départ **non mesurée en production** : Groq limite à 8 000 jetons par minute.
 
 ## `features/attachment/domain/ports/attachment-text.repository.ts`
@@ -115,3 +117,65 @@ produits par les renderers du dépôt : PDF 83 ms, DOCX 19 ms, accents conservé
 de prétendre avoir lu : un PDF scanné rend `no_text`, jamais un texte vide présenté comme lu.
 ⚠️ `npm run audit:gate` a signalé `cross-spawn` comme avis NOUVEAU le jour de l'ajout : il vient de
 `@mastra/core → execa`, pas de ces deux paquets, et n'a pas été accepté dans la liste du garde-fou.
+
+## `features/attachment/domain/services/file-intake.ts`
+
+**Avant `export function classifyFiles(files: readonly SlackFileInfo[] | undefined): FileIntake {`**
+
+Décide, depuis la seule charge utile de l'événement et AVANT tout téléchargement, ce qu'on fait d'un message
+qui porte des fichiers : `none`, `accepted`, `unsupported`, `too_large`, `multiple`. Le filtre porte sur
+l'EXTENSION et la taille annoncée, et rien d'autre : c'est un tri bon marché qui évite de télécharger ce qu'on
+refusera de toute façon. La vérité sur le type est la **signature du contenu**, contrôlée après le
+téléchargement (`detectAttachmentKind`). Un seul fichier à la fois : plusieurs fichiers dans un message
+rendent `multiple`, parce que « le dernier document de la conversation » doit rester une phrase sans
+ambiguïté. Une taille absente est traitée comme excessive, jamais comme nulle.
+Ce prédicat est la source UNIQUE du court-circuit `file_attachment` ET du miroir `isAnsweredWithoutModel`
+(`isAcceptedUpload`) : un fichier accepté coûte du budget modèle, un fichier refusé n'en coûte pas, et les
+deux côtés ne peuvent plus diverger.
+
+## `features/attachment/infrastructure/services/slack-file-downloader.ts`
+
+**Avant `export async function downloadSlackFile(`**
+
+Le téléchargement se fait **côté serveur**, jamais par le modèle, et le jeton du bot ne part que vers
+`files.slack.com` (`isSlackFileUrl` : https, hôte exact, sans identifiants — `files.slack.com.evil.com` est
+refusé). Pas de suivi de redirection (`redirect: 'manual'`) : une redirection vers un autre hôte emporterait
+l'en-tête d'autorisation, donc tout 3xx est un échec. Le plafond de 5 Mio porte sur les octets REÇUS et pas
+seulement sur la taille annoncée : un `size` menteur ne doit rien ouvrir. Une réponse `text/html` avec statut
+200 est la façon dont Slack signale l'absence du scope `files:read` ; elle est rendue `missing_scope` au lieu
+d'être passée à un extracteur qui répondrait « fichier abîmé ».
+
+## `features/attachment/application/services/ingest-attachment.ts`
+
+**Avant `export async function ingestAttachment(`**
+
+Télécharge, vérifie la signature, extrait, enregistre — dans cet ordre, et chaque refus est TYPÉ
+(`FileIngestFailure`) pour que la réponse puisse dire pourquoi. Rien n'est écrit tant que l'extraction n'a pas
+réussi : un PDF scanné ne laisse aucune ligne vide « lue ». Le nom de fichier stocké est dérivé par liste
+blanche (`storedFilename`) et ne sort jamais vers le modèle. Le texte est plafonné à 60 000 caractères
+(`capForStorage`) et le troncage est RENDU, pas avalé.
+
+## `features/attachment/application/services/attachment-turn.ts`
+
+**Avant `export async function prepareAttachmentTurn(`**
+
+Le seul point où le handler Slack rencontre cette feature, sous la forme d'une fonction injectée
+(`AttachmentTurnPort`) : le handler n'importe aucune infrastructure d'`attachment`, ce que la règle de
+dépendance entre features exige. Sans port câblé, un fichier accepté reçoit une réponse honnête (« cette
+fonction n'est pas active ici »), jamais un silence. Un message sans texte reçoit une demande par défaut
+(`DEFAULT_DOCUMENT_REQUEST`) écrite par le serveur : sans elle, `no_textual_content` répondrait « je ne lis
+que le texte » à quelqu'un qui vient d'envoyer un document.
+
+## `features/notification/infrastructure/handlers/attachment/admit-turn.ts`
+
+**Avant `export async function admitTurn(`**
+
+Rassemble les trois gestes qui précèdent l'appel de modèle : tracer le message, lire le document joint,
+débiter le budget modèle. L'ordre compte : la lecture précède le débit, parce qu'un refus ou un échec de
+lecture ne coûte aucun jeton et ne doit donc pas consommer le plafond quotidien. Le routage vers
+`documentReaderAgent` est STRUCTUREL (`forcedAgentId`), pas lexical : un document déposé n'a pas de mot-clé
+à reconnaître, et le routage collant fait ensuite suivre les questions de suite. Le fichier vit dans un
+sous-dossier pour ne pas aggraver le décompte du dossier `handlers/` (ADR-008).
+⚠️ **Limite connue** : l'oubli (« oublie ce que je t'ai dit ») emporte les documents de la personne via
+`withAttachmentErasure`, mais seulement dans le chemin DM, comme l'archive de connaissance ; en fil de canal,
+les documents ne sont retirés que par l'expiration de 30 jours.

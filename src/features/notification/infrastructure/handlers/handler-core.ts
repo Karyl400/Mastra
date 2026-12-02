@@ -40,6 +40,7 @@ import { DEFAULT_PRUNE_PROBABILITY } from './conversation-memory';
 import { DEFAULT_IN_FLIGHT_GRACE_MS } from './event-dedup';
 import { buildAccessGuard } from './access-guard.factory';
 import { buildRateLimiter } from './rate-limiter.factory';
+import type { AttachmentTurnPort } from '../../../attachment/application/services/attachment-turn';
 
 export class SlackHandlerCore {
   readonly slack: WebClient;
@@ -68,17 +69,15 @@ export class SlackHandlerCore {
     ttl: 12 * 60 * 60 * 1000,
     allowStale: false,
   });
-
   private readonly botToken: string;
-
   readonly audit: AuditSink;
-
   readonly pendingEmailRepo: PendingInterviewEmailRepository | null | undefined;
   readonly now: () => Date;
   readonly knowledgeIngestion: KnowledgeIngestionPort | null | undefined;
   readonly knowledgeErasure: KnowledgeErasurePort | null | undefined;
   readonly notificationRepo: NotificationRepository | null | undefined;
   readonly sendEmail: SendEmailPort | undefined;
+  readonly attachmentTurn: AttachmentTurnPort | null | undefined;
 
   constructor(botToken: string, mastra: Mastra, options: SlackEventsHandlerOptions = {}) {
     this.botToken = botToken;
@@ -94,7 +93,7 @@ export class SlackHandlerCore {
     this.profileRepo = options.profileRepository;
     this.pendingEmailRepo = options.pendingEmailRepository;
     this.now = options.now ?? (() => new Date());
-    this.sendEmail = options.sendEmail;
+    ({ sendEmail: this.sendEmail, attachmentTurn: this.attachmentTurn } = options);
     this.knowledgeIngestion = options.knowledgeIngestion;
     this.knowledgeErasure = options.knowledgeErasure;
     this.notificationRepo = options.notificationRepository;

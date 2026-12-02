@@ -19,17 +19,19 @@ import {
 } from '../../../../shared/message-shape';
 import { pickVariant } from '../../../../shared/reply-variants';
 import { REFERS_BACK_REPLY, TOO_MANY_INTENTS_REPLY, planIntentChain } from './intent-chain';
+import {
+  FILE_ATTACHMENT_REPLY,
+  fileRefusalReply,
+  isAcceptedUpload,
+} from '../../../attachment/domain/services/intake-replies';
 import { MAX_USER_INPUT_LENGTH } from '../../../../shared/security/llm-guardrail';
 
 export const FILE_SHARE_SUBTYPE = 'file_share';
 
-export const FILE_ATTACHMENT_REPLY =
-  'Je ne sais pas lire les pièces jointes — ni les images, ni les PDF, ni les documents. ' +
-  "Dis-moi en quelques mots ce dont tu as besoin et je m'en occupe.";
-
 export interface DeterministicReplyInput {
   readonly text: string;
   readonly subtype?: string;
+  readonly files?: Parameters<typeof isAcceptedUpload>[0];
   readonly messageTs?: string;
   readonly isDirectMessage?: boolean;
 }
@@ -66,12 +68,13 @@ export const DETERMINISTIC_REPLIES: readonly DeterministicReply[] = [
   },
   {
     name: 'file_attachment',
-    matches: ({ subtype }) => subtype === FILE_SHARE_SUBTYPE,
+    matches: ({ subtype, files }) => subtype === FILE_SHARE_SUBTYPE && !isAcceptedUpload(files),
     reply: FILE_ATTACHMENT_REPLY,
+    resolveReply: fileRefusalReply,
   },
   {
     name: 'no_textual_content',
-    matches: ({ text }) => hasNoTextualContent(text),
+    matches: ({ text, files }) => hasNoTextualContent(text) && !isAcceptedUpload(files),
     reply: CONTENT_FREE_REPLY,
     variants: CONTENT_FREE_REPLIES,
   },
@@ -139,10 +142,7 @@ export function replyFor(entry: DeterministicReply, input: DeterministicReplyInp
   if (entry.resolveReply) {
     return entry.resolveReply(input);
   }
-  if (!entry.variants) {
-    return entry.reply;
-  }
-  return pickVariant(entry.variants, input.messageTs);
+  return entry.variants ? pickVariant(entry.variants, input.messageTs) : entry.reply;
 }
 
 export function findActingReply(input: DeterministicReplyInput): DeterministicReply | undefined {

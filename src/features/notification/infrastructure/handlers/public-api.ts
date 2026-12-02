@@ -8,7 +8,7 @@ export * from './response-notices';
 
 export * from './onboarding-turn-state';
 
-export { FILE_ATTACHMENT_REPLY } from '../../domain/services/deterministic-replies';
+export { FILE_ATTACHMENT_REPLY } from '../../../attachment/domain/services/intake-replies';
 
 export {
   GENERIC_FAILURE,

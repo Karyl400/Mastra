@@ -1,3 +1,4 @@
+import { DOCUMENT_READER_AGENT_ID } from '../../domain/services/attachment-policy';
 import { Agent } from '@mastra/core/agent';
 import type { ToolsInput } from '@mastra/core/agent';
 
@@ -16,7 +17,7 @@ export function makeDocumentReaderAgent(tools: ToolsInput) {
   assertOnlyReaderTools(Object.keys(tools));
 
   return new Agent({
-    id: 'documentReaderAgent',
+    id: DOCUMENT_READER_AGENT_ID,
     name: 'Document Reader Agent',
     instructions: buildAgentInstructions(
       `${DOCUMENT_READER_PROMPT}\n\n${agentToolBoundary(tools)}\n\n${AGENT_STYLE_BLOCK}\n\n${AGENT_ANTI_INVENTION_BLOCK}`,

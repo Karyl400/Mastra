@@ -26,11 +26,20 @@ export async function postPlainMessage(
   }
 }
 
+function agentFor(
+  self: SlackHandlerInternals,
+  ctx: Omit<AgentPipelineContext, 'progress'>,
+  step: { text: string; agentId: string },
+): string {
+  const sticky = ctx.history.at(-1)?.agentId;
+  return ctx.forcedAgentId ?? (step.agentId || self.routeToAgent(step.text, sticky));
+}
+
 export async function runIntentChain(
   self: SlackHandlerInternals,
   ctx: Omit<AgentPipelineContext, 'progress'>,
 ): Promise<void> {
-  const chain = planIntentChain(ctx.text, ctx.history.at(-1)?.agentId);
+  const chain = ctx.forcedAgentId ? null : planIntentChain(ctx.text, ctx.history.at(-1)?.agentId);
   const steps = chain?.steps.length ? chain.steps : [{ text: ctx.text, agentId: '' }];
 
   if (steps.length > 1) {
@@ -52,7 +61,7 @@ export async function runIntentChain(
       return;
     }
 
-    const agentId = step.agentId || self.routeToAgent(step.text, ctx.history.at(-1)?.agentId);
+    const agentId = agentFor(self, ctx, step);
     const progress = await startProgress(self.slack, {
       channel: ctx.channel,
       threadTs: ctx.threadTs,

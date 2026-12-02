@@ -1,9 +1,8 @@
-import { logger } from '../../../../shared/logger';
-import { AUDIT_ACTIONS } from '../../../../shared/audit-actions';
 import { findActingReply } from '../../domain/services/deterministic-replies';
 import { onboardingNudge } from '../../../onboarding/domain/services/onboarding-nudge';
 import type { SlackHandlerInternals } from './handler-internals';
 import { auditShortCircuit } from './short-circuit-audit';
+import { admitTurn } from './attachment/admit-turn';
 import type { SlackMessageEvent } from './slack-event.types';
 import { buildMessageContext, runStaticReply } from './message-context';
 import { resolvePendingEmail } from './pending-email';
@@ -12,7 +11,6 @@ import { runErasure, runPinFact } from './acting-shortcuts';
 import { runCancelReminder } from './reminder-cancellation';
 import { runProfileForm } from './profile-form';
 import { enforceAuthorization } from './requester-identity';
-import { chargeModelBudget, notifyRateLimited } from './rate-limit-gate';
 import { runIntentChain } from './intent-chain-runner';
 import { runDeadline } from '../../../../shared/llm/run-deadline';
 
@@ -53,37 +51,6 @@ async function runActingShortcut(
         remember: shouldRememberTurn(history),
       });
   }
-}
-
-function recordAndAudit(
-  self: SlackHandlerInternals,
-  input: {
-    user: string | undefined;
-    channel: string;
-    text: string;
-    isDirectMessage: boolean;
-    accessLevel: string | undefined;
-  },
-): void {
-  const { user, channel, text, isDirectMessage, accessLevel } = input;
-
-  if (isDirectMessage && user) {
-    void self
-      .getDirectoryRepo()
-      ?.rememberDmChannel(user, channel)
-      .catch((error) => logger.debug('Could not record the DM channel', { user, error }));
-  }
-
-  logger.info('Processing Slack message', { user, channel, textLength: text.length });
-
-  void self.audit({
-    action: AUDIT_ACTIONS.slackMessage,
-    actorId: user ?? 'unknown',
-    status: 'accepted',
-    resourceType: 'SlackChannel',
-    resourceId: channel,
-    details: { accessLevel: accessLevel ?? 'not_evaluated', isDirectMessage },
-  });
 }
 
 type ShortCircuitInput = Parameters<typeof findActingReply>[0];
@@ -165,6 +132,7 @@ export async function handleMessage(
   const shortCircuitInput = {
     text,
     subtype: event.subtype,
+    files: event.files,
     isDirectMessage,
     messageTs: event.ts,
   };
@@ -190,16 +158,15 @@ export async function handleMessage(
     return;
   }
 
-  recordAndAudit(self, { user, channel, text, isDirectMessage, accessLevel });
-
-  if (!(await chargeModelBudget(self, user))) {
-    await notifyRateLimited(self, channel, 'daily');
+  const admitted = await admitTurn(self, context, accessLevel);
+  if (!admitted) {
     return;
   }
 
   await runIntentChain(self, {
     event,
-    text,
+    text: admitted.text,
+    forcedAgentId: admitted.forcedAgentId,
     channel,
     threadTs,
     user,

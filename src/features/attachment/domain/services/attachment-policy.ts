@@ -1,3 +1,5 @@
+export const DOCUMENT_READER_AGENT_ID = 'documentReaderAgent';
+
 export const ACCEPTED_KINDS = ['pdf', 'docx', 'markdown'] as const;
 
 export type AttachmentKind = (typeof ACCEPTED_KINDS)[number];

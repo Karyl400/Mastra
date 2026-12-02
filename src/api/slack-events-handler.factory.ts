@@ -17,11 +17,11 @@ import { KnowledgeIngestionService } from '../features/knowledge/application/ser
 import { ModelFactSummarizer } from '../features/knowledge/infrastructure/services/model-fact-summarizer.service';
 import { DrizzleMessageArchiveRepository } from '../features/knowledge/infrastructure/repositories/drizzle-message-archive.repository';
 import { DrizzleKnowledgeFactRepository } from '../features/knowledge/infrastructure/repositories/drizzle-knowledge-fact.repository';
+import { buildAttachmentTurn, withAttachmentErasure } from '../mastra/attachment-tools';
 import { createEmailProvider } from '../features/notification/infrastructure/providers/email-provider.factory';
 
 let cachedHandler: SlackEventsHandler | undefined;
 let cachedMastra: Mastra | undefined;
-
 let handlerOptionsForTests: SlackEventsHandlerOptions | undefined;
 
 let cachedEventsEmailProvider: ReturnType<typeof createEmailProvider> | undefined;
@@ -41,21 +41,20 @@ function buildWelcomeChannels(botToken: string) {
 export function getSlackEventsHandler(mastra: Mastra): SlackEventsHandler {
   if (!cachedHandler || cachedMastra !== mastra) {
     const botToken = process.env.SLACK_BOT_TOKEN ?? '';
-    const knowledgeArchiveRepo = new DrizzleMessageArchiveRepository();
-    const knowledgeFactRepo = new DrizzleKnowledgeFactRepository();
+    const stores = {
+      archive: new DrizzleMessageArchiveRepository(),
+      facts: new DrizzleKnowledgeFactRepository(),
+    };
     cachedHandler = new SlackEventsHandler(botToken, mastra, {
       welcomeChannels: buildWelcomeChannels(botToken),
       interviewRepository: new DrizzleOnboardingInterviewRepository(),
       profileRepository: new DrizzleEmployeeRepository(),
       pendingEmailRepository: new DrizzlePendingInterviewEmailRepository(),
       notificationRepository: new DrizzleNotificationRepository(),
-      knowledgeErasure: new KnowledgeErasureService({
-        archive: knowledgeArchiveRepo,
-        facts: knowledgeFactRepo,
-      }),
+      attachmentTurn: buildAttachmentTurn(botToken),
+      knowledgeErasure: withAttachmentErasure(new KnowledgeErasureService(stores)),
       knowledgeIngestion: new KnowledgeIngestionService({
-        archive: knowledgeArchiveRepo,
-        facts: knowledgeFactRepo,
+        ...stores,
         summarizer: new ModelFactSummarizer(),
       }),
       sendEmail: (to, subject, body) => getEventsEmailProvider().sendEmail(to, subject, body),

@@ -177,7 +177,7 @@
     "src/api/slack-events-handler.factory.ts": {
       "functions": 6,
       "longFunctions": 1,
-      "longest": 27
+      "longest": 26
     },
     "src/api/slack-events.route.ts": {
       "lines": 148,
@@ -633,12 +633,12 @@
       "longest": 26
     },
     "src/features/notification/infrastructure/handlers/handle-message.ts": {
-      "lines": 215,
-      "longFunctions": 4,
+      "lines": 182,
+      "longFunctions": 3,
       "longest": 72
     },
     "src/features/notification/infrastructure/handlers/handler-core.ts": {
-      "lines": 177,
+      "lines": 176,
       "functions": 9,
       "longFunctions": 1,
       "longest": 31

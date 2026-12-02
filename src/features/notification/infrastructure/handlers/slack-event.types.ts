@@ -1,3 +1,5 @@
+import type { SlackFileInfo } from '../../../attachment/domain/services/file-intake';
+
 export interface SlackMessageEvent {
   type?: string;
   subtype?: string;
@@ -10,6 +12,7 @@ export interface SlackMessageEvent {
   bot_id?: string;
   app_id?: string;
   bot_profile?: unknown;
+  files?: SlackFileInfo[];
 }
 
 export interface SlackTeamJoinUser {

@@ -23,6 +23,7 @@ Sous "OAuth & Permissions", ajoutez les scopes Bot Token:
 - `im:read` - Pour lire les messages directs
 - `users:read` - Pour lire les informations utilisateur
 - `users:read.email` - Pour accéder aux emails utilisateurs
+- `files:read` - Pour télécharger les documents déposés (PDF, DOCX, Markdown) et les lire. **Après l'ajout, réinstaller l'app** (*Install App → Reinstall to Workspace*, jusqu'à *Allow*) : l'ajout seul ne propage rien. Sans ce scope, Slack sert une page de connexion HTML à la place du fichier ; Marcel répond alors qu'il n'a pas le droit de télécharger les fichiers.
 
 ### 3. Configuration des Events
 

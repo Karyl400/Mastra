@@ -26,14 +26,13 @@ import type { writeAuditLog } from '../../../../infrastructure/audit/audit-log';
 import type { startProgress } from '../providers/slack-progress';
 import type { SlackMessageEvent } from './slack-event.types';
 import type { InterviewStepInput } from './interview-journey';
+import type { AttachmentTurnPort } from '../../../attachment/application/services/attachment-turn';
 
 export type ProfileRepositoryPort = {
   findByEmail(email: string): Promise<ProfileSnapshot | null>;
   findById?(id: string): Promise<ProfileSnapshot | null>;
 };
-
 export type AuditSink = (entry: Parameters<typeof writeAuditLog>[0]) => Promise<unknown>;
-
 export type SendEmailPort = (to: string, subject: string, body: EmailBody) => Promise<unknown>;
 
 export interface SlackEventsHandlerOptions {
@@ -55,13 +54,13 @@ export interface SlackEventsHandlerOptions {
   accessGuard?: SlackAccessGuard | null;
   rateLimiter?: SlackRateLimiter | null;
   pruneProbability?: number;
-
   auditSink?: AuditSink;
   pendingEmailRepository?: PendingInterviewEmailRepository | null;
   sendEmail?: SendEmailPort;
   knowledgeIngestion?: KnowledgeIngestionPort | null;
   knowledgeErasure?: KnowledgeErasurePort | null;
   notificationRepository?: NotificationRepository | null;
+  attachmentTurn?: AttachmentTurnPort | null;
   now?: () => Date;
 }
 
@@ -73,7 +72,6 @@ export interface DedupEntry {
 }
 
 export type StepOutcome = 'served' | 'blocked';
-
 export type AgentTurnPhase = 'route' | 'resolve-agent' | 'wrap' | 'generate' | 'sanitize' | 'post';
 
 export interface AgentTurnState {
@@ -114,6 +112,7 @@ export interface AgentPipelineContext {
   deadline: number;
   pendingEmailReminder?: string;
   onboardingReminder?: string;
+  forcedAgentId?: string;
 }
 
 export interface SlackHandlerInternals {
@@ -135,6 +134,7 @@ export interface SlackHandlerInternals {
   readonly knowledgeIngestion: KnowledgeIngestionPort | null | undefined;
   readonly knowledgeErasure: KnowledgeErasurePort | null | undefined;
   readonly sendEmail: SendEmailPort | undefined;
+  readonly attachmentTurn: AttachmentTurnPort | null | undefined;
   readonly audit: AuditSink;
   readonly now: () => Date;
   teamIdWarningEmitted: boolean;

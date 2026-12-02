@@ -61,7 +61,7 @@ async function routeAndResolve(
   const { text, user, history, progress } = ctx;
 
   const stickyAgentId = history.at(-1)?.agentId;
-  const agentId = self.routeToAgent(text, stickyAgentId);
+  const agentId = ctx.forcedAgentId ?? self.routeToAgent(text, stickyAgentId);
   const explanation = explainRoute(text, stickyAgentId);
   state.route = explanation.agentId === agentId ? explanation : null;
   state.agentId = agentId;

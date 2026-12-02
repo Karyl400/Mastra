@@ -33,8 +33,8 @@ export function eventIsAnsweredWithoutModel(event: SlackEvent): boolean {
   }
 
   return isAnsweredWithoutModel({
+    ...event,
     text: cleanText(event.text),
-    subtype: event.subtype,
     isDirectMessage: event.channel_type === 'im' || (event.channel ?? '').startsWith('D'),
   });
 }

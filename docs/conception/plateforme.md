@@ -2847,7 +2847,7 @@ demain, un rappel non remis ne l'est pas.
 
 ### `src/api/slack-events-handler.factory.ts`
 
-**Avant `knowledgeErasure: new KnowledgeErasureService({`**
+**Avant `knowledgeErasure: withAttachmentErasure(new KnowledgeErasureService(stores)),`**
 
 ⚠️ **UNE SEULE PAIRE DE DÉPÔTS pour l'ingestion ET l'effacement.**
 
@@ -3457,3 +3457,19 @@ Purge des entrées expirées à chaque écriture : la table reste bornée sans c
 `idx_tool_run_keys_expires_at` rend ce `DELETE` négligeable. DDL :
 `scripts/ddl/tool-run-keys.sql` (rejouable). Sans la table, la garde retombe sur la mémoire de
 l'instance.
+
+### `src/mastra/attachment-tools.ts`
+
+**Avant `export function buildAttachmentTurn(botToken: string): AttachmentTurnPort {`**
+
+Racine de composition de la lecture de documents : seul endroit qui assemble le téléchargeur, l'extracteur
+et le dépôt Drizzle. Les extracteurs sont importés STATIQUEMENT (`unpdf`, `mammoth`) : c'est ce qui les fait
+entrer dans le bundle, et `verify:bundle` relit depuis le bundle un vrai PDF et un vrai DOCX qu'il vient de
+produire — un manifeste présent ne prouve pas qu'un document se lise.
+
+**Avant `export function withAttachmentErasure(`**
+
+L'oubli à la demande emporte aussi les documents lus de la personne. Le décorateur ajoute le compte au champ
+`messages` du rapport existant (le handler n'additionne que ce champ et `facts`) et se déclare `partial` si la
+suppression échoue : il ne prétend jamais avoir effacé. La rétention par expiration (30 jours, purgée au cron)
+reste le filet pour tout ce que l'oubli ne couvre pas.

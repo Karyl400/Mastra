@@ -1,6 +1,6 @@
 # Lecture de documents joints — spécification (phase 1)
 
-Date : 2026-12-01 · Statut : tranche 1 codée (agent, outil, dépôt, purge) ; téléchargement, extraction, routage et `forget()` restent à faire.
+Date : 2026-12-01 · Statut : tranches 1 à 3 codées (agent, outil, dépôt, purge, extracteurs, téléchargement, ingestion, routage structurel, court-circuit et miroir, oubli par DM) ; non déployé, FLOOR du nouvel agent et cas d'évaluation à faire.
 
 ## 1. But et périmètre
 

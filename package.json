@@ -36,7 +36,7 @@
     "eval": "npx tsx --env-file=.env scripts/eval-golden.mts",
     "smoke:slack": "node --env-file=.env scripts/smoke-slack.mjs",
     "smoke:email": "node --env-file=.env scripts/smoke-email.mjs",
-    "verify:bundle": "node scripts/verify-vercel-bundle.js --require pdfkit,pdfmake,js-md5,fontkit,docx",
+    "verify:bundle": "node scripts/verify-vercel-bundle.js --require pdfkit,pdfmake,js-md5,fontkit,docx,unpdf,mammoth && node scripts/bundle/verify-reading.mjs",
     "prepare": "husky",
     "lint": "eslint src scripts --ext .ts,.mts,.mjs,.js",
     "format": "prettier --write .",
