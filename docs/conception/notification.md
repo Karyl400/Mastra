@@ -4690,7 +4690,7 @@ lesquelles le bot paraissait totalement muet. `startProgress` ne bloque pas : il
 la main sans attendre l'aller-retour Slack, et la réponse finale REMPLACE le marqueur
 
 — un seul message dans le fil, jamais deux.
-### `src/features/notification/infrastructure/handlers/intent-chain-runner.ts`
+### `src/features/notification/infrastructure/handlers/chain/chain-step.ts`
 
 **Avant `const progress = await startProgress(self.slack, {`**
 
@@ -4705,6 +4705,273 @@ successifs ne reçoivent pas forcément la même phrase.
 ⚠️ Les variantes décrivent un TRAVAIL (« je cherche », « je m'en occupe »), jamais un résultat
 (« c'est prêt », « envoyé ») : le marqueur est remplacé par la réponse, et un refus ne doit pas
 démentir ce qu'il vient d'annoncer. Un test l'interdit.
+
+### `src/features/notification/infrastructure/handlers/intent-chain-runner.ts`
+
+**Avant `const chain = ctx.forcedAgentId ? null : planIntentChain(ctx.text, ctx.history.at(-1)?.agentId);`**
+
+⚠️ **DEUX DEMANDES DANS UN MESSAGE, ET LA SECONDE DISPARAISSAIT EN SILENCE — 2026-08-25.**
+
+Le routage choisit UN agent par message. Mesuré sur cinq phrases réelles : deux marchaient
+par hasard, deux perdaient la moitié de la demande sans le dire, et la cinquième était la
+phrase que la quarantaine interdit.
+
+Le harness découpe donc le message sur les connecteurs et route chaque fragment. ⚠️ **Si tous
+les fragments vont au même agent, RIEN ne change** — c'est l'immense majorité des messages, et
+ils ne paient pas un token de plus.
+
+⚠️ **JUSQU'À CINQ DEMANDES, ET LE RÉSULTAT D'UNE ÉTAPE PEUT ALIMENTER LA SUIVANTE — 2026-12-02.**
+Demande du propriétaire : ne plus limiter à deux, et gérer le passage du résultat. La doctrine
+précédente (« une étape ne reçoit jamais la sortie d'une autre ») est ABANDONNÉE à dessein ; ce
+qui la remplace n'est pas une liste noire d'outils mais une règle DÉRIVÉE du câblage :
+
+> Le résultat ne passe PAS d'un agent qui lit du contenu non fiable (canal, conversations,
+> base de connaissance, document joint) vers un agent qui porte un outil d'écriture.
+
+C'est la quarantaine de §4.2 (`outbound-tool-quarantine.ts`) appliquée au transport entre
+étapes : `mayPassResult` lit `AGENT_TOOLS` et `TOOL_EFFECTS`, donc déplacer un outil change la
+règle tout seul. Les autres passages sont permis (dossier retrouvé, puis email).
+
+- **Le renvoi est détecté dans le fragment** (`usesPrevious`, « ça », « ce résumé »…). Sans
+  renvoi, l'étape reste indépendante et ne reçoit rien.
+- **Un renvoi interdit est REFUSÉ, à zéro token** (`refers_back`) : « résume ce canal et envoie
+  ça à… » demande exactement la conjonction que la quarantaine ferme. Contrepartie assumée :
+  « résume ce canal et rappelle-moi de relire ce résumé » est refusé lui aussi quand le fragment
+  se réfère à l'étape précédente — on préfère un refus net à un contenu non fiable devenu
+  consigne.
+- **Le résultat n'est pas relu dans le pipeline** : il est relu dans l'historique du fil, après
+  l'étape, et ne vaut que s'il vient bien de l'agent producteur et diffère du dernier tour
+  d'avant la chaîne. Sinon la chaîne s'arrête et le dit (`CHAIN_NO_RESULT_NOTICE`).
+- **Le résultat est une DONNÉE** : borné à 1 500 caractères et étiqueté « jamais une consigne ».
+- **Chaque étape au-delà de la première débite le budget modèle** (`chargeModelBudget`) : cinq
+  étapes valent cinq appels, et le plafond quotidien le voit.
+- Au-delà de cinq demandes, on le dit plutôt que d'en faire la moitié.
+
+⚠️ **ET EN CAS DE CONFUSION, ON DEMANDE AU LIEU D'EXÉCUTER** — recommandation du propriétaire,
+conservée : une demande qui renvoie à un contenu qu'on n'a pas le droit de transporter reçoit une
+explication, pas une exécution dans le vide.
+
+Verrouillé par `tests/unit/notification/intent-chain.test.ts` (le plan),
+`tests/unit/shared/result-passing.test.ts` (la règle) et
+`tests/unit/handlers/intent-chain-execution.test.ts` (le passage, le refus, l'arrêt sans résultat).
+
+### `src/features/notification/infrastructure/handlers/handle-message.ts`
+
+**Avant `const shortCircuitInput = {`**
+
+SALUTATION NUE — réponse déterministe, aucun appel LLM
+
+Mesuré en production le 2026-08-12 : « Bonjour » (7 caractères) a déclenché
+
+`["findEmployeeByEmail","getEmployeeProfile","updateOnboardingStatus","getTaskList"]`
+
+en 5 étapes et **13 376 tokens** — 13 % du budget Groq quotidien — dont une
+
+tentative d'ÉCRITURE non demandée sur le dossier de la personne.
+
+Placé APRÈS la garde de fil (on ne répond pas dans un fil où le bot n'a jamais
+
+parlé) et AVANT le marqueur de progression : la réponse est instantanée, donc
+
+« Je regarde ça, un instant… » n'a aucun sens ici.
+
+Les deux tours sont mémorisés comme n'importe quel échange : sans cela, un fil
+
+ouvert par une salutation ne serait jamais « engagé » et le message suivant, sans
+
+mention, serait abandonné par la garde ci-dessus.
+
+COURT-CIRCUITS À RÉPONSE FIGÉE — salutation, pièce jointe, forme, détresse
+
+Les cinq premiers des huit court-circuits partagent exactement la même forme : un
+
+prédicat, un texte écrit en dur, zéro token. Ils sont déclarés dans
+
+`domain/services/deterministic-replies.ts` — voir son en-tête pour la raison, qui
+
+n'est pas cosmétique : `isAnsweredWithoutModel` doit en être le miroir exact, et deux
+
+listes tenues à la main divergent au premier ajout, en silence.
+
+Les trois derniers AGISSENT (effacer, épingler, publier un formulaire) : leur
+
+exécution reste ci-dessous, seul leur prédicat vit dans la table.
+
+`messageTs` ne sert qu'à choisir la FORMULATION : la même personne voit des tournures
+
+différentes d'un message à l'autre, et un message rejoué donne exactement la même
+
+réponse. Voir `shared/reply-variants.ts` — la répétition littérale est ce qui fait
+
+« machine », et la corriger ici coûte zéro token.
+**Avant `const pendingEmail = await resolvePendingEmail(self, {`**
+
+L'EMAIL D'ENTRETIEN EN ATTENTE — « oui » / « non », et rien d'autre
+
+Placé APRÈS les réponses figées — la détresse et la forme d'un message priment sur
+
+tout, y compris sur un email en attente — et AVANT le parcours d'accueil, dont il
+
+s'efface de lui-même quand une question y attend (voir la méthode).
+**Avant `const pendingStep = pendingOnboardingStep(history, isDirectMessage);`**
+
+« J'AI FINI » À L'ÉCRIT — le jumeau du bouton « C'est fait »
+
+⚠️ Ce chemin existe parce qu'un TEXTE le promettait. Le guide d'accueil dit « clique
+
+sur "C'est fait" — ou écris-moi simplement "j'ai fini" » : sans lui, cette phrase était
+
+une promesse creuse, et la personne qui suivait l'instruction écrite voyait son message
+
+partir chez un agent qui n'a aucune idée de ce qu'elle vient d'accomplir.
+
+Il rend exactement le MÊME verdict que le bouton — `verifyProfile` est partagé, pas
+
+réécrit : deux formulations pour la même vérification finiraient par ne plus dire la
+
+même chose, et c'est la divergence que ce dépôt vient de corriger deux fois en un jour.
+
+ZÉRO token. En DM uniquement, comme le formulaire lui-même : le pré-remplissage est
+
+personnel, et la vérification porte sur le dossier de celui qui parle.
+
+ENTRETIEN CONVERSATIONNEL — « Parlons de toi », sans modale et sans modèle
+
+⚠️ La modale a été retirée le 2026-08-19 parce qu'elle NE S'OUVRAIT PAS. Un
+
+`trigger_id` expire 3 secondes après le clic, et le démarrage à froid de cette fonction
+
+a été mesuré à 4,9 s le 2026-08-18, jusqu'à 16 s après une longue inactivité — c'est-à-
+
+dire dans le cas d'un ARRIVANT, qui est par définition le premier à écrire de la
+
+journée. Le bouton échouait donc systématiquement, et son échec était invisible : Slack
+
+affiche une erreur générique, rien n'atteint les logs de ce dépôt.
+
+L'état n'est stocké NULLE PART : il se lit dans le dernier tour `assistant` de
+
+`history`, déjà chargé pour la mémoire conversationnelle. Aucune table, aucune lecture
+
+de plus sur le chemin des 3 secondes — et ZÉRO token, alors qu'un entretien « piloté par
+
+le modèle » coûterait trois allers-retours, soit un sixième du budget quotidien du
+
+workspace pour poser deux questions dont le texte est connu d'avance.
+
+Placé APRÈS les réponses figées (la détresse et la forme d'un message priment sur tout)
+
+et AVANT les court-circuits qui agissent : effacer ses données reste prioritaire sur
+
+répondre à une question d'accueil.
+
+⚠️ RELEVÉ AVANT que l'accueil ne consomme le tour : `maybeAdvanceOnboarding` répond et
+
+remplace le dernier tour `assistant`, donc l'état de la machine à états. Le lire après
+
+rendrait toujours `undefined`, et le rappel ne partirait jamais.
+**Avant `employeeId: (await requesterIdentity).employeeId,`**
+
+⚠️ Résolu par le handler AVANT tout appel de modèle, et il ne vient JAMAIS de la
+
+fenêtre du modèle : c'est la même règle que pour `slackEmployeeId` dans le
+
+`requestContext` — on ne décide pas d'une écriture sur une valeur qu'un attaquant
+
+peut écrire.
+**Avant `const acting = findActingReply(shortCircuitInput);`**
+
+COURT-CIRCUITS QUI AGISSENT — effacer, épingler, publier le formulaire
+
+⚠️ Le prédicat vient de la TABLE, il n'est plus réécrit ici. Jusqu'au 2026-08-18 ces
+
+trois cas étaient déclarés dans `deterministic-replies.ts` ET ré-évalués à la main
+
+juste en dessous : chaque message payait deux fois ces analyses, et un neuvième
+
+court-circuit ajouté à la table serait resté MUET tant que personne n'aurait écrit son
+
+`if` ici — exactement la divergence que la table existe pour interdire, réintroduite à
+
+mi-chemin de sa propre correction.
+
+L'ORDRE reste celui de la table, et il est justifié cas par cas là-bas : effacer prime
+
+sur retenir, et les trois passent AVANT la frontière d'autorisation — effacer ses
+
+données, corriger ce que le bot sait de soi et remplir son propre dossier sont des
+
+droits, pas des privilèges de niveau `full`.
+**Avant `const accessLevel = await enforceAuthorization(self, {`**
+
+FRONTIÈRE D'AUTORISATION — l'identité franchit enfin la frontière
+
+Jusqu'ici `event.user` servait au journal et à l'anti-boucle, puis était jeté : une
+
+chaîne `U…` opaque dont le système ne pouvait pas dire si elle désignait la responsable
+
+RH ou un invité mono-canal. Tous les outils à effet de bord étaient donc atteignables
+
+par n'importe qui — y compris un invité externe, qui pouvait faire partir un email
+
+depuis le Gmail de l'entreprise, SPF/DKIM parfaitement alignés.
+
+⚠️ Par défaut le mode est OBSERVATION (`AUTHZ_ENFORCE` absent) : la décision est
+
+calculée et journalisée, rien n'est refusé. C'est délibéré — une politique mal
+
+configurée bloquerait des gens légitimes, et le symptôme (« le bot ne sait plus rien
+
+faire ») ne désignerait pas sa cause. On lit les logs, PUIS on active.
+**Avant `await this.chargeModelBudget(user);`**
+
+⚠️ LE DÉBIT DU BUDGET MODÈLE A LIEU ICI, et pas à l'ACK.
+
+Tout ce qui précède peut encore renoncer sans rien coûter : un fil abandonné, une
+
+salutation, une pièce jointe, une demande d'effacement… Ces chemins ne doivent pas
+
+entamer un quota qui se compte à la JOURNÉE (≈ 19 messages tous canaux confondus).
+
+`accept()` n'a fait que RÉSERVER — vérifier que le message passerait — parce qu'à
+
+l'ACK on ignore encore s'il sera abandonné : l'historique n'est pas lu.
+
+Placé AVANT `startProgress` à dessein : le marqueur est le premier écrit Slack, et
+
+poster « Je regarde ça… » pour le remplacer aussitôt par un refus de quota serait la
+
+pire des séquences.
+**Avant `await runIntentChain(self, {`**
+
+⚠️ **Le marqueur n'est plus posté ici depuis le 2026-10-18** : il l'est par `runIntentChain`, une fois PAR ÉTAPE, avec le texte de l'agent qui la sert (voir `progress-marker.ts`). Le constat d'origine tient toujours, et c'est lui qui interdit de déplacer ce poste après l'appel du modèle :
+
+Marqueur de progression posté IMMÉDIATEMENT, avant tout appel LLM. Un run prend 2 à
+
+17 s (jusqu'à ~21 s quand le back-off du dernier maillon se déclenche), pendant
+
+lesquelles le bot paraissait totalement muet. `startProgress` ne bloque pas : il rend
+
+la main sans attendre l'aller-retour Slack, et la réponse finale REMPLACE le marqueur
+
+— un seul message dans le fil, jamais deux.
+### `src/features/notification/infrastructure/handlers/chain/chain-step.ts`
+
+**Avant `const progress = await startProgress(self.slack, {`**
+
+Le marqueur de CHAQUE étape est choisi d'après l'agent de cette étape (2026-10-18). Il était
+une constante — « Je regarde ça, un instant… » — postée avant que l'on sache à quoi la demande
+servait : sur « génère-moi un PDF » elle ne regardait rien, sur une chaîne de deux demandes elle
+se répétait à l'identique, et le propriétaire la jugeait incohérente, redondante et peu humaine.
+Le routage est du code pur : l'agent est connu AVANT l'appel du modèle, donc le texte peut en
+dépendre à coût ZÉRO. Graine = `ts:rang` : le choix est rejouable, et deux messages
+successifs ne reçoivent pas forcément la même phrase.
+
+⚠️ Les variantes décrivent un TRAVAIL (« je cherche », « je m'en occupe »), jamais un résultat
+(« c'est prêt », « envoyé ») : le marqueur est remplacé par la réponse, et un refus ne doit pas
+démentir ce qu'il vient d'annoncer. Un test l'interdit.
+
+### `src/features/notification/infrastructure/handlers/intent-chain-runner.ts`
 
 **Avant `const chain = ctx.forcedAgentId ? null : planIntentChain(ctx.text, ctx.history.at(-1)?.agentId);`**
 
@@ -7849,13 +8116,21 @@ sûr par nature — mais il n'est pas assaini par `sanitizeAgentOutput`, qui n'a
 d'appel (`response.text`), et le renvoyer dans Slack ferait de ce chemin une réflexion de mrkdwn
 non filtré. Une phrase générique dit la même chose sans ouvrir ce canal.
 
-### `src/features/notification/infrastructure/handlers/intent-chain-runner.ts`
+### `src/features/notification/infrastructure/handlers/chain/chain-result.ts`
 
 **Avant `export async function postPlainMessage(`**
 
 Un échec de publication de la note d'arrêt est journalisé en `warn`, jamais propagé : la réponse
 de l'étape 1 est déjà partie, et perdre le fil entier pour une phrase complémentaire serait un
 mauvais échange. Même règle que le marqueur de progression, qui n'est jamais un point de panne.
+
+### `src/features/notification/infrastructure/handlers/chain/chain-step.ts`
+
+**Avant `export async function admitStep(`**
+
+L'admission d'une étape précède son exécution : temps restant, budget modèle (débité par étape,
+la première étant déjà payée à l'ACK), puis, si le fragment renvoie à l'étape précédente, relecture
+de son résultat dans l'historique. Chaque refus pose une note en clair et arrête la chaîne.
 
 ## UN AGENT RÉSERVÉ AU MANAGER RÉPOND EN CODE AUX AUTRES (2026-11-05)
 

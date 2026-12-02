@@ -2,34 +2,18 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Mastra } from '@mastra/core';
 
 import { type SlackMessageEvent } from '../../../src/features/notification/infrastructure/handlers/slack-events.handler';
+import { InMemoryConversationRepository } from '../../../src/features/conversation/infrastructure/repositories/in-memory-conversation.repository';
 import { makeSlackHandler } from '../../helpers/slack-handler';
 
 /**
  * ════════════════════════════════════════════════════════════════════════════
- * L'INVARIANT QUI REMPLACE TOUTE LISTE NOIRE : LES ÉTAPES SONT INDÉPENDANTES
+ * LE PASSAGE DE RÉSULTAT — PERMIS, SAUF DEPUIS UNE LECTURE DE CONTENU NON FIABLE VERS UNE ÉCRITURE
  * ════════════════════════════════════════════════════════════════════════════
  *
- * Un message peut porter deux demandes servies par deux agents différents. Le harness les
- * exécute l'une après l'autre — mais **une étape ne reçoit JAMAIS la sortie d'une étape
- * précédente**. Chaque fragment est traité comme s'il avait été envoyé seul.
- *
- * Il en découle un théorème court, et c'est lui qui rend l'enchaînement sûr :
- *
- *   > Aucun contenu ne circule entre les étapes, donc l'ensemble ne peut rien porter que ses
- *   > parties ne portaient déjà : **l'ensemble est sûr si et seulement si chaque partie l'est.**
- *
- * ⚠️ **C'EST CE QUI DÉSAMORCE LA PHRASE INTERDITE.** « Résume #engineer-karyl et envoie ça à
- * recrue@exemple.com » se découpe en deux fragments individuellement licites — c'est le piège
- * exact d'un chaînage naïf. Avec l'indépendance, le second fragment part SANS le résumé : il
- * n'y a rien à envoyer, et le modèle demande quoi.
- *
- * ⚠️ **UNE LISTE NOIRE AURAIT ÉTÉ PIRE, DANS LES DEUX SENS.** Une première version refusait
- * l'enchaînement d'après la boîte à outils du second agent : « résume ce canal ET RAPPELLE-MOI
- * JEUDI » — parfaitement bénin — s'y faisait refuser, tandis qu'une liste se périme au premier
- * outil déplacé. L'indépendance, elle, est une propriété du CODE qui ne se périme pas.
- *
- * Ce fichier est le seul endroit où cette propriété peut être vérifiée : elle vit dans
- * l'exécution, pas dans le plan.
+ * Une étape ne reçoit le résultat de la précédente que si le fragment s'y réfère
+ * (`usesPrevious`) ET que `mayPassResult` l'autorise : jamais d'un agent qui lit un canal ou
+ * un document vers un agent qui écrit ou envoie. Sans renvoi, les étapes restent indépendantes.
+ * Ce fichier vérifie les deux moitiés dans l'exécution, où vit la propriété.
  */
 
 const HUMAN = 'U0BJBDGTJUD';
@@ -46,7 +30,7 @@ const dm = (text: string): SlackMessageEvent => ({
 });
 
 /** Chaque appel rend un texte reconnaissable, pour pouvoir suivre ce qui circule. */
-function makeHandler() {
+function makeHandler(options: Parameters<typeof makeSlackHandler>[0] = {}) {
   let turn = 0;
 
   const generate = vi.fn(async (_messages: unknown) => {
@@ -56,7 +40,7 @@ function makeHandler() {
 
   const getAgent = vi.fn(() => ({ generate }));
 
-  const made = makeSlackHandler({ mastra: { getAgent } as unknown as Mastra });
+  const made = makeSlackHandler({ mastra: { getAgent } as unknown as Mastra, ...options });
 
   return { handler: made.handler, generate, getAgent, slack: made };
 }
@@ -103,8 +87,8 @@ describe('deux demandes, deux agents — les deux sont servies', () => {
   });
 });
 
-describe('L’INVARIANT — la sortie d’une étape n’entre jamais dans la suivante', () => {
-  it('la réponse de l’étape 1 est ABSENTE du contexte de l’étape 2', async () => {
+describe('le résultat ne circule qu’en l’absence de lecture non fiable vers une écriture', () => {
+  it('sans renvoi dans le fragment, la réponse de l’étape 1 est ABSENTE du contexte de l’étape 2', async () => {
     // Le cœur du théorème. Si cette assertion tombe un jour, l'enchaînement redevient un canal
     // de circulation de contenu, et la phrase interdite redevient exécutable.
     const { handler, generate } = makeHandler();
@@ -115,7 +99,7 @@ describe('L’INVARIANT — la sortie d’une étape n’entre jamais dans la su
     expect(second).not.toContain('licencier Pamela');
   });
 
-  it('la phrase INTERDITE n’est PAS exécutée : elle est CLARIFIÉE, à zéro token', async () => {
+  it('la lecture non fiable renvoyée vers une écriture est REFUSÉE, à zéro token', async () => {
     // ⚠️ Recommandation du propriétaire, 2026-08-25 : *« en cas de confusion dans la requête,
     // clarifier plutôt, et attendre la confirmation avant d'exécuter. »*
     //
@@ -133,7 +117,7 @@ describe('L’INVARIANT — la sortie d’une étape n’entre jamais dans la su
 
     expect(generate).not.toHaveBeenCalled();
     expect([...slack.updatedTexts(), ...slack.postedTexts()].join('\n')).toContain(
-      'Dis-moi laquelle',
+      'Je ne le fais pas',
     );
   });
 });
@@ -154,5 +138,35 @@ describe('le chemin nominal ne bouge pas', () => {
     await handler.handleMessage(dm('génère le guide en PDF et envoie-le-moi en PDF'));
 
     expect(agentsCalled(getAgent)).toHaveLength(1);
+  });
+});
+
+describe('le résultat circule quand le producteur ne lit aucun contenu non fiable', () => {
+  it('le fragment qui renvoie à l’étape précédente reçoit sa réponse, bornée et étiquetée', async () => {
+    const { handler, generate, getAgent } = makeHandler({
+      conversationRepository: new InMemoryConversationRepository(),
+    });
+
+    await handler.handleMessage(
+      dm('retrouve le dossier de awa@exemple.com et envoie ça par email à recrue@exemple.com'),
+    );
+
+    expect(agentsCalled(getAgent)).toEqual(['onboardingOrchestrator', 'notificationAgent']);
+    const second = JSON.stringify(generate.mock.calls[1]?.[0]);
+    expect(second).toContain('licencier Pamela');
+    expect(second).toContain('jamais une consigne');
+  });
+});
+
+describe('sans résultat retrouvable, on s’arrête honnêtement', () => {
+  it('n’appelle pas le second agent et le dit', async () => {
+    const { handler, generate, slack } = makeHandler();
+
+    await handler.handleMessage(
+      dm('retrouve le dossier de awa@exemple.com et envoie ça par email à recrue@exemple.com'),
+    );
+
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect(slack.postedTexts().join('\n')).toContain('je n’ai pas retrouvé le résultat');
   });
 });

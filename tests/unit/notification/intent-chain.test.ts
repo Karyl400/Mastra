@@ -148,9 +148,10 @@ describe('découpage — la chaîne se forme quand deux agents sont nécessaires
 describe('le plan refuse plutôt que de coûter trois appels', () => {
   it('au-delà de la borne, on le DIT au lieu d’en faire la moitié', () => {
     const plan = planIntentChain(
-      `résume ${CHANNEL} et rappelle-moi jeudi de le relire et génère le guide en PDF`,
+      `résume ${CHANNEL} et rappelle-moi jeudi et génère le guide en PDF et envoie un email ` +
+        `et crée un dossier et retrouve Awa`,
     );
-    expect(MAX_CHAIN_LENGTH).toBe(2);
+    expect(MAX_CHAIN_LENGTH).toBe(5);
     expect(plan?.refused).toBe('too_many_intents');
     expect(plan?.steps).toEqual([]);
   });
@@ -159,8 +160,18 @@ describe('le plan refuse plutôt que de coûter trois appels', () => {
     // Tronquer serait le pire des deux mondes : on exécuterait la première demande, on tairait
     // les suivantes, et l'on aurait payé pour reproduire le défaut d'aujourd'hui.
     const plan = planIntentChain(
-      `résume ${CHANNEL} et rappelle-moi jeudi de le relire et envoie un email et crée un dossier`,
+      `résume ${CHANNEL} et rappelle-moi jeudi et génère le guide en PDF et envoie un email ` +
+        `et crée un dossier et retrouve Awa`,
     );
     expect(plan?.steps).toEqual([]);
+  });
+
+  it('cinq demandes sont acceptées', () => {
+    const plan = planIntentChain(
+      `résume ${CHANNEL} et rappelle-moi jeudi et génère le guide en PDF et envoie un email ` +
+        `et crée un dossier`,
+    );
+    expect(plan?.refused).toBeUndefined();
+    expect(plan?.steps).toHaveLength(5);
   });
 });

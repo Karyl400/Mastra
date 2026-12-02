@@ -556,9 +556,9 @@
       "longest": 27
     },
     "src/features/notification/domain/services/intent-chain.ts": {
-      "lines": 135,
+      "lines": 111,
       "longFunctions": 1,
-      "longest": 30
+      "longest": 25
     },
     "src/features/notification/domain/services/reminder-dispatch.ts": {
       "lines": 166,
@@ -648,7 +648,7 @@
     },
     "src/features/notification/infrastructure/handlers/intent-chain-runner.ts": {
       "longFunctions": 1,
-      "longest": 52
+      "longest": 25
     },
     "src/features/notification/infrastructure/handlers/interview-journey.ts": {
       "lines": 126,

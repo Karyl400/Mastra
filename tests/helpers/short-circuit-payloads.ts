@@ -20,7 +20,7 @@ export const SHORT_CIRCUIT_PAYLOADS: Readonly<Record<string, ShortCircuitPayload
   // refuser au quota un message que le produit décline gratuitement : le défaut mesuré
   // trois fois déjà (« bonjour », `profile_done`, le « oui » d'un email en attente).
   too_many_intents: {
-    text: 'résume <#C0BMLKC4S5T|kisso-hq> et rappelle-moi jeudi de le relire et génère le guide en PDF',
+    text: 'résume <#C0BMLKC4S5T|kisso-hq> et rappelle-moi jeudi de le relire et génère le guide en PDF et envoie un email et crée un dossier et retrouve Awa',
   },
   // ⚠️ Le ONZIÈME, ajouté le 2026-08-25 sur recommandation du propriétaire : « en cas de
   // confusion dans la requête, clarifier plutôt, et attendre la confirmation avant
