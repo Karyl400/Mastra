@@ -115,7 +115,7 @@ const employeeOnboardingWorkflow = createEmployeeOnboardingWorkflow({
 });
 
 export const mastra = new Mastra({
-  deployer: new VercelDeployer(),
+  deployer: process.env.DEPLOY_TARGET === 'node' ? undefined : new VercelDeployer(),
   agents: {
     onboardingOrchestrator,
     notificationAgent,
