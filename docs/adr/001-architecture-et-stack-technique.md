@@ -1,7 +1,7 @@
 # ADR-001 : Architecture et Stack Technique
 
 ## Statut
-Accepté
+Accepté à l'origine — **remplacé par [ADR-010](010-architecture-actuelle.md)** (2026-12-11). Le texte ci-dessous décrit le projet à ses débuts et n'est plus à jour.
 
 ## Contexte
 Le projet Kisso Onboarding nécessite une architecture robuste, maintenable et évolutive pour gérer l'intégration des nouveaux employés. Nous devons intégrer des agents d'intelligence artificielle via le framework Mastra tout en gardant une base de code propre et testable.

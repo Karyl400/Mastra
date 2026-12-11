@@ -122,18 +122,13 @@ aucun log, aucune erreur. Rigoureusement indiscernable d'un bot en panne.
 
 ## Fonctionnement du Routing
 
-Le bot route automatiquement les messages vers le bon agent selon les mots-clés:
+Le bot route automatiquement les messages vers le bon agent (liste complète et ordre de priorité : `CLAUDE.md`, section « Intégration Slack »). L'agent de questionnaire a été supprimé le 2026-08-14 ; les agents `knowledgeAgent`, `recruitmentAgent` et `documentReaderAgent` existent désormais. Aperçu :
 
 **Onboarding Orchestrator (défaut):**
 - Création d'employés
 - Suivi d'onboarding
 - Génération de documents
 - Tâches générales
-
-**Questionnaire Engine:**
-- Mots-clés: "questionnaire", "évaluation", "quiz", "test"
-- Génération de questionnaires
-- Évaluation des réponses
 
 **Notification Agent:**
 - Mots-clés: "notification", "rappel", "email", "message"
@@ -148,9 +143,6 @@ Le bot route automatiquement les messages vers le bon agent selon les mots-clés
 
 # Créer un employé
 @Kisso Onboarding Bot Créer un employé nommé Jean Dupont, email jean@example.com, département Engineering
-
-# Générer un questionnaire
-@Kisso Onboarding Bot Génère un questionnaire d'évaluation culturelle
 
 # Envoyer une notification
 @Kisso Onboarding Bot Envoie un rappel à jean@example.com pour compléter son onboarding

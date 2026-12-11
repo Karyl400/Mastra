@@ -1,7 +1,7 @@
 # ADR-003 : Modèle de Données
 
 ## Statut
-Accepté
+Accepté à l'origine — **remplacé par [ADR-010](010-architecture-actuelle.md)** (2026-12-11). Le texte ci-dessous décrit le projet à ses débuts et n'est plus à jour.
 
 ## Contexte
 L'application doit stocker des informations sur les employés, leurs parcours d'onboarding, les questionnaires (questions et réponses) et l'historique des notifications. La base de données choisie est SQLite avec Drizzle ORM.

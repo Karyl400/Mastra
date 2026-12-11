@@ -13,5 +13,6 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --legacy-peer-deps --ignore-scripts && npm cache clean --force
 COPY --from=build /app/.mastra/output ./.mastra/output
 RUN rm -rf .mastra/output/node_modules
+COPY --from=build /app/public ./public
 EXPOSE 4111
 CMD ["node", ".mastra/output/index.mjs"]

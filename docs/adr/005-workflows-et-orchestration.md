@@ -1,7 +1,7 @@
 # ADR-005 : Workflows et Orchestration
 
 ## Statut
-Accepté
+Accepté à l'origine — **remplacé par [ADR-010](010-architecture-actuelle.md)** (2026-12-11). Le texte ci-dessous décrit le projet à ses débuts et n'est plus à jour.
 
 ## Contexte
 Les agents Mastra ont besoin d'être orchestrés dans des workflows structurés (State Machines) pour assurer le bon déroulement d'un onboarding, de la création à la complétion.

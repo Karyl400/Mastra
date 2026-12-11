@@ -1,7 +1,7 @@
 # ADR-004 : Stratégie de Notifications
 
 ## Statut
-Accepté
+Accepté à l'origine — **remplacé par [ADR-010](010-architecture-actuelle.md)** (2026-12-11). Le texte ci-dessous décrit le projet à ses débuts et n'est plus à jour.
 
 ## Contexte
 La communication avec l'employé et le manager est primordiale durant l'onboarding. Les messages doivent être personnalisés, au bon format et envoyés via le bon canal (Email, Slack, In-app).

@@ -1,7 +1,7 @@
 # ADR-002 : Structure Agents Mastra
 
 ## Statut
-Accepté
+Accepté à l'origine — **remplacé par [ADR-010](010-architecture-actuelle.md)** (2026-12-11). Le texte ci-dessous décrit le projet à ses débuts et n'est plus à jour.
 
 ## Contexte
 Le cœur de la plateforme d'onboarding repose sur l'intelligence artificielle pour automatiser, personnaliser et suivre l'intégration des employés. Mastra est le framework choisi pour définir et orchestrer ces agents.

@@ -1,5 +1,7 @@
 # Endpoints HTTP
 
+> ⚠️ **Mise à jour 2026-12-11** : le service tourne aussi sur Dokploy (processus Node, sans portier d'ACK) — voir `docs/adr/011-hebergement-dokploy.md`. Ce qui suit décrit le mode Vercel.
+
 > Source de vérité : `server.apiRoutes` dans `src/mastra/index.ts`. Un fichier posé dans
 > `src/api/` n'est **jamais** monté automatiquement — sans déclaration dans ce tableau, c'est
 > du code mort. Ce document décrit le dépôt ; en cas de doute sur ce qui tourne, vérifier le

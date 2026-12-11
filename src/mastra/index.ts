@@ -1,9 +1,7 @@
 import dotenv from 'dotenv';
 import path from 'node:path';
 
-dotenv.config({
-  path: path.resolve(process.cwd(), '.env'),
-});
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 import { Mastra } from '@mastra/core';
 import { LibSQLStore } from '@mastra/libsql';
 import { VercelDeployer } from '@mastra/deployer-vercel';
@@ -27,6 +25,7 @@ import { slackEventsRoute, slackEventsWorkRoute } from '../api/slack-events.rout
 import { dashboardMetricsRoute, dashboardPageRoute } from '../api/dashboard.route';
 import { observabilityPageRoute, observabilitySignalsRoute } from '../api/observability.route';
 import { remindersDispatchRoute } from '../api/reminders-dispatch.route';
+import { onboardingVideoRoute } from '../features/onboarding/infrastructure/handlers/onboarding-video.route';
 import {
   slackInteractionsRoute,
   slackInteractionsWorkRoute,
@@ -142,6 +141,7 @@ export const mastra = new Mastra({
       dashboardMetricsRoute,
       observabilityPageRoute,
       observabilitySignalsRoute,
+      onboardingVideoRoute,
     ],
     middleware: [
       { path: '*', handler: createSecurityHeadersMiddleware() },

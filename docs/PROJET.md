@@ -1,5 +1,9 @@
 # Marcel — plateforme d'onboarding conversationnel de Kisso Industries
 
+> ⚠️ **Mise à jour 2026-12-11** : le service tourne aussi sur Dokploy (processus Node, sans portier d'ACK) — voir `docs/adr/011-hebergement-dokploy.md`. Ce qui suit décrit le mode Vercel.
+
+> Document daté : les chiffres et l'état décrits sont ceux de sa date de rédaction.
+
 > **Portée de ce document.** Il décrit le DÉPÔT au 2026-08-25, commit `96d9307`, branche
 > `refactor/cleanup-20260810`. Le dépôt et la production divergent régulièrement : avant toute
 > conclusion sur un comportement observé dans Slack, vérifier ce qui tourne réellement

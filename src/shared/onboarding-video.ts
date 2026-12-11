@@ -3,6 +3,10 @@ export const ONBOARDING_VIDEO_PATH = '/onboarding/tuto-completion-de-profil.mp4'
 const VIDEO_DURATION_LABEL = 'moins d’une minute, tout y est';
 
 function deployedVideoUrl(): string | undefined {
+  const base = process.env.PUBLIC_BASE_URL?.trim().replace(/\/$/, '');
+  if (base) {
+    return `${base}${ONBOARDING_VIDEO_PATH}`;
+  }
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
   if (!host) {
     return undefined;

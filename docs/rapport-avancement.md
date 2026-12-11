@@ -1,5 +1,9 @@
 # Rapport d'avancement - Kisso Onboarding (Marcel)
 
+> ⚠️ **Mise à jour 2026-12-11** : le service tourne aussi sur Dokploy (processus Node, sans portier d'ACK) — voir `docs/adr/011-hebergement-dokploy.md`. Ce qui suit décrit le mode Vercel.
+
+> Document daté : les chiffres et l'état décrits sont ceux de sa date de rédaction.
+
 **Date** : 17 septembre 2026  
 **Projet** : Kisso Onboarding (bot Slack d'intégration conversationnel)  
 **Statut** : En production et opérationnel  
