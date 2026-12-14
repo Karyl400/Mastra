@@ -1,4 +1,4 @@
-import type { ZodType } from 'zod';
+import type { ZodType, ZodTypeDef } from 'zod';
 import type { RequestScope } from './request-scope';
 
 export type ToolEffect = 'read' | 'write-internal' | 'write-external';
@@ -16,7 +16,27 @@ export interface ToolSpec<I = unknown, O = unknown> {
   readonly requiresApproval: boolean;
   readonly requiredRight?: ToolRight;
   readonly optionalFieldsSafe: boolean;
-  readonly inputSchema: ZodType<I>;
-  readonly outputSchema?: ZodType<O>;
+  readonly inputSchema: ZodType<I, ZodTypeDef, unknown>;
+  readonly outputSchema?: ZodType<O, ZodTypeDef, unknown>;
   readonly execute: (input: I, ctx: ToolCallContext) => Promise<O>;
+}
+
+export function defineTool<I, O>(spec: ToolSpec<I, O>): ToolSpec<I, O> {
+  return spec;
+}
+
+type ToolBody<I, O> = Omit<ToolSpec<I, O>, 'effect' | 'requiresApproval' | 'optionalFieldsSafe'> & {
+  readonly requiresApproval?: boolean;
+  readonly optionalFieldsSafe?: boolean;
+};
+
+export function defineReadTool<I, O>(body: ToolBody<I, O>): ToolSpec<I, O> {
+  return { effect: 'read', requiresApproval: false, optionalFieldsSafe: true, ...body };
+}
+
+export function defineWriteTool<I, O>(
+  effect: Exclude<ToolEffect, 'read'>,
+  body: ToolBody<I, O>,
+): ToolSpec<I, O> {
+  return { effect, requiresApproval: false, optionalFieldsSafe: true, ...body };
 }

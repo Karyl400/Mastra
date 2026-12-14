@@ -1,6 +1,6 @@
-import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
 
+import { defineReadTool } from '../../../../shared/agent-runtime';
 import { logger } from '../../../../shared/logger';
 import { readSlackContext } from '../../../../shared/slack-request-context';
 import type { ChannelHistoryPort, ChannelRef } from '../../domain/ports/channel-history.port';
@@ -56,13 +56,13 @@ async function findRequester(
 }
 
 export function makeListChannels(deps: ListChannelsDeps) {
-  return createTool({
+  return defineReadTool({
     id: 'listChannels',
     description:
       "Liste les canaux Slack que la personne peut voir : ceux dont elle est membre, et les canaux publics qu'elle n'a pas rejoints. Ne lit aucun message.",
     inputSchema: z.object({}),
     execute: async (_data, ctx) => {
-      const requesterId = readSlackContext(ctx?.requestContext)?.slackUserId;
+      const requesterId = readSlackContext(ctx.request)?.slackUserId;
       if (!requesterId) {
         logger.warn('Knowledge — liste des canaux refusée : aucun demandeur identifié');
         return refuse('no_requester');

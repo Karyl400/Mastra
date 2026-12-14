@@ -1,3 +1,4 @@
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
 import { describe, it, expect, vi } from 'vitest';
 
 import { makeListChannels } from '../../../src/features/knowledge/application/tools/list-channels';
@@ -61,7 +62,7 @@ function setup(extra: DirectoryPerson[] = []) {
   channels.markPublic('C_ENG');
 
   const directory = directoryOf(person(ME), person(GUEST, { isRestricted: true }), ...extra);
-  const tool = makeListChannels({ directory, channels });
+  const tool = toMastraTool(makeListChannels({ directory, channels }));
   return { tool, channels };
 }
 
