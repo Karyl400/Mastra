@@ -1,10 +1,7 @@
-const READ_TOOL_PREFIXES = ['find', 'get', 'list', 'read', 'search'] as const;
+import { TOOL_EFFECTS } from '../../../../shared/agent-capabilities';
 
 export function isReadTool(toolName: string): boolean {
-  const name = toolName.trim();
-  return READ_TOOL_PREFIXES.some(
-    (prefix) => name.toLowerCase().startsWith(prefix) && name.length > prefix.length,
-  );
+  return TOOL_EFFECTS[toolName.trim()] !== 'write';
 }
 
 export function assertNoReadTools(toolNames: readonly string[]): void {

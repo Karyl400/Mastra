@@ -1681,7 +1681,7 @@ deux appels identiques peuvent rendre deux sélections différentes — le défa
 
 ## `features/knowledge/domain/services/outbound-tool-quarantine.ts`
 
-**Avant `export const OUTBOUND_TOOL_PREFIXES: readonly string[] = [`**
+**Avant `export function findOutboundTools(toolNames: readonly string[]): string[] {`**
 
 LA QUARANTAINE — aucun outil de SORTIE ne cohabite avec un outil de LECTURE
 AGRÉGÉE.
@@ -1707,31 +1707,18 @@ impossible à déployer. Ce dépôt connaît le prix des échecs silencieux :
 erreur, `status = Sent` posé avant l'envoi. Une frontière de sécurité qui
 échoue en silence n'est pas une frontière.
 
-POURQUOI DES PRÉFIXES DE VERBE, ET NON UNE LISTE DE NOMS
-Une liste de noms (`sendNotification`, `generateDocument`, …) est exacte
-aujourd'hui et fausse au premier outil ajouté — et c'est précisément le
-moment où elle devrait servir. Ce dépôt a déjà payé trois fois le prix d'une
-liste rédigée qui se désynchronise du réel (instructions nommant des tools
-retirés, la constante `WIRING` d'un test, `_measure.mts`), et c'est la raison
-d'être d'`agentToolBoundary(tools)`, dérivée de `Object.keys(tools)`.
+POURQUOI `TOOL_EFFECTS`, ET NON UN PRÉFIXE DE NOM (2026-12-11, règle R-A5)
+La première version devinait l'effet d'un outil d'après le verbe qui ouvre son nom
+(`send`, `generate`, `update`…). Un nom est une convention : un outil `archiveDigest`
+qui écrit passait la garde. L'effet est désormais un FAIT déclaré une seule fois dans
+`shared/agent-capabilities.ts` (`TOOL_EFFECTS`), et la garde lit ce fait.
 
-On raisonne donc sur ce que le NOM d'un outil annonce. La convention du dépôt
-est stricte et respectée : un outil qui agit commence par un verbe d'action
-(`sendNotification`, `scheduleReminder`, `generateDocument`, `createEmployee`,
-`updateOnboardingStatus`), un outil qui lit commence par `get` ou `find`.
+⚠️ ÉCHEC FERMÉ : un outil absent de `TOOL_EFFECTS` est traité comme un outil de sortie
+(`isActingTool`). Pour être câblé ici, un outil doit être déclaré `read` — l'oubli de
+déclaration fait lever la fabrique au démarrage au lieu de passer en silence.
 
-⚠️ Ce filtre est VOLONTAIREMENT trop large. Un faux positif coûte un renommage
-de dix secondes ; un faux négatif coûte un canal d'exfiltration. L'asymétrie
-est telle qu'il n'y a rien à arbitrer.
-
-TypeScript pur — zéro import.
-
-Verbes qui annoncent un effet observable hors du processus, ou une écriture.
-
-`generate` y figure alors qu'il pourrait sembler inoffensif : `generateDocument`
-rend un fichier, l'enregistre ET le livre (upload Slack ou pièce jointe email).
-C'est un outil de sortie complet.
-**Avant `export function findOutboundTools(toolNames: readonly string[]): string[] {`**
+`generateDocument` est déclaré `write` : il rend un fichier, l'enregistre ET le livre
+(upload Slack ou pièce jointe email). C'est un outil de sortie complet.
 
 Les noms d'outils qui violent la quarantaine, dans l'ordre du câblage.
 

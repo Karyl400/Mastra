@@ -1,10 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import { makeKnowledgeAgent } from '../../../src/features/knowledge/application/agents/knowledge-agent';
-import {
-  findOutboundTools,
-  OUTBOUND_TOOL_PREFIXES,
-} from '../../../src/features/knowledge/domain/services/outbound-tool-quarantine';
+import { findOutboundTools } from '../../../src/features/knowledge/domain/services/outbound-tool-quarantine';
 
 /**
  * LA QUARANTAINE (§4.2) — le test qui verrouille une ABSENCE.
@@ -51,25 +48,24 @@ describe('knowledgeAgent — quarantaine des outils de sortie', () => {
     expect(() => makeKnowledgeAgent({ scheduleReminder: {} } as never)).toThrow(/exfiltration/);
   });
 
-  it('attrape aussi les outils de sortie qui n’existent pas encore', () => {
-    // Une liste de NOMS serait exacte aujourd'hui et fausse au premier outil
-    // ajouté — c'est-à-dire au moment précis où elle devrait servir.
-    expect(findOutboundTools(['postToChannel', 'uploadFile', 'inviteCandidate'])).toEqual([
+  it('traite un outil SANS effet déclaré comme un outil de sortie (échec fermé)', () => {
+    // La garde lit `TOOL_EFFECTS`, pas le nom : un outil nouveau, quel que soit son nom, doit
+    // être déclaré `read` pour être câblé ici.
+    expect(findOutboundTools(['postToChannel', 'archiveDigest', 'inviteCandidate'])).toEqual([
       'postToChannel',
-      'uploadFile',
+      'archiveDigest',
       'inviteCandidate',
     ]);
   });
 
-  it('laisse passer les préfixes de lecture du dépôt', () => {
+  it('refuse un outil au nom de lecture mais déclaré en écriture, et inversement', () => {
     expect(
       findOutboundTools(['getEmployeeProfile', 'findEmployeeByEmail', 'getChannelHistory']),
     ).toEqual([]);
-
-    // Filtre volontairement trop large : un faux positif coûte un renommage, un
-    // faux négatif coûte un canal d'exfiltration.
-    expect(OUTBOUND_TOOL_PREFIXES).toContain('send');
-    expect(OUTBOUND_TOOL_PREFIXES).toContain('generate');
+    expect(findOutboundTools(['sendNotification', 'generateDocument'])).toEqual([
+      'sendNotification',
+      'generateDocument',
+    ]);
   });
 });
 

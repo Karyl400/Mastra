@@ -1,27 +1,7 @@
-export const OUTBOUND_TOOL_PREFIXES: readonly string[] = [
-  'send',
-  'post',
-  'publish',
-  'upload',
-  'share',
-  'invite',
-  'notify',
-  'email',
-  'schedule',
-  'create',
-  'generate',
-  'update',
-  'delete',
-  'remove',
-  'assign',
-  'submit',
-];
+import { isActingTool } from '../../../../shared/agent-capabilities';
 
 export function findOutboundTools(toolNames: readonly string[]): string[] {
-  return toolNames.filter((name) => {
-    const normalized = name.trim().toLowerCase();
-    return OUTBOUND_TOOL_PREFIXES.some((prefix) => normalized.startsWith(prefix));
-  });
+  return toolNames.filter((name) => isActingTool(name.trim()));
 }
 
 export function assertNoOutboundTools(toolNames: readonly string[]): void {

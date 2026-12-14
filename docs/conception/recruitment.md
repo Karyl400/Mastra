@@ -561,9 +561,13 @@ laisse pas lire comme URL est ignorée, comme avant.
 
 ## `features/recruitment/domain/services/read-tool-quarantine.ts`
 
-**Avant `const READ_TOOL_PREFIXES = ['find', 'get', 'list', 'read', 'search'] as const;`**
+**Avant `export function isReadTool(toolName: string): boolean {`**
 
 LA QUARANTAINE INVERSE — aucun outil de LECTURE ne cohabite avec l'écriture LIBRE.
+
+(2026-12-11, règle R-A5) La garde lit `TOOL_EFFECTS` (`shared/agent-capabilities.ts`) et non plus
+le préfixe du nom. ⚠️ Échec fermé : un outil absent de la table, ou déclaré autrement que `write`,
+fait lever la fabrique.
 
 Le miroir exact d'`outbound-tool-quarantine.ts`, et pourquoi il en faut deux
 
