@@ -34,9 +34,19 @@ export function defineReadTool<I, O>(body: ToolBody<I, O>): ToolSpec<I, O> {
   return { effect: 'read', requiresApproval: false, optionalFieldsSafe: true, ...body };
 }
 
-export function defineWriteTool<I, O>(
-  effect: Exclude<ToolEffect, 'read'>,
+export function defineInternalWrite<I, O>(body: ToolBody<I, O>): ToolSpec<I, O> {
+  return { effect: 'write-internal', requiresApproval: false, optionalFieldsSafe: true, ...body };
+}
+
+export function defineExternalWrite<I, O>(
+  requiredRight: ToolRight,
   body: ToolBody<I, O>,
 ): ToolSpec<I, O> {
-  return { effect, requiresApproval: false, optionalFieldsSafe: true, ...body };
+  return {
+    effect: 'write-external',
+    requiresApproval: false,
+    optionalFieldsSafe: true,
+    requiredRight,
+    ...body,
+  };
 }

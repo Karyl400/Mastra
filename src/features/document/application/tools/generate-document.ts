@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineExternalWrite } from '../../../../shared/agent-runtime';
 import type { z } from 'zod';
 
 import { fullName } from '../../../../shared/name-matching';
@@ -137,12 +137,12 @@ async function produceAndDeliver(
 export function makeGenerateDocument(deps: GenerateDocumentDeps) {
   const runGuard = makeRunGuard();
 
-  return createTool({
+  return defineExternalWrite('self', {
     id: 'generateDocument',
     description: 'Génère un document (guide, contrat, lettre…) et le livre dans Slack ou par email',
     inputSchema: generateDocumentInputSchema,
     execute: async (data, ctx) => {
-      const refused = noRequesterRefusal(ctx?.requestContext, 'generateDocument', {
+      const refused = noRequesterRefusal(ctx.request, 'generateDocument', {
         saved: false as const,
         delivery: 'none' as DeliveryVerdict,
       });
@@ -150,7 +150,7 @@ export function makeGenerateDocument(deps: GenerateDocumentDeps) {
         return refused;
       }
 
-      const slackCtx = readSlackContext(ctx?.requestContext);
+      const slackCtx = readSlackContext(ctx.request);
       const employeeId = resolveSubjectId(data.employeeId, slackCtx);
 
       if (!employeeId) {
@@ -182,7 +182,7 @@ export function makeGenerateDocument(deps: GenerateDocumentDeps) {
         revisionFingerprint: revisionFingerprintOf(data.revises, content),
       });
 
-      if (!canReadPersonRecord(ctx?.requestContext, employeeId)) {
+      if (!canReadPersonRecord(ctx.request, employeeId)) {
         logger.warn('Document refusé — demandeur non autorisé pour cette personne', {
           employeeId,
         });
@@ -210,7 +210,7 @@ export function makeGenerateDocument(deps: GenerateDocumentDeps) {
 
       return produceAndDeliver(deps, runGuard, {
         data,
-        requestContext: ctx?.requestContext,
+        requestContext: ctx.request,
         slackCtx,
         employeeId,
         title,

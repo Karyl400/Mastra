@@ -1,12 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-import { makeSearchKnowledge } from '../../../src/features/knowledge/application/tools/search-knowledge';
+import { makeSearchKnowledge as makeSearchKnowledgeSpec } from '../../../src/features/knowledge/application/tools/search-knowledge';
 import { InMemoryMessageArchiveRepository } from '../../../src/features/knowledge/infrastructure/repositories/in-memory-message-archive.repository';
 import { InMemoryKnowledgeFactRepository } from '../../../src/features/knowledge/infrastructure/repositories/in-memory-knowledge-fact.repository';
 import { KnowledgeIngestionService } from '../../../src/features/knowledge/application/services/knowledge-ingestion.service';
 import type { PersonDirectoryPort } from '../../../src/features/knowledge/domain/ports/person-directory.port';
 import type { ChannelHistoryPort } from '../../../src/features/knowledge/domain/ports/channel-history.port';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeSearchKnowledge = (...args: Parameters<typeof makeSearchKnowledgeSpec>) =>
+  toMastraTool(makeSearchKnowledgeSpec(...args));
 
 /**
  * LA RECHERCHE — ce que l'agent lit à la demande, et ce qu'il ne peut pas lire.

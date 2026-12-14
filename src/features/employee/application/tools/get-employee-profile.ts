@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineReadTool } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 import type { EmployeeRepository } from '../../domain/ports/employee.repository';
 import type { Employee } from '../../domain/entities/employee';
@@ -34,7 +34,7 @@ export function makeGetEmployeeProfile(
   employeeRepo: EmployeeRepository,
   onboardingRepo: OnboardingRepository,
 ) {
-  return createTool({
+  return defineReadTool({
     id: 'getEmployeeProfile',
     description:
       "Récupère le profil d un employé et l'avancement de son intégration. Sans email ni identifiant : le profil du demandeur lui-même.",
@@ -45,7 +45,7 @@ export function makeGetEmployeeProfile(
         .describe("Email pro — alternative à employeeId, évite de résoudre la personne d'abord"),
     }),
     execute: async (data, _ctx) => {
-      if (!hasIdentifiedRequester(_ctx?.requestContext)) {
+      if (!hasIdentifiedRequester(_ctx.request)) {
         logger.warn('Lecture de profil refusée — aucun demandeur identifié');
         return {
           found: false as const,
@@ -56,7 +56,7 @@ export function makeGetEmployeeProfile(
 
       const email = data.email ? String(data.email).trim().toLowerCase() : undefined;
 
-      const ownRecordId = readSlackContext(_ctx?.requestContext)?.employeeId || undefined;
+      const ownRecordId = readSlackContext(_ctx.request)?.employeeId || undefined;
 
       if (!data.employeeId && !email && !ownRecordId) {
         return {
@@ -69,7 +69,7 @@ export function makeGetEmployeeProfile(
       if (!data.employeeId && email) {
         const resolved = await employeeRepo.findByEmail(email);
 
-        if (!canReadPersonRecord(_ctx?.requestContext, resolved?.id ?? null)) {
+        if (!canReadPersonRecord(_ctx.request, resolved?.id ?? null)) {
           logger.warn('Lecture de profil refusée — demandeur non autorisé (par email)');
           return {
             found: false as const,
@@ -92,7 +92,7 @@ export function makeGetEmployeeProfile(
 
       const employeeId = (data.employeeId ?? ownRecordId) as string;
 
-      if (!canReadPersonRecord(_ctx?.requestContext, employeeId)) {
+      if (!canReadPersonRecord(_ctx.request, employeeId)) {
         logger.warn('Lecture de profil refusée — demandeur non autorisé', { employeeId });
         return {
           found: false as const,

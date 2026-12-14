@@ -1,11 +1,15 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 
-import { makeGetChannelHistory } from '../../../src/features/knowledge/application/tools/get-channel-history';
+import { makeGetChannelHistory as makeGetChannelHistorySpec } from '../../../src/features/knowledge/application/tools/get-channel-history';
 import { InMemoryChannelHistoryAdapter } from '../../../src/features/knowledge/infrastructure/providers/in-memory-channel-history.adapter';
 import { InMemoryDirectoryRepository } from '../../../src/features/directory/infrastructure/repositories/in-memory-directory.repository';
 import type { DirectoryMemberFacts } from '../../../src/features/directory/domain/entities/directory-member';
 import type { ChannelMessage } from '../../../src/features/knowledge/domain/ports/channel-history.port';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGetChannelHistory = (...args: Parameters<typeof makeGetChannelHistorySpec>) =>
+  toMastraTool(makeGetChannelHistorySpec(...args));
 
 /**
  * `getChannelHistory` — le tool par lequel le deputy confus (§4.1) passerait.

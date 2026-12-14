@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineReadTool } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 import type { NotificationRepository } from '../../domain/ports/notification.repository';
 import type { Notification } from '../../domain/entities/notification';
@@ -64,7 +64,7 @@ export function makeGetNotificationHistory(
   repo: NotificationRepository,
   employeeRepo?: { findByEmail(email: string): Promise<{ id: string } | null> },
 ) {
-  return createTool({
+  return defineReadTool({
     id: 'getNotificationHistory',
     description: 'Les 5 derniers messages envoyés à un destinataire (sans leur contenu).',
     inputSchema: z.object({
@@ -72,7 +72,7 @@ export function makeGetNotificationHistory(
       email: emailSchema.optional().describe('Email pro — alternative à recipientId'),
     }),
     execute: async (data, _ctx) => {
-      if (!hasIdentifiedRequester(_ctx?.requestContext)) {
+      if (!hasIdentifiedRequester(_ctx.request)) {
         logger.warn('Historique de notifications refusé — aucun demandeur identifié');
         return {
           notifications: [],
@@ -105,7 +105,7 @@ export function makeGetNotificationHistory(
 
         const resolved = await employeeRepo.findByEmail(email);
 
-        if (!canReadPersonRecord(_ctx?.requestContext, resolved?.id ?? null)) {
+        if (!canReadPersonRecord(_ctx.request, resolved?.id ?? null)) {
           logger.warn('Lecture d’historique refusée — demandeur non autorisé (par email)');
           return emptyHistory({ reason: 'not_authorized', hint: NOT_AUTHORIZED_HINT });
         }
@@ -120,7 +120,7 @@ export function makeGetNotificationHistory(
         recipientId = resolved.id;
       }
 
-      if (!canReadPersonRecord(_ctx?.requestContext, recipientId)) {
+      if (!canReadPersonRecord(_ctx.request, recipientId)) {
         logger.warn('Lecture d’historique refusée — demandeur non autorisé', {
           recipientId,
         });

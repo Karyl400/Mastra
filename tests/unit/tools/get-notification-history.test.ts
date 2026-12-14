@@ -19,7 +19,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 
 import {
-  makeGetNotificationHistory,
+  makeGetNotificationHistory as makeGetNotificationHistorySpec,
   MAX_NOTIFICATIONS_IN_RESULT,
   type NotificationHistoryPage,
 } from '../../../src/features/notification/application/tools/get-notification-history';
@@ -28,6 +28,10 @@ import type { Notification } from '../../../src/features/notification/domain/ent
 import { DISPATCHABLE_STATUSES } from '../../../src/features/notification/domain/services/reminder-dispatch';
 import { NotificationChannel, NotificationStatus, RecipientType } from '../../../src/shared/types';
 import { slackCaller } from '../../helpers/slack-caller';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGetNotificationHistory = (...args: Parameters<typeof makeGetNotificationHistorySpec>) =>
+  toMastraTool(makeGetNotificationHistorySpec(...args));
 
 const RECIPIENT_ID = '11111111-1111-4111-8111-111111111111';
 

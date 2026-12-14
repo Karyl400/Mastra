@@ -437,7 +437,7 @@ l'identifiant du demandeur ne traversent jamais la fenêtre du modèle. Un ident
 qu'on demande au modèle est un identifiant qu'il peut inventer.
 ### `src/features/document/application/tools/generate-document.ts`
 
-**Avant `const slackCtx = readSlackContext(ctx?.requestContext);`**
+**Avant `const slackCtx = readSlackContext(ctx.request);`**
 
 POUR QUI — résolu AVANT tout le reste
 
@@ -535,7 +535,7 @@ précédent et peut conclure que son appel n'a pas abouti — c'est précisémen
 l'absence de « l'effet existe déjà » qui a produit les doublons.
 ### `src/features/document/application/tools/generate-document.ts`
 
-**Avant `if (!canReadPersonRecord(ctx?.requestContext, employeeId)) {`**
+**Avant `if (!canReadPersonRecord(ctx.request, employeeId)) {`**
 
 Résolution de l'employé — le gabarit ET l'adresse en dépendent
 
@@ -1818,7 +1818,7 @@ nom part dans Slack et en pièce jointe email — un canal de fuite de plus.
 
 ### `src/features/document/application/tools/generate-document.ts`
 
-**Avant `if (!canReadPersonRecord(ctx?.requestContext, employeeId)) {`**
+**Avant `if (!canReadPersonRecord(ctx.request, employeeId)) {`**
 
 ⚠️ **LA GARDE PASSE AVANT LE CACHE D'IDEMPOTENCE — inversé le 2026-08-21.**
 

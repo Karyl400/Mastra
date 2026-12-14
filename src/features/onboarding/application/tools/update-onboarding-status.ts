@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineInternalWrite } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 import type { OnboardingRepository } from '../../domain/ports/onboarding.repository';
 import { uuidSchema } from '../../../../shared/validation';
@@ -21,7 +21,7 @@ const NO_PROGRESS_HINT =
 export function makeUpdateOnboardingStatus(repo: OnboardingRepository) {
   const runGuard = makeRunGuard();
 
-  return createTool({
+  return defineInternalWrite({
     id: 'updateOnboardingStatus',
     description:
       "Met à jour l'avancement de l'onboarding d'un employé. " +
@@ -32,13 +32,13 @@ export function makeUpdateOnboardingStatus(repo: OnboardingRepository) {
       currentStep: z.number().int().min(0).optional().describe('Étape actuelle'),
     }),
     execute: async (data, _ctx) => {
-      const refused = noRequesterRefusal(_ctx?.requestContext, 'updateOnboardingStatus', {
+      const refused = noRequesterRefusal(_ctx.request, 'updateOnboardingStatus', {
         updated: false as const,
       });
       if (refused) {
         return refused;
       }
-      if (!canPerformSideEffects(_ctx?.requestContext, data.employeeId)) {
+      if (!canPerformSideEffects(_ctx.request, data.employeeId)) {
         logger.warn('updateOnboardingStatus refusé : le demandeur n’a pas le niveau requis', {
           employeeId: data.employeeId,
         });
@@ -50,7 +50,7 @@ export function makeUpdateOnboardingStatus(repo: OnboardingRepository) {
       }
 
       const runKey = buildRunKey(
-        readSlackContext(_ctx?.requestContext)?.eventTs,
+        readSlackContext(_ctx.request)?.eventTs,
         'updateOnboardingStatus',
         [data.employeeId, data.status, String(data.currentStep ?? '')],
       );

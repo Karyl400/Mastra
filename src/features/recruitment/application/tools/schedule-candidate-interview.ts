@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineInternalWrite } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 
 import { logger } from '../../../../shared/logger';
@@ -119,13 +119,13 @@ export function makeScheduleCandidateInterview(deps: ScheduleCandidateInterviewD
   const now = deps.now ?? (() => new Date());
   const runGuard = makeRunGuard();
 
-  return createTool({
+  return defineInternalWrite({
     id: 'scheduleCandidateInterview',
     description:
       "Prépare l'email d'invitation à un entretien pour un candidat externe, et l'affiche pour confirmation. N'envoie rien lui-même.",
     inputSchema: scheduleInterviewInput,
     execute: async (data, ctx) => {
-      const requestContext = (ctx as { requestContext?: unknown })?.requestContext;
+      const requestContext = ctx.request;
 
       if (!canPerformSideEffects(requestContext)) {
         writeAuthorizationNotice(

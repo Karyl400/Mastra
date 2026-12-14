@@ -1,11 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
 
 import { buildDocumentOutline } from '../../../src/features/document/domain/services/document-template';
-import { makeGenerateDocument } from '../../../src/features/document/application/tools/generate-document';
+import { makeGenerateDocument as makeGenerateDocumentSpec } from '../../../src/features/document/application/tools/generate-document';
 import { InMemoryDocumentRepository } from '../../../src/features/document/infrastructure/repositories/in-memory-document.repository';
 import { InMemoryOnboardingInterviewRepository } from '../../../src/features/onboarding/infrastructure/repositories/in-memory-onboarding-interview.repository';
 import { DocumentFormat, DocumentType } from '../../../src/shared/types';
 import { slackCaller } from '../../helpers/slack-caller';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGenerateDocument = (...args: Parameters<typeof makeGenerateDocumentSpec>) =>
+  toMastraTool(makeGenerateDocumentSpec(...args));
 
 /**
  * ════════════════════════════════════════════════════════════════════════════

@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineReadTool } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 
 import { logger } from '../../../../shared/logger';
@@ -100,13 +100,13 @@ function renderLines(shown: readonly Line[], speakers: ReadonlyMap<string, strin
 }
 
 export function makeSearchKnowledge(deps: SearchKnowledgeDeps) {
-  return createTool({
+  return defineReadTool({
     id: 'searchKnowledge',
     description:
       'Cherche dans ta base ce qui a été dit dans les canaux : décisions, engagements, blocages, échéances.',
     inputSchema: searchKnowledgeInput,
     execute: async (data, ctx) => {
-      const slack = readSlackContext(ctx?.requestContext);
+      const slack = readSlackContext(ctx.request);
       if (!slack?.slackUserId) {
         logger.warn('Knowledge — recherche refusée : aucun demandeur identifié', {
           scope: 'knowledge_base',
@@ -165,7 +165,7 @@ export function makeSearchKnowledge(deps: SearchKnowledgeDeps) {
       const coverage = describeSearchCoverage(shown.length, visible.length, tier);
 
       writeExcerptCoverage(
-        ctx?.requestContext,
+        ctx.request,
         `_${shown.length} élément(s) retrouvé(s) dans ma base, pas une lecture exhaustive du canal._`,
       );
 

@@ -1,9 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { makeGetEmployeeProfile } from '../../../src/features/employee/application/tools/get-employee-profile';
-import { makeGetNotificationHistory } from '../../../src/features/notification/application/tools/get-notification-history';
-import { makeGenerateDocument } from '../../../src/features/document/application/tools/generate-document';
+import { makeGetEmployeeProfile as makeGetEmployeeProfileSpec } from '../../../src/features/employee/application/tools/get-employee-profile';
+import { makeGetNotificationHistory as makeGetNotificationHistorySpec } from '../../../src/features/notification/application/tools/get-notification-history';
+import { makeGenerateDocument as makeGenerateDocumentSpec } from '../../../src/features/document/application/tools/generate-document';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGetEmployeeProfile = (...args: Parameters<typeof makeGetEmployeeProfileSpec>) =>
+  toMastraTool(makeGetEmployeeProfileSpec(...args));
+const makeGetNotificationHistory = (...args: Parameters<typeof makeGetNotificationHistorySpec>) =>
+  toMastraTool(makeGetNotificationHistorySpec(...args));
+const makeGenerateDocument = (...args: Parameters<typeof makeGenerateDocumentSpec>) =>
+  toMastraTool(makeGenerateDocumentSpec(...args));
 
 /**
  * ════════════════════════════════════════════════════════════════════════════

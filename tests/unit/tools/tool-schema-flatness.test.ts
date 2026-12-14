@@ -20,13 +20,29 @@
 import { describe, it, expect } from 'vitest';
 import { zodToJsonSchema } from '@mastra/schema-compat/zod-to-json';
 
-import { makeGenerateDocument } from '../../../src/features/document/application/tools/generate-document';
-import { makeFindEmployeeByEmail } from '../../../src/features/employee/application/tools/find-employee-by-email';
-import { makeGetEmployeeProfile } from '../../../src/features/employee/application/tools/get-employee-profile';
-import { makeGetNotificationHistory } from '../../../src/features/notification/application/tools/get-notification-history';
-import { makeScheduleReminder } from '../../../src/features/notification/application/tools/schedule-reminder';
-import { makeSendNotification } from '../../../src/features/notification/application/tools/send-notification';
-import { makeUpdateOnboardingStatus } from '../../../src/features/onboarding/application/tools/update-onboarding-status';
+import { makeGenerateDocument as makeGenerateDocumentSpec } from '../../../src/features/document/application/tools/generate-document';
+import { makeFindEmployeeByEmail as makeFindEmployeeByEmailSpec } from '../../../src/features/employee/application/tools/find-employee-by-email';
+import { makeGetEmployeeProfile as makeGetEmployeeProfileSpec } from '../../../src/features/employee/application/tools/get-employee-profile';
+import { makeGetNotificationHistory as makeGetNotificationHistorySpec } from '../../../src/features/notification/application/tools/get-notification-history';
+import { makeScheduleReminder as makeScheduleReminderSpec } from '../../../src/features/notification/application/tools/schedule-reminder';
+import { makeSendNotification as makeSendNotificationSpec } from '../../../src/features/notification/application/tools/send-notification';
+import { makeUpdateOnboardingStatus as makeUpdateOnboardingStatusSpec } from '../../../src/features/onboarding/application/tools/update-onboarding-status';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGenerateDocument = (...args: Parameters<typeof makeGenerateDocumentSpec>) =>
+  toMastraTool(makeGenerateDocumentSpec(...args));
+const makeFindEmployeeByEmail = (...args: Parameters<typeof makeFindEmployeeByEmailSpec>) =>
+  toMastraTool(makeFindEmployeeByEmailSpec(...args));
+const makeGetEmployeeProfile = (...args: Parameters<typeof makeGetEmployeeProfileSpec>) =>
+  toMastraTool(makeGetEmployeeProfileSpec(...args));
+const makeGetNotificationHistory = (...args: Parameters<typeof makeGetNotificationHistorySpec>) =>
+  toMastraTool(makeGetNotificationHistorySpec(...args));
+const makeScheduleReminder = (...args: Parameters<typeof makeScheduleReminderSpec>) =>
+  toMastraTool(makeScheduleReminderSpec(...args));
+const makeSendNotification = (...args: Parameters<typeof makeSendNotificationSpec>) =>
+  toMastraTool(makeSendNotificationSpec(...args));
+const makeUpdateOnboardingStatus = (...args: Parameters<typeof makeUpdateOnboardingStatusSpec>) =>
+  toMastraTool(makeUpdateOnboardingStatusSpec(...args));
 
 /** Dépendance factice : absorbe n'importe quel accès / appel / construction. */
 const stub: any = new Proxy(function () {} as unknown as object, {

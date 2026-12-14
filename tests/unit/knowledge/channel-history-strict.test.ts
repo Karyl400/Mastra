@@ -1,9 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 
-import { makeGetChannelHistory } from '../../../src/features/knowledge/application/tools/get-channel-history';
+import { makeGetChannelHistory as makeGetChannelHistorySpec } from '../../../src/features/knowledge/application/tools/get-channel-history';
 import { InMemoryChannelHistoryAdapter } from '../../../src/features/knowledge/infrastructure/providers/in-memory-channel-history.adapter';
 import { InMemoryDirectoryRepository } from '../../../src/features/directory/infrastructure/repositories/in-memory-directory.repository';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGetChannelHistory = (...args: Parameters<typeof makeGetChannelHistorySpec>) =>
+  toMastraTool(makeGetChannelHistorySpec(...args));
 
 const HR = 'U_HR';
 

@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineExternalWrite } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 
 import { ESCALATION_CONTACT } from '../../../../shared/escalation';
@@ -153,19 +153,19 @@ async function invite(
 }
 
 export function makeInviteToChannel(deps: InviteToChannelDeps) {
-  return createTool({
+  return defineExternalWrite('manager', {
     id: 'inviteToChannel',
     description:
       "Ajoute une personne du workspace à un canal Slack. Appelle-le toujours : c'est lui qui vérifie les droits du demandeur.",
     inputSchema: inviteInput,
     execute: async (data, ctx) => {
-      const noRequester = noRequesterRefusal(ctx?.requestContext, 'inviteToChannel', {
+      const noRequester = noRequesterRefusal(ctx.request, 'inviteToChannel', {
         status: 'refused' as const,
       });
       if (noRequester) {
         return noRequester;
       }
-      if (!canPerformSideEffects(ctx?.requestContext)) {
+      if (!canPerformSideEffects(ctx.request)) {
         logger.warn('Invitation à un canal refusée — demandeur non manager');
         return refuse('forbidden');
       }

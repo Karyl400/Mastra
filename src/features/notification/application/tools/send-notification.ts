@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineExternalWrite } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 import type { NotificationRepository } from '../../domain/ports/notification.repository';
 import type { EmployeeRepository } from '../../domain/ports/employee.repository';
@@ -166,20 +166,20 @@ export function makeSendNotification(
 ) {
   const runGuard = makeRunGuard();
 
-  return createTool({
+  return defineExternalWrite('self', {
     id: 'sendNotification',
     description:
       'Envoie un message à un employé enregistré, désigné par son recipientId — ' +
       'jamais par une adresse.',
     inputSchema: sendNotificationInput,
     execute: async (data, _ctx) => {
-      const refused = noRequesterRefusal(_ctx?.requestContext, 'sendNotification', {
+      const refused = noRequesterRefusal(_ctx.request, 'sendNotification', {
         sent: false as const,
       });
       if (refused) {
         return refused;
       }
-      const notAuthorized = refuseIfNotAllowed(_ctx?.requestContext, data.recipientId);
+      const notAuthorized = refuseIfNotAllowed(_ctx.request, data.recipientId);
       if (notAuthorized) {
         return notAuthorized;
       }
@@ -187,7 +187,7 @@ export function makeSendNotification(
       const channel = data.channel ?? 'email';
       const recipientType = (data.recipientType ?? 'employee') as RecipientType;
 
-      const runKey = sendRunKey(_ctx?.requestContext, data, channel);
+      const runKey = sendRunKey(_ctx.request, data, channel);
       const already = runKey ? await runGuard.get<Record<string, unknown>>(runKey) : undefined;
       if (already) {
         logger.warn('Notification déjà envoyée dans ce run — second appel ignoré', {

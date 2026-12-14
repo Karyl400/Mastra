@@ -521,9 +521,9 @@
       "longest": 46
     },
     "src/features/notification/application/tools/schedule-reminder.ts": {
-      "lines": 174,
+      "lines": 170,
       "longFunctions": 3,
-      "longest": 92
+      "longest": 88
     },
     "src/features/notification/application/tools/send-notification.ts": {
       "lines": 253,

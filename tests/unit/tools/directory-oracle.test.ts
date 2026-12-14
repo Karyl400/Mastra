@@ -31,9 +31,15 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 
-import { makeFindPersonByName } from '../../../src/features/employee/application/tools/find-person-by-name';
-import { makeFindEmployeeByEmail } from '../../../src/features/employee/application/tools/find-employee-by-email';
+import { makeFindPersonByName as makeFindPersonByNameSpec } from '../../../src/features/employee/application/tools/find-person-by-name';
+import { makeFindEmployeeByEmail as makeFindEmployeeByEmailSpec } from '../../../src/features/employee/application/tools/find-employee-by-email';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeFindPersonByName = (...args: Parameters<typeof makeFindPersonByNameSpec>) =>
+  toMastraTool(makeFindPersonByNameSpec(...args));
+const makeFindEmployeeByEmail = (...args: Parameters<typeof makeFindEmployeeByEmailSpec>) =>
+  toMastraTool(makeFindEmployeeByEmailSpec(...args));
 
 const AWA_ID = '11111111-1111-4111-8111-111111111111';
 const KARYL_ID = '22222222-2222-4222-8222-222222222222';

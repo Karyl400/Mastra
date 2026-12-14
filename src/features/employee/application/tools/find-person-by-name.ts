@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineReadTool } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 import type { EmployeeRepository } from '../../domain/ports/employee.repository';
 import type { DirectoryRepository } from '../../../directory/domain/ports/directory.repository';
@@ -29,7 +29,7 @@ const DIRECTORY_ONLY_HINT =
   'dis-le simplement.';
 
 export function makeFindPersonByName(repo: EmployeeRepository, directory?: DirectoryRepository) {
-  return createTool({
+  return defineReadTool({
     id: 'findPersonByName',
     description:
       "Retrouve une personne par son nom ou son prénom : son dossier d'onboarding si elle " +
@@ -54,7 +54,7 @@ export function makeFindPersonByName(repo: EmployeeRepository, directory?: Direc
       const employees = await repo.findByName(query, MAX_NAME_CANDIDATES + 1);
 
       if (employees.length === 1) {
-        return projectEmployee(employees[0]!, _ctx?.requestContext);
+        return projectEmployee(employees[0]!, _ctx.request);
       }
 
       if (employees.length > 1) {
@@ -74,7 +74,7 @@ export function makeFindPersonByName(repo: EmployeeRepository, directory?: Direc
           linked: Boolean(member.employeeId),
         });
 
-        return projectMember(member, _ctx?.requestContext);
+        return projectMember(member, _ctx.request);
       }
 
       if (members.length > 1) {

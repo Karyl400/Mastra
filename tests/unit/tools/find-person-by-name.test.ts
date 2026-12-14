@@ -1,11 +1,15 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 
-import { makeFindPersonByName } from '../../../src/features/employee/application/tools/find-person-by-name';
+import { makeFindPersonByName as makeFindPersonByNameSpec } from '../../../src/features/employee/application/tools/find-person-by-name';
 import { InMemoryEmployeeRepository } from '../../../src/features/employee/infrastructure/repositories/in-memory-employee.repository';
 import { InMemoryDirectoryRepository } from '../../../src/features/directory/infrastructure/repositories/in-memory-directory.repository';
 import type { Employee } from '../../../src/features/employee/domain/entities/employee';
 import type { DirectoryMemberFacts } from '../../../src/features/directory/domain/entities/directory-member';
 import { EmployeeStatus } from '../../../src/shared/types';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeFindPersonByName = (...args: Parameters<typeof makeFindPersonByNameSpec>) =>
+  toMastraTool(makeFindPersonByNameSpec(...args));
 
 /**
  * ════════════════════════════════════════════════════════════════════════════

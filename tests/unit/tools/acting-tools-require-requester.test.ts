@@ -1,13 +1,28 @@
 import { describe, it, expect } from 'vitest';
 
 import { toolsWithEffect } from '../../../src/shared/agent-capabilities';
-import { makeGenerateDocument } from '../../../src/features/document/application/tools/generate-document';
-import { makeSendNotification } from '../../../src/features/notification/application/tools/send-notification';
-import { makeScheduleReminder } from '../../../src/features/notification/application/tools/schedule-reminder';
-import { makeUpdateOnboardingStatus } from '../../../src/features/onboarding/application/tools/update-onboarding-status';
-import { makeInviteToChannel } from '../../../src/features/notification/application/tools/invite-to-channel';
-import { makeScheduleCandidateInterview } from '../../../src/features/recruitment/application/tools/schedule-candidate-interview';
+import { makeGenerateDocument as makeGenerateDocumentSpec } from '../../../src/features/document/application/tools/generate-document';
+import { makeSendNotification as makeSendNotificationSpec } from '../../../src/features/notification/application/tools/send-notification';
+import { makeScheduleReminder as makeScheduleReminderSpec } from '../../../src/features/notification/application/tools/schedule-reminder';
+import { makeUpdateOnboardingStatus as makeUpdateOnboardingStatusSpec } from '../../../src/features/onboarding/application/tools/update-onboarding-status';
+import { makeInviteToChannel as makeInviteToChannelSpec } from '../../../src/features/notification/application/tools/invite-to-channel';
+import { makeScheduleCandidateInterview as makeScheduleCandidateInterviewSpec } from '../../../src/features/recruitment/application/tools/schedule-candidate-interview';
 import { OnboardingStatus } from '../../../src/shared/types';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGenerateDocument = (...args: Parameters<typeof makeGenerateDocumentSpec>) =>
+  toMastraTool(makeGenerateDocumentSpec(...args));
+const makeSendNotification = (...args: Parameters<typeof makeSendNotificationSpec>) =>
+  toMastraTool(makeSendNotificationSpec(...args));
+const makeScheduleReminder = (...args: Parameters<typeof makeScheduleReminderSpec>) =>
+  toMastraTool(makeScheduleReminderSpec(...args));
+const makeUpdateOnboardingStatus = (...args: Parameters<typeof makeUpdateOnboardingStatusSpec>) =>
+  toMastraTool(makeUpdateOnboardingStatusSpec(...args));
+const makeInviteToChannel = (...args: Parameters<typeof makeInviteToChannelSpec>) =>
+  toMastraTool(makeInviteToChannelSpec(...args));
+const makeScheduleCandidateInterview = (
+  ...args: Parameters<typeof makeScheduleCandidateInterviewSpec>
+) => toMastraTool(makeScheduleCandidateInterviewSpec(...args));
 
 type Calls = string[];
 

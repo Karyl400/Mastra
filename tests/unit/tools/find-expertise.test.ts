@@ -1,7 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { makeFindExpertise } from '../../../src/features/knowledge/application/tools/find-expertise';
+import { makeFindExpertise as makeFindExpertiseSpec } from '../../../src/features/knowledge/application/tools/find-expertise';
 import { InMemoryDirectoryRepository } from '../../../src/features/directory/infrastructure/repositories/in-memory-directory.repository';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeFindExpertise = (...args: Parameters<typeof makeFindExpertiseSpec>) =>
+  toMastraTool(makeFindExpertiseSpec(...args));
 
 /**
  * ════════════════════════════════════════════════════════════════════════════

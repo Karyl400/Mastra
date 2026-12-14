@@ -191,7 +191,7 @@ de dossier d'onboarding. Réutiliser `employee.id` ferait passer un
 
 `profile.title` — le poste DÉCLARÉ dans Slack, pas le poste contractuel.
 
-**Avant `const requesterEmployeeId = readSlackContext(ctx?.requestContext)?.employeeId;`**
+**Avant `const requesterEmployeeId = readSlackContext(ctx.request)?.employeeId;`**
 
 ÉCHEC QUI INSTRUIT — un aller-retour épargné vaut plus que tout dégraissage
 
@@ -467,7 +467,7 @@ Sur `null`, `canReadPersonRecord` ne peut pas emprunter la branche « son propre
 dossier » et retombe sur le niveau d'accès — donc un demandeur sans le niveau `full`
 
 reçoit le MÊME refus dans les deux cas, et n'apprend rien.
-**Avant `if (!canReadPersonRecord(_ctx?.requestContext, employeeId)) {`**
+**Avant `if (!canReadPersonRecord(_ctx.request, employeeId)) {`**
 
 ── Chemin IDENTIFIANT ────────────────────────────────────────────────
 

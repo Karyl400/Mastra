@@ -1,9 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { makeUpdateOnboardingStatus } from '../../../src/features/onboarding/application/tools/update-onboarding-status';
-import { makeScheduleReminder } from '../../../src/features/notification/application/tools/schedule-reminder';
+import { makeUpdateOnboardingStatus as makeUpdateOnboardingStatusSpec } from '../../../src/features/onboarding/application/tools/update-onboarding-status';
+import { makeScheduleReminder as makeScheduleReminderSpec } from '../../../src/features/notification/application/tools/schedule-reminder';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
 import { OnboardingStatus } from '../../../src/shared/types';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeUpdateOnboardingStatus = (...args: Parameters<typeof makeUpdateOnboardingStatusSpec>) =>
+  toMastraTool(makeUpdateOnboardingStatusSpec(...args));
+const makeScheduleReminder = (...args: Parameters<typeof makeScheduleReminderSpec>) =>
+  toMastraTool(makeScheduleReminderSpec(...args));
 
 /**
  * ════════════════════════════════════════════════════════════════════════════

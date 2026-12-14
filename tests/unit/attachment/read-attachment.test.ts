@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { makeReadAttachment } from '../../../src/features/attachment/application/tools/read-attachment';
+import { makeReadAttachment as makeReadAttachmentSpec } from '../../../src/features/attachment/application/tools/read-attachment';
 import {
   CHUNK_CHARS,
   expiryOf,
@@ -8,6 +8,10 @@ import {
 import { InMemoryAttachmentTextRepository } from '../../../src/features/attachment/infrastructure/repositories/in-memory-attachment-text.repository';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
 import { record } from './attachment-repository.test';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeReadAttachment = (...args: Parameters<typeof makeReadAttachmentSpec>) =>
+  toMastraTool(makeReadAttachmentSpec(...args));
 
 const NOW = new Date('2026-12-01T10:00:00Z');
 

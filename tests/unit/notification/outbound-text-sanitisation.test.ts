@@ -39,7 +39,7 @@ import {
   sanitizeNotificationSubject,
   NOTIFICATION_SUBJECT_PLACEHOLDER,
 } from '../../../src/shared/security/agent-output';
-import { makeScheduleReminder } from '../../../src/features/notification/application/tools/schedule-reminder';
+import { makeScheduleReminder as makeScheduleReminderSpec } from '../../../src/features/notification/application/tools/schedule-reminder';
 import { dispatchDueReminders } from '../../../src/features/notification/application/services/dispatch-due-reminders';
 import { createNotification } from '../../../src/features/notification/domain/entities/notification';
 import { NotificationChannel, NotificationStatus, RecipientType } from '../../../src/shared/types';
@@ -47,6 +47,10 @@ import { InMemoryNotificationRepository } from '../../../src/features/notificati
 import { InMemoryEmployeeRepository } from '../../../src/features/employee/infrastructure/repositories/in-memory-employee.repository';
 import { createEmployee } from '../../../src/features/employee/domain/entities/employee';
 import { slackCaller } from '../../helpers/slack-caller';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeScheduleReminder = (...args: Parameters<typeof makeScheduleReminderSpec>) =>
+  toMastraTool(makeScheduleReminderSpec(...args));
 
 const EMPLOYEE_ID = '123e4567-e89b-12d3-a456-426614174000';
 const FUTURE = new Date(Date.now() + 86_400_000).toISOString();

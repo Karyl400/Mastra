@@ -1,11 +1,15 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 
-import { makeInviteToChannel } from '../../../src/features/notification/application/tools/invite-to-channel';
+import { makeInviteToChannel as makeInviteToChannelSpec } from '../../../src/features/notification/application/tools/invite-to-channel';
 import type {
   SlackChannel,
   SlackMember,
 } from '../../../src/features/notification/domain/ports/slack-workspace.port';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeInviteToChannel = (...args: Parameters<typeof makeInviteToChannelSpec>) =>
+  toMastraTool(makeInviteToChannelSpec(...args));
 
 function member(id: string, realName: string, extra: Partial<SlackMember> = {}): SlackMember {
   const [firstName = '', lastName = ''] = realName.split(' ');

@@ -1,6 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
-import { makeGetEmployeeProfile } from '../../../src/features/employee/application/tools/get-employee-profile';
+import { makeGetEmployeeProfile as makeGetEmployeeProfileSpec } from '../../../src/features/employee/application/tools/get-employee-profile';
 import { slackCaller } from '../../helpers/slack-caller';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGetEmployeeProfile = (...args: Parameters<typeof makeGetEmployeeProfileSpec>) =>
+  toMastraTool(makeGetEmployeeProfileSpec(...args));
 
 /**
  * Garde-fou de non-régression sur la fuite de données personnelles.

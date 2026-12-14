@@ -16,8 +16,12 @@
  * verrouille précisément cela.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { makeGenerateDocument } from '../../../src/features/document/application/tools/generate-document';
+import { makeGenerateDocument as makeGenerateDocumentSpec } from '../../../src/features/document/application/tools/generate-document';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGenerateDocument = (...args: Parameters<typeof makeGenerateDocumentSpec>) =>
+  toMastraTool(makeGenerateDocumentSpec(...args));
 
 const EMPLOYEE = {
   id: 'd20df236-5c24-42a5-b205-d0d738d34fb4',

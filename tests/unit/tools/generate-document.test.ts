@@ -19,7 +19,7 @@ import type { EmailBody } from '../../../src/features/notification/domain/servic
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-import { makeGenerateDocument } from '../../../src/features/document/application/tools/generate-document';
+import { makeGenerateDocument as makeGenerateDocumentSpec } from '../../../src/features/document/application/tools/generate-document';
 import { InMemoryDocumentRepository } from '../../../src/features/document/infrastructure/repositories/in-memory-document.repository';
 import { InMemoryEmployeeRepository } from '../../../src/features/employee/infrastructure/repositories/in-memory-employee.repository';
 import type {
@@ -41,6 +41,10 @@ import {
   DocumentType,
   EmployeeStatus,
 } from '../../../src/shared/types';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGenerateDocument = (...args: Parameters<typeof makeGenerateDocumentSpec>) =>
+  toMastraTool(makeGenerateDocumentSpec(...args));
 
 const EMPLOYEE_ID = '11111111-1111-4111-8111-111111111111';
 const UNKNOWN_ID = '99999999-9999-4999-8999-999999999999';

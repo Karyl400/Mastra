@@ -7,7 +7,7 @@ import {
   canReadPersonRecord,
   SLACK_ACCESS_LEVEL_KEY,
 } from '../../../src/shared/slack-request-context';
-import { makeSendNotification } from '../../../src/features/notification/application/tools/send-notification';
+import { makeSendNotification as makeSendNotificationSpec } from '../../../src/features/notification/application/tools/send-notification';
 import { InMemoryNotificationRepository } from '../../../src/features/notification/infrastructure/repositories/in-memory-notification.repository';
 import { InMemoryEmployeeRepository } from '../../../src/features/employee/infrastructure/repositories/in-memory-employee.repository';
 import { createEmployee } from '../../../src/features/employee/domain/entities/employee';
@@ -16,6 +16,10 @@ import type {
   ChatProvider,
 } from '../../../src/features/notification/domain/ports/providers';
 import type { SlackWorkspaceProvider } from '../../../src/features/notification/domain/ports/slack-workspace.port';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeSendNotification = (...args: Parameters<typeof makeSendNotificationSpec>) =>
+  toMastraTool(makeSendNotificationSpec(...args));
 
 /**
  * Le niveau d'accès descend jusqu'aux tools par le `requestContext` de Mastra — et par lui

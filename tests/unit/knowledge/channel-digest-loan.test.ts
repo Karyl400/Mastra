@@ -1,8 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { makeGetChannelHistory } from '../../../src/features/knowledge/application/tools/get-channel-history';
+import { makeGetChannelHistory as makeGetChannelHistorySpec } from '../../../src/features/knowledge/application/tools/get-channel-history';
 import type { DigestDeliveryPort } from '../../../src/features/knowledge/domain/ports/digest-delivery.port';
 import { CAPABILITY_LOANS } from '../../../src/shared/capability-loans';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGetChannelHistory = (...args: Parameters<typeof makeGetChannelHistorySpec>) =>
+  toMastraTool(makeGetChannelHistorySpec(...args));
 
 /**
  * ════════════════════════════════════════════════════════════════════════════

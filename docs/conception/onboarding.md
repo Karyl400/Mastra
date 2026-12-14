@@ -224,7 +224,7 @@ résultat qui INSTRUIT le modèle. `hint` lui interdit nommément de proposer
 une création — c'est cette phrase, et non le silence, qui empêche l'invention.
 
  Consigne rendue au modèle quand le suivi n'existe pas.
-**Avant `if (!canPerformSideEffects(_ctx?.requestContext, data.employeeId)) {`**
+**Avant `if (!canPerformSideEffects(_ctx.request, data.employeeId)) {`**
 
 FRONTIÈRE D'AUTORISATION — avant toute lecture, avant toute écriture
 

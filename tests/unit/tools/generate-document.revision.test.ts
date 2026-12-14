@@ -28,7 +28,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 
-import { makeGenerateDocument } from '../../../src/features/document/application/tools/generate-document';
+import { makeGenerateDocument as makeGenerateDocumentSpec } from '../../../src/features/document/application/tools/generate-document';
 import { InMemoryDocumentRepository } from '../../../src/features/document/infrastructure/repositories/in-memory-document.repository';
 import { InMemoryEmployeeRepository } from '../../../src/features/employee/infrastructure/repositories/in-memory-employee.repository';
 import type {
@@ -43,6 +43,10 @@ import type {
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
 import type { Employee } from '../../../src/features/employee/domain/entities/employee';
 import { DocumentFormat, DocumentType, EmployeeStatus } from '../../../src/shared/types';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGenerateDocument = (...args: Parameters<typeof makeGenerateDocumentSpec>) =>
+  toMastraTool(makeGenerateDocumentSpec(...args));
 
 const EMPLOYEE_ID = '11111111-1111-4111-8111-111111111111';
 const AUTRE_ID = '22222222-2222-4222-8222-222222222222';

@@ -1,11 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import type { WebClient } from '@slack/web-api';
 
-import { makeGetChannelHistory } from '../../../src/features/knowledge/application/tools/get-channel-history';
+import { makeGetChannelHistory as makeGetChannelHistorySpec } from '../../../src/features/knowledge/application/tools/get-channel-history';
 import { SlackChannelHistoryAdapter } from '../../../src/features/knowledge/infrastructure/providers/slack-channel-history.adapter';
 import { ChannelUnavailableError } from '../../../src/features/knowledge/domain/ports/channel-history.port';
 import { InMemoryDirectoryRepository } from '../../../src/features/directory/infrastructure/repositories/in-memory-directory.repository';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGetChannelHistory = (...args: Parameters<typeof makeGetChannelHistorySpec>) =>
+  toMastraTool(makeGetChannelHistorySpec(...args));
 
 /**
  * ════════════════════════════════════════════════════════════════════════════

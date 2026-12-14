@@ -1,6 +1,6 @@
 import { textEmailBody } from '../../../src/features/notification/domain/services/email-body';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { makeSendNotification } from '../../../src/features/notification/application/tools/send-notification';
+import { makeSendNotification as makeSendNotificationSpec } from '../../../src/features/notification/application/tools/send-notification';
 import type { NotificationRepository } from '../../../src/features/notification/domain/ports/notification.repository';
 import type {
   EmailProvider,
@@ -15,6 +15,10 @@ import { InMemoryEmployeeRepository } from '../../../src/features/employee/infra
 import { createEmployee } from '../../../src/features/employee/domain/entities/employee';
 import { NotificationChannel, RecipientType, NotificationStatus } from '../../../src/shared/types';
 import { slackCaller } from '../../helpers/slack-caller';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeSendNotification = (...args: Parameters<typeof makeSendNotificationSpec>) =>
+  toMastraTool(makeSendNotificationSpec(...args));
 
 // ---------------------------------------------------------------------------
 // Doublures

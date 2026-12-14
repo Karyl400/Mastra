@@ -1,11 +1,15 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 
-import { makeGetUserConversations } from '../../../src/features/knowledge/application/tools/get-user-conversations';
+import { makeGetUserConversations as makeGetUserConversationsSpec } from '../../../src/features/knowledge/application/tools/get-user-conversations';
 import { InMemoryBotMemoryRepository } from '../../../src/features/knowledge/infrastructure/repositories/in-memory-bot-memory.repository';
 import { InMemoryDirectoryRepository } from '../../../src/features/directory/infrastructure/repositories/in-memory-directory.repository';
 import type { DirectoryMemberFacts } from '../../../src/features/directory/domain/entities/directory-member';
 import type { BotMemoryTurn } from '../../../src/features/knowledge/domain/ports/bot-memory.repository';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGetUserConversations = (...args: Parameters<typeof makeGetUserConversationsSpec>) =>
+  toMastraTool(makeGetUserConversationsSpec(...args));
 
 /**
  * `getUserConversations` — la mémoire propre du bot.

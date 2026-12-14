@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { makeFindEmployeeByEmail } from '../../../src/features/employee/application/tools/find-employee-by-email';
+import { makeFindEmployeeByEmail as makeFindEmployeeByEmailSpec } from '../../../src/features/employee/application/tools/find-employee-by-email';
 import { InMemoryEmployeeRepository } from '../../../src/features/employee/infrastructure/repositories/in-memory-employee.repository';
 import { createEmployee } from '../../../src/features/employee/domain/entities/employee';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeFindEmployeeByEmail = (...args: Parameters<typeof makeFindEmployeeByEmailSpec>) =>
+  toMastraTool(makeFindEmployeeByEmailSpec(...args));
 
 async function seedKaryl(repo: InMemoryEmployeeRepository) {
   const employee = createEmployee({

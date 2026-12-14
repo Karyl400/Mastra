@@ -21,11 +21,15 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-import { makeScheduleReminder } from '../../../src/features/notification/application/tools/schedule-reminder';
+import { makeScheduleReminder as makeScheduleReminderSpec } from '../../../src/features/notification/application/tools/schedule-reminder';
 import { InMemoryNotificationRepository } from '../../../src/features/notification/infrastructure/repositories/in-memory-notification.repository';
 import { InMemoryEmployeeRepository } from '../../../src/features/employee/infrastructure/repositories/in-memory-employee.repository';
 import { createEmployee } from '../../../src/features/employee/domain/entities/employee';
 import { slackCaller } from '../../helpers/slack-caller';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeScheduleReminder = (...args: Parameters<typeof makeScheduleReminderSpec>) =>
+  toMastraTool(makeScheduleReminderSpec(...args));
 
 const EMPLOYEE_ID = '123e4567-e89b-12d3-a456-426614174000';
 const UNKNOWN_ID = '999e4567-e89b-12d3-a456-4266141749ff';

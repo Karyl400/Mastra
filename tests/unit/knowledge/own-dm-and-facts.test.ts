@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { makeSearchKnowledge } from '../../../src/features/knowledge/application/tools/search-knowledge';
+import { makeSearchKnowledge as makeSearchKnowledgeSpec } from '../../../src/features/knowledge/application/tools/search-knowledge';
 import { KnowledgeIngestionService } from '../../../src/features/knowledge/application/services/knowledge-ingestion.service';
 import { CURTAIN_WINDOW_MS } from '../../../src/features/knowledge/application/services/fact-curtain.service';
 import { InMemoryMessageArchiveRepository } from '../../../src/features/knowledge/infrastructure/repositories/in-memory-message-archive.repository';
@@ -12,6 +12,10 @@ import type {
   PersonDirectoryPort,
 } from '../../../src/features/knowledge/domain/ports/person-directory.port';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeSearchKnowledge = (...args: Parameters<typeof makeSearchKnowledgeSpec>) =>
+  toMastraTool(makeSearchKnowledgeSpec(...args));
 
 /**
  * 2026-10-18 — deux défauts de la mémoire, trouvés en sondant `knowledgeAgent` en production.

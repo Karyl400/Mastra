@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineReadTool } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 import type { EmployeeRepository } from '../../domain/ports/employee.repository';
 import type { DirectoryRepository } from '../../../directory/domain/ports/directory.repository';
@@ -52,7 +52,7 @@ function isPlaceholderEmail(email: string): boolean {
 }
 
 export function makeFindEmployeeByEmail(repo: EmployeeRepository, directory?: DirectoryRepository) {
-  return createTool({
+  return defineReadTool({
     id: 'findEmployeeByEmail',
     description:
       "Retrouve une personne par son email : son dossier d'onboarding si elle en a un, " +
@@ -87,11 +87,11 @@ export function makeFindEmployeeByEmail(repo: EmployeeRepository, directory?: Di
       }
 
       const resolvedId = employee?.id ?? memberEarly?.employeeId ?? null;
-      if (!mayHoldKeyFor(ctx?.requestContext, resolvedId)) {
+      if (!mayHoldKeyFor(ctx.request, resolvedId)) {
         logger.info('Résolution par email refusée — verdict neutre', {
           authorised: false,
         });
-        return unresolvable(readSlackContext(ctx?.requestContext)?.employeeId);
+        return unresolvable(readSlackContext(ctx.request)?.employeeId);
       }
 
       if (employee) {
@@ -135,7 +135,7 @@ export function makeFindEmployeeByEmail(repo: EmployeeRepository, directory?: Di
 
       logger.info('Aucun employé trouvé pour cet email', { email: normalizedEmail });
 
-      const requesterEmployeeId = readSlackContext(ctx?.requestContext)?.employeeId;
+      const requesterEmployeeId = readSlackContext(ctx.request)?.employeeId;
 
       return {
         found: false as const,

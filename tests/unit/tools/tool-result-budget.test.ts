@@ -20,10 +20,10 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 
-import { makeGenerateDocument } from '../../../src/features/document/application/tools/generate-document';
+import { makeGenerateDocument as makeGenerateDocumentSpec } from '../../../src/features/document/application/tools/generate-document';
 import { InMemoryDocumentRepository } from '../../../src/features/document/infrastructure/repositories/in-memory-document.repository';
 import type { DocumentRenderer } from '../../../src/features/document/domain/ports/document-renderer';
-import { makeGetEmployeeProfile } from '../../../src/features/employee/application/tools/get-employee-profile';
+import { makeGetEmployeeProfile as makeGetEmployeeProfileSpec } from '../../../src/features/employee/application/tools/get-employee-profile';
 import { InMemoryEmployeeRepository } from '../../../src/features/employee/infrastructure/repositories/in-memory-employee.repository';
 import { InMemoryOnboardingRepository } from '../../../src/features/onboarding/infrastructure/repositories/in-memory-onboarding.repository';
 import type { Employee } from '../../../src/features/employee/domain/entities/employee';
@@ -36,6 +36,12 @@ import {
   DocumentType,
 } from '../../../src/shared/types';
 import { slackCaller } from '../../helpers/slack-caller';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeGenerateDocument = (...args: Parameters<typeof makeGenerateDocumentSpec>) =>
+  toMastraTool(makeGenerateDocumentSpec(...args));
+const makeGetEmployeeProfile = (...args: Parameters<typeof makeGetEmployeeProfileSpec>) =>
+  toMastraTool(makeGetEmployeeProfileSpec(...args));
 
 const EMPLOYEE_ID = '11111111-1111-4111-8111-111111111111';
 

@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineInternalWrite } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 import type { NotificationRepository } from '../../domain/ports/notification.repository';
 import type { EmployeeRepository } from '../../domain/ports/employee.repository';
@@ -86,7 +86,7 @@ export function makeScheduleReminder(
 ) {
   const runGuard = makeRunGuard();
 
-  return createTool({
+  return defineInternalWrite({
     id: 'scheduleReminder',
     description:
       'Enregistre un rappel daté. Il est remis automatiquement le matin du jour demandé.',
@@ -99,13 +99,13 @@ export function makeScheduleReminder(
       recipientType: z.enum(RECIPIENT_TYPES).default('employee'),
     }),
     execute: async (data, _ctx) => {
-      const refused = noRequesterRefusal(_ctx?.requestContext, 'scheduleReminder', {
+      const refused = noRequesterRefusal(_ctx.request, 'scheduleReminder', {
         stored: false as const,
       });
       if (refused) {
         return refused;
       }
-      if (!canPerformSideEffects(_ctx?.requestContext, data.recipientId)) {
+      if (!canPerformSideEffects(_ctx.request, data.recipientId)) {
         logger.warn('scheduleReminder refusé : le demandeur n’a pas le niveau requis', {
           recipientId: data.recipientId,
         });
@@ -119,16 +119,12 @@ export function makeScheduleReminder(
       const channel = data.channel ?? 'email';
       const recipientType = (data.recipientType ?? 'employee') as RecipientType;
 
-      const runKey = buildRunKey(
-        readSlackContext(_ctx?.requestContext)?.eventTs,
-        'scheduleReminder',
-        [
-          data.recipientId,
-          channel,
-          data.scheduledAt,
-          textFingerprint(`${data.subject}\u0000${data.body}`),
-        ],
-      );
+      const runKey = buildRunKey(readSlackContext(_ctx.request)?.eventTs, 'scheduleReminder', [
+        data.recipientId,
+        channel,
+        data.scheduledAt,
+        textFingerprint(`${data.subject}\u0000${data.body}`),
+      ]);
       const already = runKey ? await runGuard.get<Record<string, unknown>>(runKey) : undefined;
       if (already) {
         logger.warn('Rappel déjà enregistré dans ce run — second appel ignoré', {
@@ -152,7 +148,7 @@ export function makeScheduleReminder(
 
       const delivery = deliveryLabel(scheduled.scheduledAt, new Date());
       if (delivery) {
-        writeReminderDelivery(_ctx?.requestContext, delivery);
+        writeReminderDelivery(_ctx.request, delivery);
       }
 
       const result = {

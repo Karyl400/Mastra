@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 
 import { slackInterviewConfirmationPresenter } from '../../../src/features/recruitment/infrastructure/handlers/interview-confirm';
-import { makeScheduleCandidateInterview } from '../../../src/features/recruitment/application/tools/schedule-candidate-interview';
+import { makeScheduleCandidateInterview as makeScheduleCandidateInterviewSpec } from '../../../src/features/recruitment/application/tools/schedule-candidate-interview';
 import { makeRecruitmentAgent } from '../../../src/features/recruitment/application/agents/recruitment-agent';
 import { InMemoryPendingInterviewEmailRepository } from '../../../src/features/recruitment/infrastructure/repositories/in-memory-pending-email.repository';
 import { RequestContext } from '@mastra/core/request-context';
@@ -12,6 +12,11 @@ import {
   readAuthorizationNotice,
 } from '../../../src/shared/slack-request-context';
 import { ESCALATION_CONTACT } from '../../../src/shared/escalation';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeScheduleCandidateInterview = (
+  ...args: Parameters<typeof makeScheduleCandidateInterviewSpec>
+) => toMastraTool(makeScheduleCandidateInterviewSpec(...args));
 
 const NOW = new Date('2026-08-14T10:00:00.000Z');
 const FUTURE = '2026-08-20T14:00:00+01:00';

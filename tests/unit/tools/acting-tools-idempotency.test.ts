@@ -1,10 +1,18 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { makeSendNotification } from '../../../src/features/notification/application/tools/send-notification';
-import { makeScheduleReminder } from '../../../src/features/notification/application/tools/schedule-reminder';
-import { makeUpdateOnboardingStatus } from '../../../src/features/onboarding/application/tools/update-onboarding-status';
+import { makeSendNotification as makeSendNotificationSpec } from '../../../src/features/notification/application/tools/send-notification';
+import { makeScheduleReminder as makeScheduleReminderSpec } from '../../../src/features/notification/application/tools/schedule-reminder';
+import { makeUpdateOnboardingStatus as makeUpdateOnboardingStatusSpec } from '../../../src/features/onboarding/application/tools/update-onboarding-status';
 import { toolsWithEffect } from '../../../src/shared/agent-capabilities';
 import { OnboardingStatus } from '../../../src/shared/types';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeSendNotification = (...args: Parameters<typeof makeSendNotificationSpec>) =>
+  toMastraTool(makeSendNotificationSpec(...args));
+const makeScheduleReminder = (...args: Parameters<typeof makeScheduleReminderSpec>) =>
+  toMastraTool(makeScheduleReminderSpec(...args));
+const makeUpdateOnboardingStatus = (...args: Parameters<typeof makeUpdateOnboardingStatusSpec>) =>
+  toMastraTool(makeUpdateOnboardingStatusSpec(...args));
 
 /**
  * ════════════════════════════════════════════════════════════════════════════

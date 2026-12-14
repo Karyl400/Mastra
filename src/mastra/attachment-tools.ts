@@ -1,3 +1,4 @@
+import { toMastraTool } from '../infrastructure/agent-runtimes/mastra/to-mastra-tool';
 import { makeReadAttachment } from '../features/attachment/application/tools/read-attachment';
 import { ingestAttachment } from '../features/attachment/application/services/ingest-attachment';
 import type { AttachmentTurnPort } from '../features/attachment/application/services/attachment-turn';
@@ -9,7 +10,9 @@ import { downloadSlackFile } from '../features/attachment/infrastructure/service
 
 export function buildAttachmentTools() {
   return {
-    readAttachment: makeReadAttachment({ repository: new DrizzleAttachmentTextRepository() }),
+    readAttachment: toMastraTool(
+      makeReadAttachment({ repository: new DrizzleAttachmentTextRepository() }),
+    ),
   };
 }
 

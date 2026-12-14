@@ -1,9 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { makeFindPersonByName } from '../../../src/features/employee/application/tools/find-person-by-name';
-import { makeFindExpertise } from '../../../src/features/knowledge/application/tools/find-expertise';
+import { makeFindPersonByName as makeFindPersonByNameSpec } from '../../../src/features/employee/application/tools/find-person-by-name';
+import { makeFindExpertise as makeFindExpertiseSpec } from '../../../src/features/knowledge/application/tools/find-expertise';
 import { InMemoryDirectoryRepository } from '../../../src/features/directory/infrastructure/repositories/in-memory-directory.repository';
 import { AGENT_TOOLS } from '../../../src/shared/agent-capabilities';
+import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
+
+const makeFindPersonByName = (...args: Parameters<typeof makeFindPersonByNameSpec>) =>
+  toMastraTool(makeFindPersonByNameSpec(...args));
+const makeFindExpertise = (...args: Parameters<typeof makeFindExpertiseSpec>) =>
+  toMastraTool(makeFindExpertiseSpec(...args));
 
 /**
  * ════════════════════════════════════════════════════════════════════════════

@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineReadTool } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 
 import { logger } from '../../../../shared/logger';
@@ -124,12 +124,12 @@ async function presentConversation(
 }
 
 export function makeGetUserConversations(deps: GetUserConversationsDeps) {
-  return createTool({
+  return defineReadTool({
     id: 'getUserConversations',
     description: 'Retrouve les échanges directs entre cette personne et toi.',
     inputSchema: userConversationsInput,
     execute: async (data, ctx) => {
-      const slack = readSlackContext(ctx?.requestContext);
+      const slack = readSlackContext(ctx.request);
       if (!slack?.slackUserId) {
         logger.warn('Knowledge — récupération refusée : aucun demandeur identifié', {
           scope: 'bot_memory',
@@ -195,7 +195,7 @@ export function makeGetUserConversations(deps: GetUserConversationsDeps) {
         return refuse('no_recorded_conversation');
       }
 
-      return presentConversation(deps, ctx?.requestContext, {
+      return presentConversation(deps, ctx.request, {
         disclosable,
         speaker: resolved?.displayName || targetId,
         log: {

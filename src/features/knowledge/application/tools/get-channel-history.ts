@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineReadTool } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 
 import { logger } from '../../../../shared/logger';
@@ -141,14 +141,14 @@ async function fetchRecentOrReason(
 }
 
 export function makeGetChannelHistory(deps: GetChannelHistoryDeps) {
-  return createTool({
+  return defineReadTool({
     id: 'getChannelHistory',
     description:
       "Retrouve les derniers messages d'un canal, désigné par son nom ou son identifiant.",
     inputSchema: channelHistoryInput,
-    strict: false,
+    optionalFieldsSafe: false,
     execute: async (data, ctx) => {
-      const slack = readSlackContext(ctx?.requestContext);
+      const slack = readSlackContext(ctx.request);
       if (!slack?.slackUserId) {
         logger.warn('Knowledge — récupération refusée : aucun demandeur identifié', {
           scope: 'channel',
@@ -199,7 +199,7 @@ export function makeGetChannelHistory(deps: GetChannelHistoryDeps) {
       });
 
       if (humanCoverage) {
-        writeExcerptCoverage(ctx?.requestContext, humanCoverage);
+        writeExcerptCoverage(ctx.request, humanCoverage);
       }
 
       const document = data.asDocument
@@ -214,7 +214,7 @@ export function makeGetChannelHistory(deps: GetChannelHistoryDeps) {
         : undefined;
 
       if (document === 'delivered') {
-        writeLoanDelivered(ctx?.requestContext, 'channelDigest');
+        writeLoanDelivered(ctx.request, 'channelDigest');
       }
 
       return {

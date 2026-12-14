@@ -1,4 +1,4 @@
-import { createTool } from '@mastra/core/tools';
+import { defineReadTool } from '../../../../shared/agent-runtime';
 import { z } from 'zod';
 
 import type { DirectoryRepository } from '../../../directory/domain/ports/directory.repository';
@@ -29,7 +29,7 @@ export interface FindExpertiseDeps {
 }
 
 export function makeFindExpertise(deps: FindExpertiseDeps) {
-  return createTool({
+  return defineReadTool({
     id: 'findExpertise',
     description:
       'Retrouve qui, dans l’entreprise, travaille sur un sujet donné, d’après le poste déclaré et ce que la personne a dit faire au quotidien. Rend des NOMS, jamais d’identifiant ni d’adresse.',
@@ -37,7 +37,7 @@ export function makeFindExpertise(deps: FindExpertiseDeps) {
       skill: z.string().min(2).max(60).describe('Le sujet ou la compétence. Ex. « backend ».'),
     }),
     execute: async ({ skill }, ctx) => {
-      const mayReadPrivateNotes = mayReadOthersPrivateNotes(ctx?.requestContext);
+      const mayReadPrivateNotes = mayReadOthersPrivateNotes(ctx.request);
 
       const [fromDirectory, fromEmployees] = await Promise.all([
         matchDirectory(deps, skill),

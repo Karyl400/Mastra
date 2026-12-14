@@ -30,7 +30,7 @@ ne lui disait rien de ce qui manquait.
 
 ## `features/notification/application/tools/get-notification-history.ts`
 
-**Avant `import { createTool } from '@mastra/core/tools';`**
+**Avant `import { defineReadTool } from '../../../../shared/agent-runtime';`**
 
 Historique des notifications — outil exposé au LLM.
 
@@ -166,7 +166,7 @@ Même construction anti-ORACLE que `getEmployeeProfile` : l'identifiant RÉSOLU 
 verdict que l'adresse désigne quelqu'un ou personne. Sans cela, le tool permettrait
 
 d'énumérer l'annuaire une adresse à la fois.
-**Avant `if (!canReadPersonRecord(_ctx?.requestContext, recipientId)) {`**
+**Avant `if (!canReadPersonRecord(_ctx.request, recipientId)) {`**
 
 AVANT toute lecture en base — voir `canReadPersonRecord`. L'historique des messages
 
@@ -182,7 +182,7 @@ deux notifications de même horodatage. Sans ce second critère, deux appels
 identiques pouvaient rendre deux ordres différents.
 ## `features/notification/application/tools/schedule-reminder.ts`
 
-**Avant `import { createTool } from '@mastra/core/tools';`**
+**Avant `import { defineInternalWrite } from '../../../../shared/agent-runtime';`**
 
 Rappel daté — outil exposé au LLM.
 
@@ -320,7 +320,7 @@ adaptateurs d'envoi. Un contenu non borné est persisté, relu, et repart dans l
 fenêtre du modèle, sur un système dont la contrainte dominante EST le budget de
 
 tokens.
-**Avant `if (!canPerformSideEffects(_ctx?.requestContext, data.recipientId)) {`**
+**Avant `if (!canPerformSideEffects(_ctx.request, data.recipientId)) {`**
 
 FRONTIÈRE D'AUTORISATION — avant toute résolution, avant toute écriture
 
@@ -377,7 +377,7 @@ Coût : ≈ 15 tokens de tool-result, indépendants de la date. Ce qu'ils achèt
 qu'une erreur de transcription devienne VISIBLE pour la personne qui relit.
 ## `features/notification/application/tools/send-notification.ts`
 
-**Avant `import { createTool } from '@mastra/core/tools';`**
+**Avant `import { defineExternalWrite } from '../../../../shared/agent-runtime';`**
 
 Envoi de notification — outil exposé au LLM.
 
