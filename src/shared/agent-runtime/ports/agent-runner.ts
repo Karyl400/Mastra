@@ -24,3 +24,7 @@ export interface AgentRunner {
   run(agent: AgentSpec, messages: readonly ChatMessage[], options: RunOptions): Promise<AgentRun>;
   resume(runId: string, decision: ApprovalDecision): Promise<AgentRun>;
 }
+
+export interface AgentCatalog {
+  get(agentId: string): AgentSpec | undefined;
+}
