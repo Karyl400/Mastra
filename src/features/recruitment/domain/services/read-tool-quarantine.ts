@@ -1,7 +1,8 @@
 import { TOOL_EFFECTS } from '../../../../shared/agent-capabilities';
 
 export function isReadTool(toolName: string): boolean {
-  return TOOL_EFFECTS[toolName.trim()] !== 'write';
+  const effect = TOOL_EFFECTS[toolName.trim()];
+  return effect === undefined || effect === 'read';
 }
 
 export function assertNoReadTools(toolNames: readonly string[]): void {

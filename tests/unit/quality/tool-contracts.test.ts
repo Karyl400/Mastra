@@ -79,10 +79,6 @@ describe('TOOL_EFFECTS ne peut pas se désynchroniser du câblage', () => {
   });
 
   it('le nom d’un outil de lecture ne commence jamais par un préfixe d’écriture', () => {
-    // Les deux quarantaines (`outbound-tool-quarantine`, `read-tool-quarantine`) raisonnent sur
-    // des PRÉFIXES de nom. Elles restent utiles — un préfixe est dérivé, il ne se périme pas —
-    // mais elles ne valent que si le nommage et l'effet déclaré s'accordent. Un outil nommé
-    // `archiveChannelDigest` mais déclaré `read` passerait les gardes ET mentirait ici.
     const writePrefixes = ['send', 'post', 'publish', 'upload', 'generate', 'update', 'delete'];
     for (const name of toolsWithEffect('read')) {
       const offender = writePrefixes.find((p) => name.toLowerCase().startsWith(p));
@@ -170,5 +166,29 @@ describe('le vocabulaire de `reason` est clos', () => {
       expect(TOOL_REASONS).toContain(canonical);
       expect(alias).not.toBe(canonical);
     }
+  });
+});
+
+describe('effets à trois valeurs (A6)', () => {
+  it('classe les écritures qui sortent du processus en write-external', () => {
+    expect([...toolsWithEffect('write-external')].sort()).toEqual([
+      'generateDocument',
+      'inviteToChannel',
+      'sendNotification',
+    ]);
+  });
+
+  it('classe les écritures internes à part', () => {
+    expect([...toolsWithEffect('write-internal')].sort()).toEqual([
+      'scheduleCandidateInterview',
+      'scheduleReminder',
+      'updateOnboardingStatus',
+    ]);
+  });
+
+  it('write regroupe les deux classes', () => {
+    expect(toolsWithEffect('write').length).toBe(
+      toolsWithEffect('write-internal').length + toolsWithEffect('write-external').length,
+    );
   });
 });

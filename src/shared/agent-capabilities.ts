@@ -1,3 +1,5 @@
+import type { ToolEffect } from './agent-runtime/tool-spec';
+
 export const AGENT_TOOLS: Readonly<Record<string, readonly string[]>> = {
   onboardingOrchestrator: [
     'findEmployeeByEmail',
@@ -29,7 +31,7 @@ export const AGENT_TOOLS: Readonly<Record<string, readonly string[]>> = {
   documentReaderAgent: ['readAttachment'],
 };
 
-export type ToolEffect = 'read' | 'write';
+export type { ToolEffect };
 
 export const TOOL_EFFECTS: Readonly<Record<string, ToolEffect>> = {
   findEmployeeByEmail: 'read',
@@ -43,12 +45,12 @@ export const TOOL_EFFECTS: Readonly<Record<string, ToolEffect>> = {
   getNotificationHistory: 'read',
   readAttachment: 'read',
 
-  generateDocument: 'write',
-  sendNotification: 'write',
-  scheduleReminder: 'write',
-  updateOnboardingStatus: 'write',
-  scheduleCandidateInterview: 'write',
-  inviteToChannel: 'write',
+  generateDocument: 'write-external',
+  sendNotification: 'write-external',
+  scheduleReminder: 'write-internal',
+  updateOnboardingStatus: 'write-internal',
+  scheduleCandidateInterview: 'write-internal',
+  inviteToChannel: 'write-external',
 };
 
 export function agentHasTool(agentId: string, toolName: string): boolean {
@@ -62,8 +64,11 @@ export function allWiredTools(): readonly string[] {
   return [...new Set(Object.values(AGENT_TOOLS).flat())].sort();
 }
 
-export function toolsWithEffect(effect: ToolEffect): readonly string[] {
-  return allWiredTools().filter((name) => TOOL_EFFECTS[name] === effect);
+export function toolsWithEffect(effect: ToolEffect | 'write'): readonly string[] {
+  return allWiredTools().filter((name) => {
+    const declared = TOOL_EFFECTS[name];
+    return effect === 'write' ? declared !== undefined && declared !== 'read' : declared === effect;
+  });
 }
 
 export function isActingTool(toolName: string): boolean {

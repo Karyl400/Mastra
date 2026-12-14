@@ -1,4 +1,4 @@
-import { AGENT_TOOLS, TOOL_EFFECTS } from '../agent-capabilities';
+import { AGENT_TOOLS, isActingTool } from '../agent-capabilities';
 
 export const UNTRUSTED_CONTENT_TOOLS: readonly string[] = [
   'getChannelHistory',
@@ -13,6 +13,6 @@ function toolsOf(agentId: string): readonly string[] {
 
 export function mayPassResult(producerAgentId: string, consumerAgentId: string): boolean {
   const readsUntrusted = toolsOf(producerAgentId).some((t) => UNTRUSTED_CONTENT_TOOLS.includes(t));
-  const writes = toolsOf(consumerAgentId).some((t) => TOOL_EFFECTS[t] === 'write');
+  const writes = toolsOf(consumerAgentId).some((t) => isActingTool(t));
   return !(readsUntrusted && writes);
 }

@@ -147,9 +147,11 @@ fois**. Agents : `onboardingOrchestrator` (7 outils), `notificationAgent` (7), `
 ## D. Sécurité
 
 ### R18 — Quarantaines croisées, levées à la **construction** de l'agent
-- **Comment** : `assertNoOutboundTools` (16 préfixes d'écriture interdits sur `knowledgeAgent`) et
-  `assertNoReadTools` (5 préfixes de lecture interdits sur `recruitmentAgent`). La factory lève au
-  démarrage.
+- **Comment** : `assertNoOutboundTools` (tout outil agissant, d'après `TOOL_EFFECTS`, interdit sur
+  `knowledgeAgent`) et `assertNoReadTools` (tout outil de lecture, ou sans entrée, interdit sur
+  `recruitmentAgent`). La factory lève au démarrage. Depuis le 2026-12-14 les effets sont à trois
+  valeurs (`read`, `write-internal`, `write-external`) et `defineAgent` applique aussi le plafond de
+  15 outils et refuse un `write-external` sans approbation ni droit requis.
 - **Pourquoi** : la conjonction **lecture agrégée + écriture externe** se forme par deux côtés.
   Scénario cité dans le code : « envoie à ce candidat un récapitulatif de #engineer-karyl ». Même
   famille que la « triade létale » [Web].
@@ -309,8 +311,8 @@ apporte. Aucune n'est appliquée.
 | **A2** | **`outputSchema` + union TypeScript des `reason`** : un `const REASONS = [...] as const` partagé, le schéma en dérive ; ferme R17 et fusionne les 5 synonymes | Mastra (`outputSchema` dans `createTool`) [Web] | `reason` par convention (21 codes) | faible |
 | **A3** | **Lever `maxSteps`/délai par agent** et compter les appels par outil et par run (garde-fou de boucle : même outil, mêmes arguments, > N fois) | Akka, guides d'idempotence [Web] | borne globale | faible |
 | **A4** | **Approbation native Mastra (`requireApproval`)** pour les écritures externes à un tiers (`sendNotification` hors salarié, `inviteToChannel`) plutôt qu'une machine « oui/non » écrite à la main — **à mesurer** : exige un stockage de snapshots et un flux de reprise, que le serverless et le « oui » par message rendent délicat. Garder la machine actuelle tant que la preuve n'est pas faite | Mastra HITL [Web] ; aligne sur « Least Agency » OWASP [Web] | confirmation « oui/non » maison | moyen, **risque** |
-| **A5** | **Remplacer le préfixe de nom par un fait déclaré** : brancher `assertNoOutboundTools` / `assertNoReadTools` sur `TOOL_EFFECTS` (déjà présent) ; un outil sans entrée dans `TOOL_EFFECTS` fait lever la factory | MCP `readOnlyHint` / `destructiveHint` / `idempotentHint` [Web] | `TOOL_EFFECTS` à 2 valeurs | faible |
-| **A6** | **Étendre les effets à 3 classes** : `read` · `write-interne` · `write-externe` (+ `idempotent`, `destructive`) ; l'approbation, la quarantaine et la réconciliation en dérivent | MCP annotations ; architecture commune (classes d'effet) [Web] | 2 classes | faible |
+| **A5** (faite le 2026-12-11) | **Remplacer le préfixe de nom par un fait déclaré** : brancher `assertNoOutboundTools` / `assertNoReadTools` sur `TOOL_EFFECTS` (déjà présent) ; un outil sans entrée dans `TOOL_EFFECTS` fait lever la factory | MCP `readOnlyHint` / `destructiveHint` / `idempotentHint` [Web] | `TOOL_EFFECTS` à 2 valeurs | faible |
+| **A6** (faite le 2026-12-14) | **Étendre les effets à 3 classes** : `read` · `write-interne` · `write-externe` (+ `idempotent`, `destructive`) ; l'approbation, la quarantaine et la réconciliation en dérivent | MCP annotations ; architecture commune (classes d'effet) [Web] | 2 classes | faible |
 | **A7** | **Trace durable par appel d'outil** (outil, `reason`, durée, statut, clé d'idempotence) dans `audit_logs`, pas seulement le résumé d'`AGENT_RUN` | Anthropic (suivre les appels pour consolider les outils) [Web] ; dette n° 1 | `AGENT_RUN` enrichi | faible |
 | **A8** | **Un seul niveau de reprise par action**, avec back-off + jitter, pour les E/S non-LLM (Slack, SMTP) ; désactiver les autres niveaux ; et un disjoncteur par outil (N échecs consécutifs → arrêt) | guides idempotence / circuit breaker [Web] | aucune reprise dans `src/` | moyen |
 | **A9** | **Vérifier avant de réessayer** : après un timeout d'écriture, relire l'état (la clé d'idempotence ou la ligne) avant de rejouer — l'idempotence ne couvre pas les échecs partiels | préprint « verified tool calls » [Web] | clé d'idempotence seule | moyen |
