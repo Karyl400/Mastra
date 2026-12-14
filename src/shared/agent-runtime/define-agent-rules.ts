@@ -1,5 +1,5 @@
-import { MAX_TOOLS_PER_AGENT } from './agent-spec';
-import type { ToolSpec } from './tool-spec';
+import { MAX_TOOLS_PER_AGENT } from './ports/agent-spec';
+import type { ToolSpec } from './ports/tool-spec';
 
 export const AGGREGATE_READ_TOOLS: ReadonlySet<string> = new Set([
   'getChannelHistory',

@@ -164,12 +164,12 @@ export function makeGetUserConversations(deps: GetUserConversationsDeps) {
       const resolved = asked ? await resolveTarget(deps.directory, asked) : requesterPerson;
 
       if (resolved === 'unparsable') {
-        return refuse('person_not_resolved');
+        return refuse('not_resolvable');
       }
 
       const targetId = resolved?.slackUserId ?? (targetsRequester ? requesterId : null);
       if (!targetId) {
-        return refuse('person_not_found');
+        return refuse('employee_not_found');
       }
 
       const isSelf = targetId === requesterId;

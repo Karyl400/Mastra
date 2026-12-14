@@ -9,8 +9,8 @@ const SLACK_USER_ID_RE = /^U[A-Z0-9]{4,}$/i;
 
 export type MemoryVerdict =
   | DisclosureReason
-  | 'person_not_resolved'
-  | 'person_not_found'
+  | 'not_resolvable'
+  | 'employee_not_found'
   | 'no_recorded_conversation'
   | 'memory_unavailable';
 
@@ -18,8 +18,8 @@ const VERDICT_HINTS: Partial<Record<MemoryVerdict, string>> = {
   no_requester: "Hors Slack : pas d'identité, donc rien à divulguer. Dis-le, ne réessaie pas.",
   insufficient_privilege: 'Tu ne peux montrer que les échanges de la personne qui te parle.',
   requester_denied: 'Compte non autorisé.',
-  person_not_resolved: 'Demande un email ou un identifiant Slack (U…).',
-  person_not_found: "Personne inconnue de l'annuaire.",
+  not_resolvable: 'Demande un email ou un identifiant Slack (U…).',
+  employee_not_found: "Personne inconnue de l'annuaire.",
   no_recorded_conversation: "Cette personne n'a jamais échangé en direct avec toi.",
   memory_unavailable: 'Mémoire indisponible. Réessayer a un sens.',
 };

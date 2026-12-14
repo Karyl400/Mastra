@@ -151,7 +151,7 @@ describe('inviteToChannel — ajouter quelqu’un à un canal, réservé au mana
   it('personne inconnue, compte désactivé ou bot : introuvables', async () => {
     for (const person of ['Jean Inconnu', 'Ancien COMPTE', 'Marcel Bot']) {
       const result = await run({ person, channel: 'engineering-chat' });
-      expect(result.reason, person).toBe('person_not_found');
+      expect(result.reason, person).toBe('employee_not_found');
     }
   });
 

@@ -26,9 +26,9 @@ const REFUSALS = {
     reason: 'forbidden',
     hint: `Seul ${ESCALATION_CONTACT} peut ajouter quelqu'un à un canal. Dis-le tel quel, en le nommant.`,
   },
-  person_not_found: {
+  employee_not_found: {
     status: 'refused',
-    reason: 'person_not_found',
+    reason: 'employee_not_found',
     hint: 'Personne ne porte ce nom dans le workspace. Demande le nom exact ou son email.',
   },
   ambiguous: {
@@ -83,7 +83,7 @@ function insideToken(raw: string, open: string): string | null {
 function resolvePerson(
   members: readonly SlackMember[],
   query: string,
-): { member: SlackMember } | { refused: 'person_not_found' | 'ambiguous' } {
+): { member: SlackMember } | { refused: 'employee_not_found' | 'ambiguous' } {
   const living = members.filter((m) => !m.isBot && !m.isDeleted && m.id !== 'USLACKBOT');
   const mentioned = insideToken(query, '<@');
   const lowered = query.toLowerCase();
@@ -100,7 +100,7 @@ function resolvePerson(
   }
 
   if (candidates.length === 0) {
-    return { refused: 'person_not_found' };
+    return { refused: 'employee_not_found' };
   }
   if (candidates.length > 1) {
     return { refused: 'ambiguous' };

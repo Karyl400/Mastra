@@ -112,7 +112,7 @@ export function makeGetNotificationHistory(
 
         if (!resolved) {
           return emptyHistory({
-            reason: 'recipient_not_found',
+            reason: 'employee_not_found',
             hint: "Aucun employé ne porte cette adresse. Ne l'invente pas : demande-la.",
           });
         }

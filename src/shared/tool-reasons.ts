@@ -10,6 +10,7 @@ export const TOOL_REASONS = [
   'employee_not_found',
   'forbidden',
   'link_domain_not_allowed',
+  'loop_detected',
   'missing_identifier',
   'missing_scope',
   'no_email',
@@ -21,21 +22,12 @@ export const TOOL_REASONS = [
   'not_persisted',
   'not_resolvable',
   'partial_search',
-  'person_not_found',
-  'person_not_resolved',
   'placeholder_email',
   'post_failed',
-  'recipient_not_found',
   'unavailable',
 ] as const;
 
 export type ToolReason = (typeof TOOL_REASONS)[number];
-
-export const TOOL_REASON_ALIASES: Readonly<Record<string, string>> = {
-  person_not_found: 'employee_not_found',
-  recipient_not_found: 'employee_not_found',
-  person_not_resolved: 'not_resolvable',
-};
 
 export function isToolReason(value: string): value is ToolReason {
   return (TOOL_REASONS as readonly string[]).includes(value);

@@ -353,7 +353,7 @@ describe('searchKnowledge — la recherche nominative', () => {
   });
 
   it('n’est JAMAIS un oracle d’existence — adresse inconnue et refus se confondent', async () => {
-    // ⚠️ Le verdict tombe AVANT toute lecture d'annuaire. Sinon `person_not_found` contre
+    // ⚠️ Le verdict tombe AVANT toute lecture d'annuaire. Sinon `employee_not_found` contre
     // `insufficient_privilege` énumère l'annuaire une adresse à la fois.
     const { tool, ingestion, directory } = makeTool();
     await seed(ingestion);

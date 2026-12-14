@@ -8,7 +8,7 @@ import {
   allWiredTools,
   toolsWithEffect,
 } from '../../../src/shared/agent-capabilities';
-import { TOOL_REASONS, TOOL_REASON_ALIASES } from '../../../src/shared/tool-reasons';
+import { TOOL_REASONS } from '../../../src/shared/tool-reasons';
 import {
   ACTING_TOOL_NAMES,
   READ_ONLY_TOOL_NAMES,
@@ -101,10 +101,9 @@ describe('TOOL_EFFECTS ne peut pas se désynchroniser du câblage', () => {
  * `reason: 'not_fond'` et rester vert : ces codes sont lus en PROSE par le modèle, jamais par
  * du code, donc rien ne pouvait échouer.
  *
- * ⚠️ On ne renomme PAS les cinq synonymes. `person_not_found` / `recipient_not_found` /
- * `employee_not_found` disent la même chose sous trois noms, mais ces chaînes traversent la
- * fenêtre du modèle : les unifier change ce que l'agent lit, donc son comportement, pour un
- * gain de propreté. Ils sont DÉCLARÉS comme alias — la dette est nommée, pas payée en aveugle.
+ * ✅ Les trois synonymes `person_not_found` / `recipient_not_found` / `person_not_resolved`
+ * ont été fusionnés le 2026-12-14 (A2) vers `employee_not_found` / `not_resolvable` : la dette
+ * nommée ici est payée, `TOOL_REASON_ALIASES` n'existe plus.
  */
 describe('le vocabulaire de `reason` est clos', () => {
   /**
@@ -130,7 +129,16 @@ describe('le vocabulaire de `reason` est clos', () => {
    */
   const literals = [
     ...new Set(
-      toolFiles()
+      [
+        ...toolFiles(),
+        {
+          path: 'loop-guard',
+          source: readFileSync(
+            join(ROOT, 'src/shared/agent-runtime/decorators/with-loop-guard.ts'),
+            'utf8',
+          ),
+        },
+      ]
         .flatMap(({ source }) => [
           ...source.matchAll(/\breason(?:\s*:\s*|\s*=\s*)((?:[^,;\n}]|'[^']*')*)/g),
         ])
@@ -158,14 +166,6 @@ describe('le vocabulaire de `reason` est clos', () => {
     expect(unused, `Codes déclarés que plus aucun outil n'emploie : ${unused.join(', ')}`).toEqual(
       [],
     );
-  });
-
-  it('les alias déclarés pointent vers un code canonique existant', () => {
-    for (const [alias, canonical] of Object.entries(TOOL_REASON_ALIASES)) {
-      expect(TOOL_REASONS).toContain(alias);
-      expect(TOOL_REASONS).toContain(canonical);
-      expect(alias).not.toBe(canonical);
-    }
   });
 });
 

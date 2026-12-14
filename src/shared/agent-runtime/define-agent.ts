@@ -1,10 +1,10 @@
-import { DEFAULT_BOUNDS, type AgentSpec, type RunBounds } from './agent-spec';
+import { DEFAULT_BOUNDS, type AgentSpec, type RunBounds } from './ports/agent-spec';
 import {
   assertExternalWritesGuarded,
   assertNoAggregateReadWithExternalWrite,
   assertToolCeiling,
 } from './define-agent-rules';
-import type { ToolSpec } from './tool-spec';
+import type { ToolSpec } from './ports/tool-spec';
 
 export interface AgentDefinition {
   readonly id: string;

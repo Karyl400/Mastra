@@ -159,7 +159,7 @@ describe('getUserConversations — résolution de la personne', () => {
     const result = await run('Awa', HR);
 
     // Deviner désignerait la mauvaise personne EN SILENCE — le pire des deux.
-    expect(result.reason).toBe('person_not_resolved');
+    expect(result.reason).toBe('not_resolvable');
     expect(result.hint).toContain('identifiant Slack');
   });
 
@@ -171,7 +171,7 @@ describe('getUserConversations — résolution de la personne', () => {
 
     // `getTaskList` rendait `{tasks: [], total: 0}` pour un identifiant qui ne
     // désignait personne : le modèle en concluait « aucune tâche en cours ».
-    expect((await run('inconnu@kissohq.com', HR)).reason).toBe('person_not_found');
+    expect((await run('inconnu@kissohq.com', HR)).reason).toBe('employee_not_found');
     expect((await run('muet@kissohq.com', HR)).reason).toBe('no_recorded_conversation');
   });
 });

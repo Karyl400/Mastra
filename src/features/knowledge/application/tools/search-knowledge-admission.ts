@@ -14,8 +14,8 @@ const SLACK_USER_ID_RE = /^U[A-Z0-9]{4,}$/i;
 
 export type SearchVerdict =
   | DisclosureReason
-  | 'person_not_resolved'
-  | 'person_not_found'
+  | 'not_resolvable'
+  | 'employee_not_found'
   | 'nothing_known'
   | 'no_readable_channel'
   | 'knowledge_unavailable';
@@ -25,8 +25,8 @@ const VERDICT_HINTS: Partial<Record<SearchVerdict, string>> = {
   insufficient_privilege:
     "Seul le manager peut chercher ce qu'une AUTRE personne a dit. Dis-le, et propose de chercher sans nommer personne.",
   requester_denied: 'Compte non autorisé.',
-  person_not_resolved: 'Donne un email ou un identifiant Slack (U…), pas un prénom.',
-  person_not_found: "Personne inconnue de l'annuaire.",
+  not_resolvable: 'Donne un email ou un identifiant Slack (U…), pas un prénom.',
+  employee_not_found: "Personne inconnue de l'annuaire.",
   nothing_known:
     'Rien en base sur ce sujet. Si un canal précis est en jeu, `getChannelHistory` peut le lire en direct — sinon dis simplement que tu ne sais pas.',
   no_readable_channel: "Ce que je sais vient de canaux dont tu n'es pas membre. Je n'en dis rien.",
@@ -57,7 +57,7 @@ export async function admit(
 
   const nominative = classifyPerson(person, requesterId, requesterPerson);
   if (nominative.kind === 'unparsable') {
-    return { reason: 'person_not_resolved' };
+    return { reason: 'not_resolvable' };
   }
 
   if (nominative.kind === 'other') {
@@ -81,7 +81,7 @@ export async function admit(
 
   const target = await resolveTarget(directory, nominative);
   if (target === 'not_found') {
-    return { reason: 'person_not_found' };
+    return { reason: 'employee_not_found' };
   }
 
   return { requester, target };

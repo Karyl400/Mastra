@@ -96,7 +96,7 @@ décisions différentes.** Le rejet garde toute sa raison d'être : il protège 
    question sur une PERSONNE. La règle n'est pas réécrite : c'est `authorizeOtherMemoryRead`,
    la même que `getUserConversations`, donc la même que `slack_directory.role = 'manager'`.
 
-⚠️ **Le verdict nominatif tombe AVANT toute lecture d'annuaire.** Sinon `person_not_found` et
+⚠️ **Le verdict nominatif tombe AVANT toute lecture d'annuaire.** Sinon `employee_not_found` et
 `insufficient_privilege` se distinguent, et l'annuaire s'énumère une adresse à la fois — le
 même oracle que le chemin email de `getEmployeeProfile` a dû fermer.
 
@@ -721,7 +721,7 @@ Un `U…`. Slack les écrit en majuscules ; on tolère la saisie humaine.
 
 Verdicts rendus au modèle. Ils NOMMENT la règle, jamais la donnée.
 
-`person_not_found` et `no_recorded_conversation` sont distincts à dessein :
+`employee_not_found` et `no_recorded_conversation` sont distincts à dessein :
 `getTaskList` rendait `{tasks: [], total: 0}` pour un identifiant qui ne
 désignait personne, et le modèle en concluait « aucune tâche en cours ». Un
 « rien trouvé » ambigu produit une affirmation fausse, pas un doute.
@@ -785,7 +785,7 @@ L'ordre EST le correctif. Résoudre la cible avant de trancher rendait
 
 deux verdicts DISTINGUABLES à un demandeur sans privilège :
 
-`person_not_found` si l'adresse est absente de l'annuaire,
+`employee_not_found` si l'adresse est absente de l'annuaire,
 
 `insufficient_privilege` si elle y est. C'est un oracle d'appartenance
 

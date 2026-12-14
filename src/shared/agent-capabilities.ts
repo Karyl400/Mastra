@@ -1,4 +1,4 @@
-import type { ToolEffect } from './agent-runtime/tool-spec';
+import type { ToolEffect } from './agent-runtime/ports/tool-spec';
 
 export const AGENT_TOOLS: Readonly<Record<string, readonly string[]>> = {
   onboardingOrchestrator: [

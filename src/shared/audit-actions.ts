@@ -7,6 +7,7 @@ export const AUDIT_ACTIONS = {
   modelHealth: 'MODEL_HEALTH',
   remindersDispatch: 'REMINDERS_DISPATCH',
   shortCircuit: 'SHORT_CIRCUIT',
+  toolCall: 'TOOL_CALL',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];
