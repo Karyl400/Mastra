@@ -2,7 +2,8 @@ import { WebClient } from '@slack/web-api';
 import { LRUCache } from 'lru-cache';
 import type { Mastra } from '@mastra/core';
 import { logger } from '../../../../shared/logger';
-import { routeToAgent } from '../../domain/services/agent-routing';
+import { keywordRouter, type EmbeddingRouter } from '../../application/services/embedding-router';
+import { buildEmbeddingRouterFromEnv } from '../providers/gemini-route-embedder';
 import { CONVERSATION_TOKEN_BUDGET } from '../../../conversation/domain/services/token-window';
 import {
   CONVERSATION_TTL_MS,
@@ -78,6 +79,7 @@ export class SlackHandlerCore {
   readonly notificationRepo: NotificationRepository | null | undefined;
   readonly sendEmail: SendEmailPort | undefined;
   readonly attachmentTurn: AttachmentTurnPort | null | undefined;
+  readonly embeddingRouter: EmbeddingRouter = buildEmbeddingRouterFromEnv() ?? keywordRouter;
 
   constructor(botToken: string, mastra: Mastra, options: SlackEventsHandlerOptions = {}) {
     this.botToken = botToken;
@@ -130,10 +132,6 @@ export class SlackHandlerCore {
       this.pinnedFactRepo = new DrizzlePinnedFactRepository();
     }
     return this.pinnedFactRepo;
-  }
-
-  routeToAgent(text: string, stickyAgentId?: string): string {
-    return routeToAgent(text, stickyAgentId);
   }
 
   getDirectoryRepo(): DirectoryRepository | null {

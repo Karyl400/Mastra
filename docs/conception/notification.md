@@ -2905,14 +2905,16 @@ déduplication existe pour absorber.
 
  Mémoire longue, construite paresseusement — même raison que les trois autres dépôts.
 
-**Avant `routeToAgent(text: string, stickyAgentId?: string): string {`**
+**Avant `readonly embeddingRouter: EmbeddingRouter = buildEmbeddingRouterFromEnv() ?? keywordRouter;`**
 
-Délégation à `domain/services/agent-routing.ts`, extrait le 2026-08-17.
-
-La méthode est conservée parce que les tests du handler appellent
-`handler.routeToAgent(...)` depuis l'origine — et parce que c'est bien le handler qui
-décide de router. Le CALCUL, lui, n'a jamais lu `this` : c'était une fonction pure
-enfermée dans une classe.
+La méthode `routeToAgent` du handler a disparu le 2026-12-15 : le routage est devenu asynchrone
+(`EmbeddingRouter.route`) et les tests appellent désormais `routeToAgent` du domaine
+(`domain/services/agent-routing.ts`) directement. Sans `ROUTING_EMBEDDINGS=on` et sans clé Gemini,
+le routeur est `keywordRouter`, c'est-à-dire exactement l'ancien calcul par mots-clés. Avec eux, le
+routeur hybride mesuré dans `prototypes/eve-recruitment/bench/routing` s'applique : les niveaux
+explicites par mots-clés restent prioritaires, un score d'embedding décide pour le reste, le collant
+est gardé sous une marge de 0,12, score minimal 0,6. Toute panne (délai de 1,5 s, 429, réponse
+illisible) retombe sur les mots-clés : l'embedding n'est jamais un point de panne.
 
 **Avant `getDirectoryRepo(): DirectoryRepository | null {`**
 

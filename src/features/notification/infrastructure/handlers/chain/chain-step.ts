@@ -59,7 +59,7 @@ export async function runStep(
 ): Promise<StepOutcome> {
   const agentId =
     ctx.forcedAgentId ??
-    (step.agentId || self.routeToAgent(input.text, ctx.history.at(-1)?.agentId));
+    (step.agentId || (await self.embeddingRouter.route(input.text, ctx.history.at(-1)?.agentId)));
   const progress = await startProgress(self.slack, {
     channel: ctx.channel,
     threadTs: ctx.threadTs,

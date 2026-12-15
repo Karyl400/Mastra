@@ -638,13 +638,13 @@
       "longest": 72
     },
     "src/features/notification/infrastructure/handlers/handler-core.ts": {
-      "lines": 176,
-      "functions": 9,
+      "lines": 174,
+      "functions": 8,
       "longFunctions": 1,
       "longest": 31
     },
     "src/features/notification/infrastructure/handlers/handler-internals.ts": {
-      "lines": 152
+      "lines": 151
     },
     "src/features/notification/infrastructure/handlers/intent-chain-runner.ts": {
       "longFunctions": 1,

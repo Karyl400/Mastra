@@ -1,3 +1,4 @@
+import type { EmbeddingRouter } from '../../application/services/embedding-router';
 import type { RouteExplanation } from '../../domain/services/agent-routing';
 import type { TurnSnapshot } from '../../../../shared/observability/turn-recorder';
 import type { WebClient } from '@slack/web-api';
@@ -28,10 +29,8 @@ import type { SlackMessageEvent } from './slack-event.types';
 import type { InterviewStepInput } from './interview-journey';
 import type { AttachmentTurnPort } from '../../../attachment/application/services/attachment-turn';
 
-export type ProfileRepositoryPort = {
-  findByEmail(email: string): Promise<ProfileSnapshot | null>;
-  findById?(id: string): Promise<ProfileSnapshot | null>;
-};
+type ProfileLookup = (key: string) => Promise<ProfileSnapshot | null>;
+export type ProfileRepositoryPort = { findByEmail: ProfileLookup; findById?: ProfileLookup };
 export type AuditSink = (entry: Parameters<typeof writeAuditLog>[0]) => Promise<unknown>;
 export type SendEmailPort = (to: string, subject: string, body: EmailBody) => Promise<unknown>;
 
@@ -146,7 +145,7 @@ export interface SlackHandlerInternals {
   getAccessGuard(): SlackAccessGuard | null;
   getRateLimiter(): SlackRateLimiter | null;
   getBotUserId(): Promise<string | undefined>;
-  routeToAgent(text: string, stickyAgentId?: string): string;
+  readonly embeddingRouter: EmbeddingRouter;
   runAgentPipeline(ctx: AgentPipelineContext): Promise<StepOutcome>;
   maybeAdvanceOnboarding(input: InterviewStepInput): Promise<boolean>;
 }

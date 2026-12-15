@@ -1,3 +1,4 @@
+import { routeToAgent } from '../../../src/features/notification/domain/services/agent-routing';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { WebClient } from '@slack/web-api';
 import type { Mastra } from '@mastra/core';
@@ -793,8 +794,6 @@ describe('SlackEventsHandler — déduplication in-flight / done', () => {
 });
 
 describe('SlackEventsHandler — routeToAgent()', () => {
-  const { handler } = makeHandler();
-
   it.each([
     // ⚠️ « questionnaire », « évaluation », « quiz » et « test » retombent au DÉFAUT depuis le
     // 2026-08-14 : `questionnaireEngine` a été retiré du registre avec son unique tool.
@@ -812,12 +811,12 @@ describe('SlackEventsHandler — routeToAgent()', () => {
     ['bonjour, où en est mon onboarding ?', 'onboardingOrchestrator'],
     ['', 'onboardingOrchestrator'],
   ])('routes "%s" to %s', (text, expected) => {
-    expect(handler.routeToAgent(text)).toBe(expected);
+    expect(routeToAgent(text)).toBe(expected);
   });
 
   it('is case-insensitive', () => {
-    expect(handler.routeToAgent('RAPPEL')).toBe('notificationAgent');
-    expect(handler.routeToAgent('NOTIFICATION')).toBe('notificationAgent');
+    expect(routeToAgent('RAPPEL')).toBe('notificationAgent');
+    expect(routeToAgent('NOTIFICATION')).toBe('notificationAgent');
   });
 
   it('ne route plus RIEN vers un agent absent du registre', () => {
@@ -841,7 +840,7 @@ describe('SlackEventsHandler — routeToAgent()', () => {
     ];
 
     for (const phrase of phrases) {
-      expect(registre.has(handler.routeToAgent(phrase)), `« ${phrase} »`).toBe(true);
+      expect(registre.has(routeToAgent(phrase)), `« ${phrase} »`).toBe(true);
     }
   });
 
@@ -865,33 +864,31 @@ describe('SlackEventsHandler — routeToAgent()', () => {
     ["quelles sont les tâches d'intégration de l'employé 123 ?", 'tâches'],
     ["génère le document de bienvenue de l'employé 123", 'document'],
   ])('routes an orchestrator intent to onboardingOrchestrator (%s)', (text) => {
-    expect(handler.routeToAgent(text)).toBe('onboardingOrchestrator');
+    expect(routeToAgent(text)).toBe('onboardingOrchestrator');
   });
 
   it('laisse les demandes réellement centrées sur les notifications à leur agent', () => {
-    expect(handler.routeToAgent("quel est l'historique des notifications de l'employé 123 ?")).toBe(
+    expect(routeToAgent("quel est l'historique des notifications de l'employé 123 ?")).toBe(
       'notificationAgent',
     );
     expect(
-      handler.routeToAgent("envoie une notification par email à l'employé 123, sujet : Bienvenue"),
+      routeToAgent("envoie une notification par email à l'employé 123, sujet : Bienvenue"),
     ).toBe('notificationAgent');
     expect(
-      handler.routeToAgent(
-        "planifie un rappel dans 3 jours pour l'employé 123 : compléter son profil",
-      ),
+      routeToAgent("planifie un rappel dans 3 jours pour l'employé 123 : compléter son profil"),
     ).toBe('notificationAgent');
   });
 
   it("n'aiguille plus sur un mot-clé enchâssé à DROITE dans un mot plus long", () => {
     // La garde n'existait qu'à gauche : « rappelle », « messagerie » et
     // « testez » déclenchaient tous un détournement.
-    expect(handler.routeToAgent('rappelle-toi de notre échange')).toBe('onboardingOrchestrator');
-    expect(handler.routeToAgent('ouvre la messagerie interne')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('rappelle-toi de notre échange')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('ouvre la messagerie interne')).toBe('onboardingOrchestrator');
   });
 
   it('tolère le pluriel des mots-clés', () => {
-    expect(handler.routeToAgent('les emails sont-ils partis ?')).toBe('notificationAgent');
-    expect(handler.routeToAgent('les rappels sont-ils programmés ?')).toBe('notificationAgent');
+    expect(routeToAgent('les emails sont-ils partis ?')).toBe('notificationAgent');
+    expect(routeToAgent('les rappels sont-ils programmés ?')).toBe('notificationAgent');
   });
 
   /**
@@ -908,14 +905,14 @@ describe('SlackEventsHandler — routeToAgent()', () => {
     'la contestation est en cours',
     'protestation en cours dans le service',
   ])('does not treat "%s" as a questionnaire keyword match (false positive on "test")', (text) => {
-    expect(handler.routeToAgent(text)).toBe('onboardingOrchestrator');
+    expect(routeToAgent(text)).toBe('onboardingOrchestrator');
   });
 
   it('« test » ne désigne plus aucun agent — et c est une amélioration', () => {
     // Le mot-clé pointait un agent de quiz, alors que « test » dans ce workspace parle
     // presque toujours d'un test logiciel. Son retrait supprime un faux positif structurel.
-    expect(handler.routeToAgent('lance le test.')).toBe('onboardingOrchestrator');
-    expect(handler.routeToAgent('Test ?')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('lance le test.')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('Test ?')).toBe('onboardingOrchestrator');
   });
 });
 
@@ -1385,36 +1382,33 @@ describe('SlackEventsHandler — routage collant', () => {
   });
 
   it('route « Donne le PDF alors » vers l’orchestrateur par intention, plus par défaut', () => {
-    const { handler } = makeHandler();
     // Avant le 2026-08-11, « pdf » ne matchait AUCUNE liste : seul le repli sauvait, ce qui
     // détournait la réponse de suivi dès que le fil était mené par un autre agent.
-    expect(handler.routeToAgent('Donne le PDF alors')).toBe('onboardingOrchestrator');
-    expect(handler.routeToAgent('génère un guideline de bienvenue')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('Donne le PDF alors')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('génère un guideline de bienvenue')).toBe('onboardingOrchestrator');
   });
 
   it('route « docx » vers l’orchestrateur, mais PAS « word »', () => {
-    const { handler } = makeHandler();
     // `docx` est une extension de fichier, servie par le seul `generateDocument` : même
     // statut que `pdf`. `word` a été écarté — mot anglais courant, et ce palier PRIME sur
     // le palier collant, donc un faux positif arrache le message au fil en cours.
-    expect(handler.routeToAgent('envoie-le en docx')).toBe('onboardingOrchestrator');
-    expect(handler.routeToAgent('in other words, envoie un rappel')).toBe('notificationAgent');
+    expect(routeToAgent('envoie-le en docx')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('in other words, envoie un rappel')).toBe('notificationAgent');
     // Et « en Word » n'a pas besoin de ce palier : c'est une réponse de suivi, que le
     // palier collant ramène à l'agent qui mène la conversation.
-    expect(handler.routeToAgent('donne-le en Word', 'onboardingOrchestrator')).toBe(
+    expect(routeToAgent('donne-le en Word', 'onboardingOrchestrator')).toBe(
       'onboardingOrchestrator',
     );
   });
 
   it('ignore un agent collant inconnu du registre', () => {
-    const { handler } = makeHandler();
     // Un identifiant obsolète en base condamnerait le fil entier si on le suivait aveuglément.
-    expect(handler.routeToAgent('bonjour', 'agentRetiréDuRegistre')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('bonjour', 'agentRetiréDuRegistre')).toBe('onboardingOrchestrator');
     // Cas RÉEL depuis le 2026-08-14 : des `conversation_turns` en production portent encore
     // `agentId: 'questionnaireEngine'`, retiré du registre. Le suivre ferait LEVER
     // `mastra.getAgent()` à chaque message et condamnerait le fil jusqu'au TTL de 60 min.
-    expect(handler.routeToAgent('bonjour', 'questionnaireEngine')).toBe('onboardingOrchestrator');
-    expect(handler.routeToAgent('bonjour', 'notificationAgent')).toBe('notificationAgent');
+    expect(routeToAgent('bonjour', 'questionnaireEngine')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('bonjour', 'notificationAgent')).toBe('notificationAgent');
   });
 });
 
@@ -1429,8 +1423,6 @@ describe('SlackEventsHandler — routage collant', () => {
  * ------------------------------------------------------------------------- */
 
 describe('SlackEventsHandler — routage : échappement symétrique', () => {
-  const { handler } = makeHandler();
-
   it.each([
     ['planifie un rappel pour lundi', 'onboardingOrchestrator', 'notificationAgent'],
     ['envoie une notification à Awa', 'knowledgeAgent', 'notificationAgent'],
@@ -1438,7 +1430,7 @@ describe('SlackEventsHandler — routage : échappement symétrique', () => {
     ['crée un employé : Awa TRAORE', 'notificationAgent', 'onboardingOrchestrator'],
     ['résume notre conversation', 'notificationAgent', 'knowledgeAgent'],
   ])('« %s » sort d’un fil mené par %s et atteint %s', (text, sticky, expected) => {
-    expect(handler.routeToAgent(text, sticky)).toBe(expected);
+    expect(routeToAgent(text, sticky)).toBe(expected);
   });
 
   it('rend le fil à l’orchestrateur quand l’agent en place N’A PAS `generateDocument`', () => {
@@ -1458,16 +1450,14 @@ describe('SlackEventsHandler — routage : échappement symétrique', () => {
     //
     // La règle n'est plus une priorité de bande mais une CAPACITÉ : le fil cède si, et
     // seulement si, l'agent qui le mène ne porte pas l'outil exigé.
-    expect(handler.routeToAgent('Donne le PDF alors', 'notificationAgent')).toBe(
-      'onboardingOrchestrator',
-    );
-    expect(handler.routeToAgent('et le guide de bienvenue ?', 'knowledgeAgent')).toBe(
+    expect(routeToAgent('Donne le PDF alors', 'notificationAgent')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('et le guide de bienvenue ?', 'knowledgeAgent')).toBe(
       'onboardingOrchestrator',
     );
 
     // Le SENS INVERSE reste garanti, et c'est lui qui protège l'acquis du 2026-08-11 : un
     // agent qui SAIT faire garde son fil. Aucune réponse de suivi ne lui est arrachée.
-    expect(handler.routeToAgent('Donne le PDF alors', 'onboardingOrchestrator')).toBe(
+    expect(routeToAgent('Donne le PDF alors', 'onboardingOrchestrator')).toBe(
       'onboardingOrchestrator',
     );
   });
@@ -1476,10 +1466,8 @@ describe('SlackEventsHandler — routage : échappement symétrique', () => {
     // Garde-fou de la règle d'admission de `overridesSticky`. `generateDocument` porte
     // `deliverTo: 'email'` : l'orchestrateur sert donc « par email » sans `sendNotification`,
     // et l'en déloger rejouerait le défaut A → B → A du 2026-08-11.
-    expect(handler.routeToAgent('Par email', 'onboardingOrchestrator')).toBe(
-      'onboardingOrchestrator',
-    );
-    expect(handler.routeToAgent('plutôt par message', 'onboardingOrchestrator')).toBe(
+    expect(routeToAgent('Par email', 'onboardingOrchestrator')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('plutôt par message', 'onboardingOrchestrator')).toBe(
       'onboardingOrchestrator',
     );
   });
@@ -1487,8 +1475,8 @@ describe('SlackEventsHandler — routage : échappement symétrique', () => {
   it('rejoue la campagne type de TODO [0 bis] — le fil n’est plus un piège', () => {
     // Le scénario EXACT du relevé, dans l'ordre. Avant le 2026-08-14 le message 2 restait
     // chez `notificationAgent` et la demande de document était structurellement insatisfaite.
-    expect(handler.routeToAgent('Envoie un rappel à Pamela')).toBe('notificationAgent');
-    expect(handler.routeToAgent('Génère-moi le guide en PDF', 'notificationAgent')).toBe(
+    expect(routeToAgent('Envoie un rappel à Pamela')).toBe('notificationAgent');
+    expect(routeToAgent('Génère-moi le guide en PDF', 'notificationAgent')).toBe(
       'onboardingOrchestrator',
     );
   });
@@ -1498,14 +1486,14 @@ describe('SlackEventsHandler — routage : échappement symétrique', () => {
     // dit dans #kisso-hq » partait au défaut, donc chez un agent sans aucun outil de canal —
     // et toute `disclosure-policy.ts` était du code mort sur la phrase que quelqu'un dirait
     // vraiment. Rien ne fuyait, mais ce n'était pas la politique qui l'empêchait.
-    expect(handler.routeToAgent('Résume ce qui s’est dit cette semaine')).toBe('knowledgeAgent');
+    expect(routeToAgent('Résume ce qui s’est dit cette semaine')).toBe('knowledgeAgent');
 
     // Un JETON DE CANAL suffit, sans aucun mot-clé : il est produit par le client Slack,
     // jamais tapé, et il survit à `cleanText`.
-    expect(handler.routeToAgent('quoi de neuf dans <#C0ABC123|kisso-hq> ?')).toBe('knowledgeAgent');
+    expect(routeToAgent('quoi de neuf dans <#C0ABC123|kisso-hq> ?')).toBe('knowledgeAgent');
 
     // Et il déloge un fil mené par un agent qui ne sait pas lire un canal.
-    expect(handler.routeToAgent('résume <#C0ABC123|kisso-hq>', 'onboardingOrchestrator')).toBe(
+    expect(routeToAgent('résume <#C0ABC123|kisso-hq>', 'onboardingOrchestrator')).toBe(
       'knowledgeAgent',
     );
   });
@@ -1517,13 +1505,13 @@ describe('SlackEventsHandler — routage : échappement symétrique', () => {
     // porte aucun mot-clé et retombait au défaut, chez un agent qui ne le porte pas.
     // Une capacité livrée sans sa route ne sert à rien : c'est le même défaut que celui qu'on
     // venait de corriger pour `getChannelHistory`, commis dans le même lot.
-    expect(handler.routeToAgent('qui s’occupe du backend ?')).toBe('knowledgeAgent');
-    expect(handler.routeToAgent('qui connaît Postgres ?')).toBe('knowledgeAgent');
-    expect(handler.routeToAgent('qui gère le design ?')).toBe('knowledgeAgent');
-    expect(handler.routeToAgent('à qui je demande pour le paiement ?')).toBe('knowledgeAgent');
+    expect(routeToAgent('qui s’occupe du backend ?')).toBe('knowledgeAgent');
+    expect(routeToAgent('qui connaît Postgres ?')).toBe('knowledgeAgent');
+    expect(routeToAgent('qui gère le design ?')).toBe('knowledgeAgent');
+    expect(routeToAgent('à qui je demande pour le paiement ?')).toBe('knowledgeAgent');
     // Saisie mobile : les accents sautent, le verdict ne doit pas changer.
-    expect(handler.routeToAgent('qui gere le design ?')).toBe('knowledgeAgent');
-    expect(handler.routeToAgent('qui connait postgres ?')).toBe('knowledgeAgent');
+    expect(routeToAgent('qui gere le design ?')).toBe('knowledgeAgent');
+    expect(routeToAgent('qui connait postgres ?')).toBe('knowledgeAgent');
   });
 
   it('route le RECRUTEMENT, et le fait primer sur le transport (2026-08-14)', () => {
@@ -1534,32 +1522,28 @@ describe('SlackEventsHandler — routage : échappement symétrique', () => {
     // l'était la recherche par email avant le 2026-08-10. Le terme qui désigne l'OBJET MÉTIER
     // doit primer sur celui qui désigne le TRANSPORT.
     expect(
-      handler.routeToAgent("Envoie un email d'entretien à jean.dupont@exemple.com pour le 20 août"),
+      routeToAgent("Envoie un email d'entretien à jean.dupont@exemple.com pour le 20 août"),
     ).toBe('recruitmentAgent');
-    expect(handler.routeToAgent('Planifie un entretien avec ce candidat')).toBe('recruitmentAgent');
-    expect(handler.routeToAgent('on recrute, envoie le mail de recrutement')).toBe(
-      'recruitmentAgent',
-    );
+    expect(routeToAgent('Planifie un entretien avec ce candidat')).toBe('recruitmentAgent');
+    expect(routeToAgent('on recrute, envoie le mail de recrutement')).toBe('recruitmentAgent');
     // Placé AVANT `notification` dans la bande : écrire à quelqu'un hors annuaire n'est
     // possible que par ce chemin.
-    expect(handler.routeToAgent('envoie une notification à un candidat')).toBe('recruitmentAgent');
+    expect(routeToAgent('envoie une notification à un candidat')).toBe('recruitmentAgent');
   });
 
   it('ne détourne PAS le trafic voisin vers le recrutement', () => {
-    expect(handler.routeToAgent('envoie un rappel à Pamela')).toBe('notificationAgent');
-    expect(handler.routeToAgent('envoie-lui un email')).toBe('notificationAgent');
-    expect(handler.routeToAgent('génère le guide en pdf')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('envoie un rappel à Pamela')).toBe('notificationAgent');
+    expect(routeToAgent('envoie-lui un email')).toBe('notificationAgent');
+    expect(routeToAgent('génère le guide en pdf')).toBe('onboardingOrchestrator');
   });
 
   it('n’enferme pas un fil chez `recruitmentAgent` — il n’a qu’un outil', () => {
     // Le recrutement serait le pire état absorbant possible : un seul outil, aucune lecture.
     // Le routage par capacité doit donc l'en sortir dès qu'autre chose est demandé.
-    expect(handler.routeToAgent('génère le guide en pdf', 'recruitmentAgent')).toBe(
+    expect(routeToAgent('génère le guide en pdf', 'recruitmentAgent')).toBe(
       'onboardingOrchestrator',
     );
-    expect(handler.routeToAgent('résume <#C0ABC123|hq>', 'recruitmentAgent')).toBe(
-      'knowledgeAgent',
-    );
+    expect(routeToAgent('résume <#C0ABC123|hq>', 'recruitmentAgent')).toBe('knowledgeAgent');
   });
 
   it('n’attrape PAS « qui peut … », qui interroge le BOT et non l’annuaire', () => {
@@ -1567,31 +1551,27 @@ describe('SlackEventsHandler — routage : échappement symétrique', () => {
     // « Qui peut créer un employé ? » est une question sur les capacités du produit. L'envoyer
     // au `knowledgeAgent` — qui n'a aucun outil d'onboarding — produirait un refus là où
     // l'orchestrateur, lui, sait répondre par sa frontière dérivée.
-    expect(handler.routeToAgent('qui peut créer un employé ?')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('qui peut créer un employé ?')).toBe('onboardingOrchestrator');
   });
 
   it('sert toujours « pdf » / « document » à l’orchestrateur HORS d’un fil (acquis 2026-08-11)', () => {
-    expect(handler.routeToAgent('Donne le PDF alors')).toBe('onboardingOrchestrator');
-    expect(handler.routeToAgent('génère un guideline de bienvenue')).toBe('onboardingOrchestrator');
-    expect(handler.routeToAgent('envoie-le en docx')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('Donne le PDF alors')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('génère un guideline de bienvenue')).toBe('onboardingOrchestrator');
+    expect(routeToAgent('envoie-le en docx')).toBe('onboardingOrchestrator');
   });
 
   it('n’arrache plus un fil en cours sur « ajoute » (B6)', () => {
     // B6 : « ajoute une question à choix multiple » a été détourné vers un agent sans le
     // moindre tool de questionnaire. Même critère que celui qui a fait écarter « word » :
     // un verbe français générique n'a rien à faire dans un palier qui PRIME sur le fil.
-    expect(handler.routeToAgent('ajoute une question à choix multiple', 'knowledgeAgent')).toBe(
+    expect(routeToAgent('ajoute une question à choix multiple', 'knowledgeAgent')).toBe(
       'knowledgeAgent',
     );
-    expect(handler.routeToAgent('ajoute Awa à la liste', 'notificationAgent')).toBe(
-      'notificationAgent',
-    );
+    expect(routeToAgent('ajoute Awa à la liste', 'notificationAgent')).toBe('notificationAgent');
   });
 });
 
 describe('SlackEventsHandler — bord droit de la regex : les infinitifs matchent de nouveau', () => {
-  const { handler } = makeHandler();
-
   it.each([
     "tu peux retrouver l'employé dont l'email est karyl@kisso.com",
     'peux-tu rechercher par email ?',
@@ -1602,7 +1582,7 @@ describe('SlackEventsHandler — bord droit de la regex : les infinitifs matchen
     // Régression du bord droit : `s?(?![\p{L}])` cassait TOUS les infinitifs, donc
     // « retrouver … dont l'email est X » retombait sur NOTIFICATION_TOPICS — exactement le
     // bug que le palier d'échappement avait été créé pour supprimer le 2026-08-10.
-    expect(handler.routeToAgent(text)).toBe('onboardingOrchestrator');
+    expect(routeToAgent(text)).toBe('onboardingOrchestrator');
   });
 
   it.each([
@@ -1611,15 +1591,15 @@ describe('SlackEventsHandler — bord droit de la regex : les infinitifs matchen
     'je conteste cette décision',
     'peux-tu attester de mon poste',
   ])('« %s » ne réintroduit aucun faux positif', (text) => {
-    expect(handler.routeToAgent(text)).toBe('onboardingOrchestrator');
+    expect(routeToAgent(text)).toBe('onboardingOrchestrator');
   });
 
   it('ne laisse pas les suffixes verbaux déborder sur les mots-clés NOMINAUX', () => {
     // `rappel` et `message` sont des NOMS : ils ne tolèrent que le pluriel. Leur ouvrir les
     // désinences verbales ferait revenir « rappelle » et « messagerie ».
-    expect(handler.routeToAgent('rappelle-moi ça', 'knowledgeAgent')).toBe('knowledgeAgent');
-    expect(handler.routeToAgent('ouvre la messagerie', 'knowledgeAgent')).toBe('knowledgeAgent');
-    expect(handler.routeToAgent('les rappels sont partis ?')).toBe('notificationAgent');
+    expect(routeToAgent('rappelle-moi ça', 'knowledgeAgent')).toBe('knowledgeAgent');
+    expect(routeToAgent('ouvre la messagerie', 'knowledgeAgent')).toBe('knowledgeAgent');
+    expect(routeToAgent('les rappels sont partis ?')).toBe('notificationAgent');
   });
 });
 
