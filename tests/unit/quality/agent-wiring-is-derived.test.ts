@@ -55,7 +55,12 @@ function registeredAgentIds(source: string): Set<string> {
   return new Set(
     block
       .split('\n')
-      .map((line) => line.trim().replace(/,$/, ''))
+      .map((line) =>
+        line
+          .trim()
+          .replace(/,$/, '')
+          .replace(/^(\w+): createMastraAgent\(\w+\)$/, '$1'),
+      )
       .filter((line) => /^\w+$/.test(line)),
   );
 }

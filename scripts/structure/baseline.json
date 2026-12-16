@@ -374,7 +374,7 @@
     },
     "src/features/knowledge/application/agents/knowledge-agent.ts": {
       "longFunctions": 1,
-      "longest": 24
+      "longest": 22
     },
     "src/features/knowledge/application/services/directory-names.ts": {
       "longFunctions": 1,
@@ -787,10 +787,6 @@
     "src/features/notification/infrastructure/ui/welcome-blocks.ts": {
       "functions": 6
     },
-    "src/features/onboarding/application/agents/onboarding-orchestrator.ts": {
-      "longFunctions": 1,
-      "longest": 21
-    },
     "src/features/onboarding/application/services/run-onboarding.ts": {
       "lines": 129,
       "longFunctions": 1,
@@ -851,10 +847,6 @@
     "src/features/onboarding/infrastructure/repositories/drizzle-onboarding.repository.ts": {
       "longFunctions": 1,
       "longest": 27
-    },
-    "src/features/recruitment/application/agents/recruitment-agent.ts": {
-      "longFunctions": 1,
-      "longest": 22
     },
     "src/features/recruitment/application/services/confirm-pending-email.ts": {
       "lines": 146,

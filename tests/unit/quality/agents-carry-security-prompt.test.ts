@@ -65,23 +65,30 @@ function factCurtainAgent(): Pick<Agent, 'getInstructions'> {
   return (summarizer as unknown as { agent: Pick<Agent, 'getInstructions'> }).agent;
 }
 
+function instructed(spec: { instructions: string }): Pick<Agent, 'getInstructions'> {
+  return { getInstructions: () => spec.instructions };
+}
+
 const EXERCISED: ReadonlyArray<readonly [string, () => Pick<Agent, 'getInstructions'>]> = [
   [
     'src/features/onboarding/application/agents/onboarding-orchestrator.ts',
-    () => makeOnboardingOrchestrator({}),
+    () => instructed(makeOnboardingOrchestrator({})),
   ],
   [
     'src/features/notification/application/agents/notification-agent.ts',
-    () => makeNotificationAgent({}),
+    () => instructed(makeNotificationAgent({})),
   ],
-  ['src/features/knowledge/application/agents/knowledge-agent.ts', () => makeKnowledgeAgent({})],
+  [
+    'src/features/knowledge/application/agents/knowledge-agent.ts',
+    () => instructed(makeKnowledgeAgent({})),
+  ],
   [
     'src/features/recruitment/application/agents/recruitment-agent.ts',
-    () => makeRecruitmentAgent({}),
+    () => instructed(makeRecruitmentAgent({})),
   ],
   [
     'src/features/attachment/application/agents/document-reader-agent.ts',
-    () => makeDocumentReaderAgent({}),
+    () => instructed(makeDocumentReaderAgent({})),
   ],
   [
     'src/features/knowledge/infrastructure/services/model-fact-summarizer.service.ts',

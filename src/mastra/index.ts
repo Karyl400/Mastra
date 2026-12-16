@@ -16,6 +16,7 @@ import { createEmployeeOnboardingWorkflow } from '../features/onboarding/applica
 import { makeDirectorySync } from '../features/directory/application/services/directory-sync.service';
 import { makeChannelCoverage } from '../features/directory/application/services/channel-coverage.service';
 
+import { createMastraAgent } from '../infrastructure/agent-runtimes/mastra/mastra-agent';
 import { buildRuntimeDependencies } from './runtime-dependencies';
 import { buildAgentTools } from './agent-tools';
 import { buildAttachmentTools } from './attachment-tools';
@@ -100,7 +101,6 @@ const knowledgeAgent = makeKnowledgeAgent({
 });
 
 const recruitmentAgent = makeRecruitmentAgent({ scheduleCandidateInterview });
-
 const { readAttachment } = buildAttachmentTools();
 
 const documentReaderAgent = makeDocumentReaderAgent({ readAttachment });
@@ -116,11 +116,11 @@ const employeeOnboardingWorkflow = createEmployeeOnboardingWorkflow({
 export const mastra = new Mastra({
   deployer: process.env.DEPLOY_TARGET === 'node' ? undefined : new VercelDeployer(),
   agents: {
-    onboardingOrchestrator,
-    notificationAgent,
-    knowledgeAgent,
-    recruitmentAgent,
-    documentReaderAgent,
+    onboardingOrchestrator: createMastraAgent(onboardingOrchestrator),
+    notificationAgent: createMastraAgent(notificationAgent),
+    knowledgeAgent: createMastraAgent(knowledgeAgent),
+    recruitmentAgent: createMastraAgent(recruitmentAgent),
+    documentReaderAgent: createMastraAgent(documentReaderAgent),
   },
   workflows: {
     employeeOnboardingWorkflow,

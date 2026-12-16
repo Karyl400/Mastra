@@ -17,7 +17,7 @@ import { slackInterviewConfirmationPresenter } from '../features/recruitment/inf
 import type { DigestDeliveryPort } from '../features/knowledge/domain/ports/digest-delivery.port';
 import { DocumentType } from '../shared/types';
 import { logger } from '../shared/logger';
-import { toMastraTools } from '../infrastructure/agent-runtimes/mastra/to-mastra-tools';
+import { eraseTools } from '../shared/agent-runtime';
 import type { RuntimeDependencies } from './runtime-dependencies';
 
 function makeChannelDigestDelivery(
@@ -135,7 +135,7 @@ export function buildAgentTools(deps: RuntimeDependencies) {
     directoryRepo,
   });
 
-  return toMastraTools({
+  return eraseTools({
     findEmployeeByEmail,
     findPersonByName,
     getEmployeeProfile,

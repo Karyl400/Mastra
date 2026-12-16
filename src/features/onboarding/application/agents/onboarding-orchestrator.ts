@@ -1,18 +1,14 @@
-import { Agent } from '@mastra/core/agent';
-import type { ToolsInput } from '@mastra/core/agent';
+import { defineAgent, type AgentSpec, type ToolSpec } from '../../../../shared/agent-runtime';
 import { buildAgentInstructions } from '../../../../shared/security/llm-guardrail';
-import { makeModelChain } from '../../../../shared/llm/model-fallback';
 import {
   AGENT_STYLE_BLOCK,
   AGENT_ANTI_INVENTION_BLOCK,
   agentToolBoundary,
 } from '../../../../shared/agent-style';
-import { markStepOutcomes } from '../../../../shared/tool-step-outcome';
 
-export function makeOnboardingOrchestrator(tools: ToolsInput) {
-  return new Agent({
+export function makeOnboardingOrchestrator(tools: Readonly<Record<string, ToolSpec>>): AgentSpec {
+  return defineAgent({
     id: 'onboardingOrchestrator',
-    name: 'Onboarding Orchestrator',
     instructions: buildAgentInstructions(`
 Chez Kisso, tu accompagnes les nouveaux arrivants tout au long de leur intégration.
 Si tu as l'email, passe-le DIRECTEMENT à getEmployeeProfile : n'appelle pas findEmployeeByEmail avant. Sinon, résous par findPersonByName (nom) ou findEmployeeByEmail (pour obtenir l'UUID qu'exige generateDocument).
@@ -26,7 +22,6 @@ DOCUMENTS : generateDocument crée et livre le fichier (pdf/docx) — deliverTo 
 ${AGENT_STYLE_BLOCK}
 
 ${AGENT_ANTI_INVENTION_BLOCK}`),
-    model: makeModelChain(),
-    tools: markStepOutcomes(tools),
+    tools: Object.values(tools),
   });
 }

@@ -40,8 +40,7 @@ afterEach(() => {
  * `sendNotification` et jamais reportée sur `generateDocument`, précisément le défaut P3).
  */
 
-const instructionsOf = (agent: { getInstructions: () => unknown }): string =>
-  String(agent.getInstructions());
+const instructionsOf = (agent: { instructions: string }): string => agent.instructions;
 
 describe('P6 — le knowledgeAgent affirmait une ABSENCE sur un échantillon', () => {
   /**

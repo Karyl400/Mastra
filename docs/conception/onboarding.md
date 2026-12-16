@@ -13,7 +13,7 @@
 
 ## `features/onboarding/application/agents/onboarding-orchestrator.ts`
 
-**Avant `export function makeOnboardingOrchestrator(tools: ToolsInput) {`**
+**Avant `export function makeOnboardingOrchestrator(tools: Readonly<Record<string, ToolSpec>>): AgentSpec {`**
 
 ── Ce qui a été SUPPRIMÉ le 2026-08-11, et pourquoi ────────────────────────
 « Pour une notification ou un email, passe la main à l'agent de notification. »

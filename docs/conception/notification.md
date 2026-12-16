@@ -13,7 +13,7 @@
 
 ## `features/notification/application/agents/notification-agent.ts`
 
-**Avant `export function makeNotificationAgent(tools: ToolsInput) {`**
+**Avant `export function makeNotificationAgent(tools: Readonly<Record<string, ToolSpec>>): AgentSpec {`**
 
 Le préambule a été resserré le 2026-08-11 pour financer la frontière négative
 (`agentToolBoundary`) sans dépasser le FLOOR mesuré de l'agent. Le nom du tool
@@ -7202,7 +7202,7 @@ deux moitiés de la propriété — ce qui a eu lieu, ce qui n'aura pas lieu.
 
 ### `src/features/notification/application/agents/notification-agent.ts`
 
-**Avant `export function makeNotificationAgent(tools: ToolsInput) {`**
+**Avant `export function makeNotificationAgent(tools: Readonly<Record<string, ToolSpec>>): AgentSpec {`**
 
 ⚠️ **UNE CONSIGNE RETIRÉE LE 2026-08-21, ET IL FALLAIT LA RETIRER : ELLE ÉTAIT DEVENUE FAUSSE.**
 

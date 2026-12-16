@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createMastraAgent } from '../../../src/infrastructure/agent-runtimes/mastra/mastra-agent';
 import { makeOnboardingOrchestrator } from '../../../src/features/onboarding/application/agents/onboarding-orchestrator';
 import {
   GOOGLE_CHAIN_ID,
@@ -29,12 +30,11 @@ afterEach(() => {
 
 describe('OnboardingOrchestrator Agent', () => {
   it('should create an agent with correct ID and name', () => {
-    const mockTools = { dummyTool: {} };
+    const mockTools = { dummyTool: {} } as never;
     const agent = makeOnboardingOrchestrator(mockTools);
 
     expect(agent).toBeDefined();
     expect(agent.id).toBe('onboardingOrchestrator');
-    expect(agent.name).toBe('Onboarding Orchestrator');
   });
 
   describe('chaîne de modèles Groq → Gemini → Mistral', () => {
@@ -48,7 +48,7 @@ describe('OnboardingOrchestrator Agent', () => {
     });
 
     it('déclare Groq, Gemini puis Mistral, avec reprise bornée sur le dernier maillon', async () => {
-      const list = await makeOnboardingOrchestrator({}).getModelList();
+      const list = await createMastraAgent(makeOnboardingOrchestrator({})).getModelList();
 
       expect(list?.map((entry) => entry.id)).toEqual([
         GROQ_CHAIN_ID,
@@ -64,7 +64,7 @@ describe('OnboardingOrchestrator Agent', () => {
     });
 
     it('assemble le garde-fou de sécurité avec les placeholders réellement substitués', async () => {
-      const instructions = String(await makeOnboardingOrchestrator({}).getInstructions());
+      const instructions = makeOnboardingOrchestrator({}).instructions;
 
       // Le prompt système réel ne doit plus jamais contenir les littéraux non substitués :
       // c'est exactement le bug constaté en production via GET /api/agents.
@@ -80,7 +80,7 @@ describe('OnboardingOrchestrator Agent', () => {
     });
 
     it('applique les directives de style Slack et anti-invention aux instructions métier', async () => {
-      const instructions = String(await makeOnboardingOrchestrator({}).getInstructions());
+      const instructions = makeOnboardingOrchestrator({}).instructions;
 
       // Marqueur historique du bloc STYLE : « mrkdwn Slack ». La consigne a quitté le
       // texte le 2026-08-11 (elle est désormais garantie par `sanitizeAgentOutput`), donc

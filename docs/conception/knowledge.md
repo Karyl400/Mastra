@@ -118,7 +118,7 @@ mesure avec « oublie ce que je t'ai dit » en DM. Les deux dépôts exposent `f
 
 ## `features/knowledge/application/agents/knowledge-agent.ts`
 
-**Avant `export function makeKnowledgeAgent(tools: ToolsInput) {`**
+**Avant `export function makeKnowledgeAgent(tools: Readonly<Record<string, ToolSpec>>): AgentSpec {`**
 
 `knowledgeAgent` — le quatrième agent : il retrouve ce qui s'est dit.
 

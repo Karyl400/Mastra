@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createMastraAgent } from '../../../src/infrastructure/agent-runtimes/mastra/mastra-agent';
 import { makeNotificationAgent } from '../../../src/features/notification/application/agents/notification-agent';
 import {
   GOOGLE_CHAIN_ID,
@@ -29,12 +30,11 @@ afterEach(() => {
 
 describe('NotificationAgent Agent', () => {
   it('should create an agent with correct ID and name', () => {
-    const mockTools = { dummyTool: {} };
+    const mockTools = { dummyTool: {} } as never;
     const agent = makeNotificationAgent(mockTools);
 
     expect(agent).toBeDefined();
     expect(agent.id).toBe('notificationAgent');
-    expect(agent.name).toBe('Notification Agent');
   });
 
   describe('chaîne de modèles Groq → Gemini → Mistral', () => {
@@ -48,7 +48,7 @@ describe('NotificationAgent Agent', () => {
     });
 
     it('déclare Groq, Gemini puis Mistral, avec reprise bornée sur le dernier maillon', async () => {
-      const list = await makeNotificationAgent({}).getModelList();
+      const list = await createMastraAgent(makeNotificationAgent({})).getModelList();
 
       expect(list?.map((entry) => entry.id)).toEqual([
         GROQ_CHAIN_ID,
@@ -64,7 +64,7 @@ describe('NotificationAgent Agent', () => {
     });
 
     it('assemble le garde-fou de sécurité avec les placeholders réellement substitués', async () => {
-      const instructions = String(await makeNotificationAgent({}).getInstructions());
+      const instructions = makeNotificationAgent({}).instructions;
 
       expect(instructions).not.toContain('{DELIMITER_PREFIX}');
       expect(instructions).not.toContain('[[SESSION_MARKER]]');
@@ -77,7 +77,7 @@ describe('NotificationAgent Agent', () => {
     });
 
     it('applique les directives de style Slack et anti-invention aux instructions métier', async () => {
-      const instructions = String(await makeNotificationAgent({}).getInstructions());
+      const instructions = makeNotificationAgent({}).instructions;
 
       // Marqueur historique du bloc STYLE : « mrkdwn Slack ». La consigne a quitté le
       // texte le 2026-08-11 (elle est désormais garantie par `sanitizeAgentOutput`), donc

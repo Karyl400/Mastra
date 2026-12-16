@@ -1,4 +1,4 @@
-import { toMastraTool } from '../infrastructure/agent-runtimes/mastra/to-mastra-tool';
+import { eraseTools } from '../shared/agent-runtime';
 import { makeReadAttachment } from '../features/attachment/application/tools/read-attachment';
 import { ingestAttachment } from '../features/attachment/application/services/ingest-attachment';
 import type { AttachmentTurnPort } from '../features/attachment/application/services/attachment-turn';
@@ -9,11 +9,9 @@ import type { AttachmentTextRepository } from '../features/attachment/domain/por
 import { downloadSlackFile } from '../features/attachment/infrastructure/services/slack-file-downloader';
 
 export function buildAttachmentTools() {
-  return {
-    readAttachment: toMastraTool(
-      makeReadAttachment({ repository: new DrizzleAttachmentTextRepository() }),
-    ),
-  };
+  return eraseTools({
+    readAttachment: makeReadAttachment({ repository: new DrizzleAttachmentTextRepository() }),
+  });
 }
 
 export function buildAttachmentTurn(botToken: string): AttachmentTurnPort {

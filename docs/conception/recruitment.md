@@ -13,7 +13,7 @@
 
 ## `features/recruitment/application/agents/recruitment-agent.ts`
 
-**Avant `export function makeRecruitmentAgent(tools: ToolsInput) {`**
+**Avant `export function makeRecruitmentAgent(tools: Readonly<Record<string, ToolSpec>>): AgentSpec {`**
 
 `recruitmentAgent` — il convie un candidat externe à un entretien, et rien d'autre.
 

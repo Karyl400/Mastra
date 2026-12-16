@@ -49,15 +49,24 @@ describe('tout agent pose la marque d’issue sur ses outils', () => {
     ]);
   });
 
+  const adapter = readFileSync(
+    join(ROOT, 'src/infrastructure/agent-runtimes/mastra/mastra-agent.ts'),
+    'utf-8',
+  );
+
+  it('le point de montage unique, createMastraAgent, passe les outils par markStepOutcomes', () => {
+    expect(adapter).toMatch(/const tools = markStepOutcomes\(/);
+    expect(adapter).toMatch(/^\s+tools,$/m);
+  });
+
   for (const file of factories) {
     const name = relative(ROOT, file);
 
-    it(`${name} passe ses outils par markStepOutcomes`, () => {
+    it(`${name} ne construit aucun agent Mastra lui-même : il rend un AgentSpec`, () => {
       const source = readFileSync(file, 'utf-8');
 
-      expect(source).toContain('markStepOutcomes');
-      expect(source).toMatch(/tools:\s*markStepOutcomes\(/);
-      expect(source).not.toMatch(/tools:\s*tools\s*,/);
+      expect(source).toContain('defineAgent(');
+      expect(source).not.toMatch(/new Agent\(/);
     });
   }
 });

@@ -3473,3 +3473,25 @@ L'oubli à la demande emporte aussi les documents lus de la personne. Le décora
 `messages` du rapport existant (le handler n'additionne que ce champ et `facts`) et se déclare `partial` si la
 suppression échoue : il ne prétend jamais avoir effacé. La rétention par expiration (30 jours, purgée au cron)
 reste le filet pour tout ce que l'oubli ne couvre pas.
+
+## `infrastructure/agent-runtimes/mastra/mastra-agent.ts`
+
+**Avant `export function createMastraAgent(spec: AgentSpec): Agent {`**
+
+⚠️ **LE POINT DE MONTAGE DES OUTILS A DÉMÉNAGÉ, ET IL EST DEVENU UNIQUE (T13, 2026-12-16).** Les cinq
+fabriques d'agents rendent un `AgentSpec` (`defineAgent`) et ne construisent plus aucun `Agent`
+Mastra : c'est cette fonction, et elle seule, qui adapte les outils (`toMastraTools` : chronométrage
+puis conversion) et leur pose la marque d'issue (`markStepOutcomes`). Avant, chaque fabrique
+appelait `markStepOutcomes(tools)` à la main — cinq copies que `step-outcome-is-mounted.test.ts`
+devait vérifier une à une. Un agent futur, quel que soit son runtime, passe par ce point ou n'est
+pas un agent de ce dépôt. `src/mastra/index.ts` enregistre `createMastraAgent(spec)` : la clé du
+registre reste l'`id` du spec, c'est ce que `mastra.getAgent(id)` résout.
+
+## `shared/agent-runtime/erase-tools.ts`
+
+**Avant `export function eraseTools<T extends Record<string, object>>(tools: T): ErasedTools<T> {`**
+
+`ToolSpec<I, O>` est invariant en `I` (le schéma d'entrée est covariant, `execute` contravariant) :
+une `ToolSpec<{ email: string }, …>` n'est pas assignable à `ToolSpec<unknown, unknown>`. Plutôt
+que de semer des `as` aux dix-sept sites de câblage, le registre d'outils est effacé en UN point,
+qui garde les clés — `index.ts` les déstructure toujours par nom, ce que le test de câblage lit.

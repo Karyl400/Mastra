@@ -72,8 +72,8 @@ describe('withToolTiming', () => {
   });
 
   it('tous les outils du registre sont enveloppés', () => {
-    const source = readFileSync('src/mastra/agent-tools.ts', 'utf8');
-    expect(source).toMatch(/return toMastraTools\(\{/);
+    const source = readFileSync('src/infrastructure/agent-runtimes/mastra/mastra-agent.ts', 'utf8');
+    expect(source).toMatch(/toMastraTools\(/);
     const adapter = readFileSync(
       'src/infrastructure/agent-runtimes/mastra/to-mastra-tools.ts',
       'utf8',

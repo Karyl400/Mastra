@@ -86,10 +86,10 @@ const agents = [
 ] as const;
 
 async function instructionsOf(
-  make: (tools: Record<string, never>) => { getInstructions: () => unknown },
+  make: (tools: Record<string, never>) => { instructions: string },
   tools: Record<string, never> = {} as Record<string, never>,
 ) {
-  return String(await make(tools).getInstructions());
+  return make(tools).instructions;
 }
 
 beforeEach(() => {

@@ -70,7 +70,7 @@ describe('knowledgeAgent — quarantaine des outils de sortie', () => {
 });
 
 describe('knowledgeAgent — instructions', () => {
-  const instructions = String(makeKnowledgeAgent(READ_TOOLS).getInstructions());
+  const instructions = makeKnowledgeAgent(READ_TOOLS).instructions;
 
   it("commence par l'en-tête de sécurité, placeholders substitués", () => {
     expect(instructions).toContain('IMMUTABLE DIRECTIVES');
