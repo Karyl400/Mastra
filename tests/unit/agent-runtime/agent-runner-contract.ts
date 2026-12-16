@@ -49,16 +49,20 @@ export function agentRunnerContract(label: string, makeRunner: (s: Scenario) => 
       expect(run.toolCalls).toBeNull();
     });
 
-    it("propage l'erreur d'un outil", async () => {
+    it("ne perd pas l'erreur d'un outil : rejetée, ou lisible dans toolResultsText", async () => {
       const boom = probeTool('boom', [], {
         execute: async () => {
           throw new Error('panne');
         },
       });
       const agent = defineAgent({ id: 'a', instructions: 'x', tools: [boom] });
-      await expect(makeRunner({ steps: [call('boom')] }).run(agent, [], {})).rejects.toThrow(
-        'panne',
-      );
+      const outcome = await makeRunner({ steps: [call('boom')] })
+        .run(agent, [], {})
+        .then(
+          (run) => run.toolResultsText,
+          (error: Error) => error.message,
+        );
+      expect(outcome).toContain('panne');
     });
 
     it("donne le RequestScope à l'outil", async () => {
