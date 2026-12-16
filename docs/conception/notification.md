@@ -4024,7 +4024,7 @@ Coût en tokens : ZÉRO. Le `RequestContext` ne traverse ni le prompt, ni les
 schémas de tools, ni le tool-result — c'est ce qui permet de faire descendre une
 
 décision d'autorisation jusqu'aux tools sans jamais la soumettre au modèle.
-**Avant `...agentCallBounds(ctx.deadline, Date.now()),`**
+**Avant `registeredAgentSpec(agentId, agentRunBounds(ctx.deadline, Date.now())),`**
 
 ⚠️ **DEPUIS LE 2026-10-16, LA BORNE EST LE TEMPS RESTANT, PLUS 40 s FIXES** (lot 13 de l'audit
 QA du 2026-08-28, §4.2). Chaque appel avait sa propre borne, mais rien ne les additionnait :
@@ -4070,7 +4070,7 @@ Les instructions et le prompt système n'y suffisent pas : la campagne du
 2026-08-10 a vu passer le délimiteur `kisso_XXXX`, le marqueur
 
 `[SECURITY_BLOCK]` et du markdown GitHub, tous explicitement proscrits.
-**Avant `const toolCalls = readToolCallNames(response);`**
+**Avant `const toolCalls = response.toolCalls?.map((call) => call.name) ?? null;`**
 
 RÉCONCILIATION FAIT / NARRATION.
 
@@ -4249,7 +4249,7 @@ rappel glissé entre la réponse et sa couverture ferait lire celle-ci comme une
 note de bas de page du rappel.
 ### `src/features/notification/infrastructure/handlers/agent-pipeline.ts`
 
-**Avant `inputTokens: readInputTokens(response),`**
+**Avant `inputTokens: run.usage?.inputTokens ?? null,`**
 
 Ce que le log ne disait pas et qu'il fallait deviner : combien d'étapes le run a
 

@@ -8,21 +8,16 @@ export interface EvidenceSources {
   readonly pinnedFacts: unknown;
 }
 
-export function answerEvidence(response: unknown, sources: EvidenceSources): string | null {
-  const trace = response as { steps?: unknown; toolResults?: unknown } | undefined;
-  if (trace?.steps === undefined && trace?.toolResults === undefined) {
-    return null;
-  }
-
-  let toolTrace: string;
-  try {
-    toolTrace = JSON.stringify([trace.steps ?? null, trace.toolResults ?? null]);
-  } catch {
+export function answerEvidence(
+  traceEvidence: string | null,
+  sources: EvidenceSources,
+): string | null {
+  if (traceEvidence === null) {
     return null;
   }
 
   return [
-    toolTrace,
+    traceEvidence,
     sources.userText,
     ...sources.history.map((turn) => turn.content),
     sources.identityEmail ?? '',

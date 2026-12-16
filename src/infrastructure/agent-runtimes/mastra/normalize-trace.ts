@@ -1,5 +1,5 @@
 import type { AgentRun, ToolCallRecord } from '../../../shared/agent-runtime';
-import { readFinishReason, readServedBy, readSteps } from './read-response';
+import { readFinishReason, readServedBy, readSteps, readTraceEvidence } from './read-response';
 import { readUsage } from './read-usage';
 
 type Loose = Record<string, unknown>;
@@ -57,7 +57,7 @@ export function normalizeRun(response: unknown, runId: string, maxSteps: number)
     finishReason,
     toolCalls: readToolCalls(response),
     toolResultsText: readToolResultsText(response),
-    traceEvidence: null,
+    traceEvidence: readTraceEvidence(response),
     usage: readUsage(response),
     steps: steps?.length ?? null,
     servedBy: readServedBy(response),

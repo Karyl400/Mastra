@@ -1,7 +1,7 @@
 import { logger } from '../../../../shared/logger';
 import { wrapAgentInput } from '../../../../shared/security/llm-guardrail';
 import { sanitizeAgentOutput } from '../../../../shared/security/agent-output';
-import { agentCallBounds } from '../../../../shared/llm/run-deadline';
+import { agentRunBounds } from '../../../../shared/llm/run-deadline';
 import {
   describeModelResponse,
   MODEL_TRUNCATED_NOTICE,
@@ -12,7 +12,11 @@ import {
   readLoanDelivered,
   readStepBlocked,
 } from '../../../../shared/slack-request-context';
-import { readToolCallNames } from '../../domain/services/claim-reconciliation';
+import type { AgentRun } from '../../../../shared/agent-runtime';
+import {
+  registeredAgentSpec,
+  runnerForRegisteredAgent,
+} from '../../../../infrastructure/agent-runtimes/mastra/registered-agent';
 import type {
   AgentPipelineContext,
   AgentTurnState,
@@ -24,21 +28,12 @@ import { buildMessages, loadPinnedFacts, turnRecorder } from './conversation-mem
 import { chooseAgent } from './turn/agent-route-step';
 import { auditAgentRun, type ObservedTurn } from './agent-run-audit';
 import { errorMessage } from '../../../../shared/errors';
-import {
-  logResponseShape,
-  logSanitizerVerdicts,
-  readCachedInputTokens,
-  readInputTokens,
-  readOutputTokens,
-  readSteps,
-  readToolResultsText,
-} from './agent-run-logs';
+import { logResponseShape, logSanitizerVerdicts } from './agent-run-logs';
 import { callAgentModel } from './agent-model-call';
 import { threadKey } from '../../../../shared/observability/thread-key';
 import { countUngroundedEntities } from '../../../../shared/observability/ungrounded-entities';
 import { requalifyClaims } from './claim-requalification';
 import { composeAnswer } from './response-notices';
-import { readServedModelId } from '../../../../shared/llm/served-by';
 import { measureTurn } from './agent-turn-timings';
 import { reportAgentTurn } from './agent-turn-epilogue';
 import { managerOnlyRefusal } from '../../domain/services/manager-only-agents';
@@ -84,7 +79,6 @@ async function routeAndResolve(
 }
 
 type Remember = ReturnType<typeof turnRecorder>;
-type ResolvedAgent = NonNullable<Awaited<ReturnType<typeof routeAndResolve>>>;
 
 type ServedReport = Omit<
   Parameters<typeof reportAgentTurn>[1],
@@ -102,7 +96,7 @@ type ServedReport = Omit<
 export function observeTurn(
   ctx: AgentPipelineContext,
   state: AgentTurnState,
-  response: unknown,
+  run: AgentRun,
   answer: string,
 ): ObservedTurn | undefined {
   try {
@@ -111,8 +105,8 @@ export function observeTurn(
       decision: state.decision ?? null,
       threadKey: threadKey(ctx.conversationId),
       turn: state.turn ?? null,
-      cachedInputTokens: readCachedInputTokens(response),
-      ungrounded: countUngroundedEntities(answer, readToolResultsText(response)),
+      cachedInputTokens: run.usage?.cachedInputTokens ?? null,
+      ungrounded: countUngroundedEntities(answer, run.toolResultsText ?? null),
       surface: ctx.isDirectMessage ? 'dm' : 'channel',
       accessLevel: ctx.accessLevel ?? null,
     };
@@ -128,21 +122,21 @@ async function reportServed(
   self: SlackHandlerInternals,
   ctx: AgentPipelineContext,
   state: AgentTurnState,
-  response: unknown,
+  run: AgentRun,
   answer: string,
   report: ServedReport,
 ): Promise<void> {
-  const observed = observeTurn(ctx, state, response, answer);
+  const observed = observeTurn(ctx, state, run, answer);
   reportAgentTurn(self, {
     ...report,
     ...(observed ? { observed } : {}),
     user: ctx.user,
     channel: ctx.channel,
     conversationId: ctx.conversationId,
-    steps: readSteps(response),
-    inputTokens: readInputTokens(response),
-    servedBy: readServedModelId(response),
-    outputTokens: readOutputTokens(response),
+    steps: run.steps,
+    inputTokens: run.usage?.inputTokens ?? null,
+    servedBy: run.servedBy,
+    outputTokens: run.usage?.outputTokens ?? null,
     timings: await measureTurn({
       eventTs: ctx.event.ts,
       postedAt: ctx.progress.postedAt,
@@ -158,7 +152,7 @@ async function publishAnswer(
   state: AgentTurnState,
   run: {
     agentId: string;
-    response: Awaited<ReturnType<ResolvedAgent['agent']['generate']>>;
+    response: AgentRun;
     requestContext: ReturnType<typeof buildSlackRequestContext>;
     remember: Remember;
     evidence: EvidenceSources;
@@ -174,20 +168,18 @@ async function publishAnswer(
 
   logSanitizerVerdicts(safeOutput, { agentId, channel });
 
-  const answer = checkAnswerFacts(safeOutput.text, answerEvidence(response, evidence), {
-    agentId,
-    channel,
-  });
+  const proof = answerEvidence(response.traceEvidence, evidence);
+  const answer = checkAnswerFacts(safeOutput.text, proof, { agentId, channel });
 
   logResponseShape(shape, {
     agentId,
     channel,
     durationMs,
-    steps: readSteps(response),
+    steps: response.steps,
     length: answer.length,
   });
 
-  const toolCalls = readToolCallNames(response);
+  const toolCalls = response.toolCalls?.map((call) => call.name) ?? null;
   const acted = readLoanDelivered(requestContext) !== undefined;
   const { unsupportedClaim, deliveryPromise } = requalifyClaims(
     { toolCalls, acted, answer },
@@ -291,17 +283,15 @@ export async function runAgentTurn(
   });
 
   const response = await callAgentModel(state, () =>
-    agent.generate(
+    runnerForRegisteredAgent(agent).run(
+      registeredAgentSpec(agentId, agentRunBounds(ctx.deadline, Date.now())),
       buildMessages(self, history, safeInput, {
         agentId,
         slackUserId: user,
         identity,
         pinnedFacts,
       }),
-      {
-        requestContext,
-        ...agentCallBounds(ctx.deadline, Date.now()),
-      },
+      { request: requestContext },
     ),
   );
 

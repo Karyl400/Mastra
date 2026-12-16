@@ -11,14 +11,14 @@ describe('observeTurn', () => {
         throw new Error('boom');
       },
     };
-    expect(observeTurn(ctx as never, {} as never, {}, 'x')).toBeUndefined();
+    expect(observeTurn(ctx as never, {} as never, {} as never, 'x')).toBeUndefined();
   });
 
   it('rend l’observation sur le chemin nominal', () => {
     const out = observeTurn(
       { conversationId: 'D1', isDirectMessage: true } as never,
       {} as never,
-      {},
+      {} as never,
       'x',
     );
     expect(out?.threadKey).toBe(threadKey('D1'));

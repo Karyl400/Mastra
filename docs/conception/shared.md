@@ -1391,7 +1391,7 @@ UNE échéance par message, et non une borne par appel (lot 13 de l'audit QA du 
 plafond, et la mort d'une fonction n'est pas une erreur mais un SILENCE. `REPLY_MARGIN_MS`
 réserve de quoi poster la réponse ou l'échec et marquer la déduplication.
 
-**Avant `export function agentCallBounds(`**
+**Avant `export function agentRunBounds(deadline: number, now: number): RunBounds {`**
 
 Les deux bornes d'un appel de modèle, côte à côte : le COÛT (`maxSteps`, sur un quota qui se
 compte à la journée) et la DURÉE (le temps restant, jamais au-delà de 40 s).

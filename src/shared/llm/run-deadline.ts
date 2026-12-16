@@ -1,3 +1,4 @@
+import type { RunBounds } from '../agent-runtime';
 import { AGENT_GENERATE_TIMEOUT_MS, AGENT_MAX_STEPS } from './model-fallback';
 
 export const FUNCTION_MAX_DURATION_MS = 60_000;
@@ -18,12 +19,6 @@ export function hasTimeForAnotherStep(deadline: number, now: number): boolean {
   return deadline - now >= MIN_GENERATE_MS;
 }
 
-export function agentCallBounds(
-  deadline: number,
-  now: number,
-): { readonly maxSteps: number; readonly abortSignal: AbortSignal } {
-  return {
-    maxSteps: AGENT_MAX_STEPS,
-    abortSignal: AbortSignal.timeout(generateTimeoutMs(deadline, now)),
-  };
+export function agentRunBounds(deadline: number, now: number): RunBounds {
+  return { maxSteps: AGENT_MAX_STEPS, deadlineMs: generateTimeoutMs(deadline, now) };
 }

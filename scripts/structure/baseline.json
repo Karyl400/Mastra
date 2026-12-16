@@ -580,10 +580,10 @@
       "longest": 77
     },
     "src/features/notification/infrastructure/handlers/agent-pipeline.ts": {
-      "lines": 315,
+      "lines": 305,
       "functions": 6,
       "longFunctions": 5,
-      "longest": 83
+      "longest": 81
     },
     "src/features/notification/infrastructure/handlers/agent-run-audit.ts": {
       "lines": 101,
@@ -600,10 +600,6 @@
       "longest": 59
     },
     "src/features/notification/infrastructure/handlers/agent-turn-timings.ts": {
-      "longFunctions": 1,
-      "longest": 21
-    },
-    "src/features/notification/infrastructure/handlers/answer-fact-check.ts": {
       "longFunctions": 1,
       "longest": 21
     },

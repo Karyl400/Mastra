@@ -16,3 +16,15 @@ export function readFinishReason(response: unknown): string | null {
   const reason = record(response)?.finishReason;
   return typeof reason === 'string' ? reason : null;
 }
+
+export function readTraceEvidence(response: unknown): string | null {
+  const trace = record(response);
+  if (trace?.steps === undefined && trace?.toolResults === undefined) {
+    return null;
+  }
+  try {
+    return JSON.stringify([trace.steps ?? null, trace.toolResults ?? null]);
+  } catch {
+    return null;
+  }
+}
