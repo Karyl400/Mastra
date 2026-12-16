@@ -21,6 +21,7 @@ import type {
 } from './handler-internals';
 import { unwrapSanitizedInput } from './message-text';
 import { buildMessages, loadPinnedFacts, turnRecorder } from './conversation-memory';
+import { chooseAgent } from './turn/agent-route-step';
 import { auditAgentRun, type ObservedTurn } from './agent-run-audit';
 import { errorMessage } from '../../../../shared/errors';
 import {
@@ -33,7 +34,6 @@ import {
   readToolResultsText,
 } from './agent-run-logs';
 import { callAgentModel } from './agent-model-call';
-import { explainRoute } from '../../domain/services/agent-routing';
 import { threadKey } from '../../../../shared/observability/thread-key';
 import { countUngroundedEntities } from '../../../../shared/observability/ungrounded-entities';
 import { requalifyClaims } from './claim-requalification';
@@ -58,19 +58,9 @@ async function routeAndResolve(
   ctx: AgentPipelineContext,
   state: AgentTurnState,
 ) {
-  const { text, user, history, progress } = ctx;
+  const { user, progress } = ctx;
 
-  const stickyAgentId = history.at(-1)?.agentId;
-  const agentId = ctx.forcedAgentId ?? (await self.embeddingRouter.route(text, stickyAgentId));
-  const explanation = explainRoute(text, stickyAgentId);
-  state.route = explanation.agentId === agentId ? explanation : null;
-  state.agentId = agentId;
-  logger.info('Routing to agent', {
-    agentId,
-    stickyAgentId: stickyAgentId ?? null,
-    sticky: Boolean(stickyAgentId) && agentId === stickyAgentId,
-    historyTurns: history.length,
-  });
+  const agentId = await chooseAgent(self, ctx, state);
 
   state.phase = 'resolve-agent';
   const agent = tryGetAgent(self, agentId);
@@ -118,6 +108,7 @@ export function observeTurn(
   try {
     return {
       route: state.route ?? null,
+      decision: state.decision ?? null,
       threadKey: threadKey(ctx.conversationId),
       turn: state.turn ?? null,
       cachedInputTokens: readCachedInputTokens(response),

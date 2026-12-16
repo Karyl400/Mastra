@@ -1,50 +1,42 @@
-import { explainRoute, type RouteTier } from '../agent-routing';
+import { explainRoute } from '../agent-routing';
+import type { RouteDecision } from './route-decision';
+import { pickSource, seenScores, type Scores } from './route-pick';
 import { ROUTING_EXEMPLARS, type RoutedAgentId } from './routing-exemplars';
 
-export const HYBRID_MARGIN = 0.12;
-export const HYBRID_MIN_SCORE = 0.6;
+export { HYBRID_MARGIN, HYBRID_MIN_SCORE } from './route-pick';
+export { keywordDecision, type RouteDecision, type RouteSource } from './route-decision';
 
 export type ExemplarVectors = Record<RoutedAgentId, readonly (readonly number[])[]>;
-
-const KEYWORD_TIERS: ReadonlySet<RouteTier> = new Set([
-  'reminder',
-  'escape',
-  'channel_invite',
-  'structural',
-]);
 
 const AGENTS = Object.keys(ROUTING_EXEMPLARS) as RoutedAgentId[];
 
 const dot = (a: readonly number[], b: readonly number[]): number =>
   a.reduce((sum, value, index) => sum + value * b[index], 0);
 
-export function scoreAgents(
-  query: readonly number[],
-  vectors: ExemplarVectors,
-): Record<RoutedAgentId, number> {
-  const scores = {} as Record<RoutedAgentId, number>;
+export function scoreAgents(query: readonly number[], vectors: ExemplarVectors): Scores {
+  const scores = {} as Scores;
   for (const agent of AGENTS) {
     scores[agent] = Math.max(...vectors[agent].map((vector) => dot(query, vector)));
   }
   return scores;
 }
 
-export function chooseHybridRoute(
+export function decideHybridRoute(
   text: string,
-  scores: Record<RoutedAgentId, number>,
+  scores: Scores,
   stickyAgentId?: string,
-): string {
+): RouteDecision {
   const keyword = explainRoute(text, stickyAgentId);
-  if (KEYWORD_TIERS.has(keyword.tier)) {
-    return keyword.agentId;
-  }
-  const top = AGENTS.reduce((best, agent) => (scores[agent] > scores[best] ? agent : best));
-  if (scores[top] < HYBRID_MIN_SCORE) {
-    return keyword.agentId;
-  }
-  const sticky = stickyAgentId as RoutedAgentId | undefined;
-  if (sticky && sticky in scores && scores[top] - scores[sticky] < HYBRID_MARGIN) {
-    return sticky;
-  }
-  return top;
+  const seen = seenScores(scores, stickyAgentId as RoutedAgentId | undefined);
+  const source = pickSource(keyword.tier, seen);
+  const chosen = {
+    keyword_tier: keyword.agentId,
+    low_score: keyword.agentId,
+    sticky_margin: stickyAgentId,
+    embedding: seen.topAgent,
+  }[source];
+  return { agentId: chosen ?? keyword.agentId, source, ...seen };
 }
+
+export const chooseHybridRoute = (text: string, scores: Scores, stickyAgentId?: string): string =>
+  decideHybridRoute(text, scores, stickyAgentId).agentId;

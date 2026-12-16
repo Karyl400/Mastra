@@ -1,6 +1,4 @@
 import type { EmbeddingRouter } from '../../application/services/embedding-router';
-import type { RouteExplanation } from '../../domain/services/agent-routing';
-import type { TurnSnapshot } from '../../../../shared/observability/turn-recorder';
 import type { WebClient } from '@slack/web-api';
 import type { LRUCache } from 'lru-cache';
 import type { Mastra } from '@mastra/core';
@@ -70,20 +68,8 @@ export interface DedupEntry {
   startedAt: number;
 }
 
+export type { AgentTurnPhase, AgentTurnState } from './turn/agent-turn-state';
 export type StepOutcome = 'served' | 'blocked';
-export type AgentTurnPhase = 'route' | 'resolve-agent' | 'wrap' | 'generate' | 'sanitize' | 'post';
-
-export interface AgentTurnState {
-  phase: AgentTurnPhase;
-  agentId: string;
-  startedAt: number;
-  modelStartedAt?: number;
-  modelEndedAt?: number;
-  postStartedAt?: number;
-  route?: RouteExplanation | null;
-  turn?: TurnSnapshot;
-}
-
 export interface MessageContext {
   readonly event: SlackMessageEvent;
   readonly user?: string;

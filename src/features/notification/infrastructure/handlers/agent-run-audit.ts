@@ -2,36 +2,13 @@ import { AUDIT_ACTIONS } from '../../../../shared/audit-actions';
 import { errorMessage, SecurityBlockError } from '../../../../shared/errors';
 import { isActingTool } from '../../../../shared/agent-capabilities';
 import { classifyServedModel } from '../../../../shared/llm/served-by';
-import type { RouteExplanation } from '../../domain/services/agent-routing';
-import { turnOfError, type TurnSnapshot } from '../../../../shared/observability/turn-recorder';
+import { turnOfError } from '../../../../shared/observability/turn-recorder';
 import { threadKey } from '../../../../shared/observability/thread-key';
+import { observedDetails, type ObservedTurn } from './turn/observed-turn';
 import type { TurnTimings } from './agent-turn-timings';
 import type { SlackHandlerInternals } from './handler-internals';
 
-export interface ObservedTurn {
-  readonly route: RouteExplanation | null;
-  readonly threadKey: string;
-  readonly turn: TurnSnapshot | null;
-  readonly cachedInputTokens: number | null;
-  readonly ungrounded: { readonly checked: number; readonly missing: number };
-  readonly surface: 'dm' | 'channel';
-  readonly accessLevel: string | null;
-}
-
-function observedDetails(observed: ObservedTurn): Record<string, unknown> {
-  return {
-    route: observed.route
-      ? { tier: observed.route.tier, requiredTool: observed.route.requiredTool }
-      : null,
-    threadKey: observed.threadKey,
-    failedLinks: observed.turn?.failedLinks ?? [],
-    toolSpans: observed.turn?.toolSpans ?? [],
-    cachedInputTokens: observed.cachedInputTokens,
-    ungrounded: observed.ungrounded,
-    surface: observed.surface,
-    accessLevel: observed.accessLevel,
-  };
-}
+export type { ObservedTurn } from './turn/observed-turn';
 
 export function describeAgentRun(run: {
   toolCalls: string[] | null;

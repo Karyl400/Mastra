@@ -66,4 +66,38 @@ describe('routeur par embeddings', () => {
       'notificationAgent',
     );
   });
+
+  it('la décision dit d’où vient le choix, avec les scores', async () => {
+    const router = createEmbeddingRouter(embedderTowards('knowledgeAgent'));
+    expect(await router.decide('Dis-moi où en est la migration du staging')).toMatchObject({
+      agentId: 'knowledgeAgent',
+      source: 'embedding',
+      topAgent: 'knowledgeAgent',
+      topScore: 1,
+    });
+    expect(await router.decide('Rappelle-moi lundi à 9h de relire le contrat')).toMatchObject({
+      agentId: 'notificationAgent',
+      source: 'keyword_tier',
+    });
+  });
+
+  it('la décision nomme le collant et le repli', async () => {
+    const sticky = createEmbeddingRouter({
+      embed: async (texts) =>
+        texts.length === TOTAL
+          ? AGENTS.flatMap((a, i) =>
+              ROUTING_EXEMPLARS[a as keyof typeof ROUTING_EXEMPLARS].map(() => unit(i)),
+            )
+          : texts.map(() => [0.7, 0.7, 0, 0]),
+    });
+    expect(await sticky.decide('Oui, vas-y comme ça', 'notificationAgent')).toMatchObject({
+      source: 'sticky_margin',
+      stickyScore: expect.any(Number),
+    });
+    const down = createEmbeddingRouter({ embed: async () => null });
+    expect(await down.decide('Quelque chose sans mot-clé')).toMatchObject({
+      source: 'keyword_fallback',
+      topScore: null,
+    });
+  });
 });

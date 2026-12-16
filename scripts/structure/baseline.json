@@ -580,13 +580,13 @@
       "longest": 77
     },
     "src/features/notification/infrastructure/handlers/agent-pipeline.ts": {
-      "lines": 324,
+      "lines": 315,
       "functions": 6,
       "longFunctions": 5,
       "longest": 83
     },
     "src/features/notification/infrastructure/handlers/agent-run-audit.ts": {
-      "lines": 124,
+      "lines": 101,
       "longFunctions": 2,
       "longest": 39
     },
@@ -644,7 +644,7 @@
       "longest": 31
     },
     "src/features/notification/infrastructure/handlers/handler-internals.ts": {
-      "lines": 151
+      "lines": 137
     },
     "src/features/notification/infrastructure/handlers/intent-chain-runner.ts": {
       "longFunctions": 1,

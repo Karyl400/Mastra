@@ -43,6 +43,27 @@ describe('AGENT_RUN porte de quoi observer le service', () => {
     });
   });
 
+  it('la décision de routage est écrite avec sa source et ses scores', () => {
+    const decision = {
+      agentId: 'knowledgeAgent',
+      source: 'sticky_margin' as const,
+      topAgent: 'recruitmentAgent',
+      topScore: 0.71,
+      stickyScore: 0.65,
+    };
+    const observed = {
+      route: null,
+      decision,
+      threadKey: 't',
+      turn: null,
+      cachedInputTokens: null,
+      ungrounded: { checked: 0, missing: 0 },
+      surface: 'dm',
+      accessLevel: null,
+    } as ObservedTurn;
+    expect(describeAgentRun({ ...base, observed }).details.routing).toEqual(decision);
+  });
+
   it('un maillon illisible est écrit unknown, jamais deviné', () => {
     const { details } = describeAgentRun({ ...base, servedBy: null });
     expect(details.servedLink).toBe('unknown');

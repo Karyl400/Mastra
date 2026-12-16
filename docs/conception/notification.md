@@ -3911,26 +3911,8 @@ le premier écrit Slack, et poster « Je regarde ça… » pour le remplacer aus
 refus de quota serait la pire des séquences. Un découpage qui les emporterait rendrait cet
 ordre invisible.
 
-### `src/features/notification/infrastructure/handlers/handler-internals.ts`
-
-**Avant `export type AgentTurnPhase = 'route' | 'resolve-agent' | 'wrap' | 'generate' | 'sanitize' | 'post';`**
-
-Phase courante du traitement. Le catch générique ci-dessous couvrait cinq points
-
-d'échec très différents — chaîne LLM épuisée, exception d'outil, `SecurityBlockError`
-
-de `wrapAgentInput`, agent introuvable, échec de publication Slack — et les rendait
-
-tous sous le même « Désolé, une erreur s'est produite », sans rien pour les
-
-distinguer dans les logs. C'est ce qui a rendu l'incident du 2026-08-11 opaque.
 ### `src/features/notification/infrastructure/handlers/agent-pipeline.ts`
 
-**Avant `const stickyAgentId = history.at(-1)?.agentId;`**
-
-La collance lit le DERNIER tour de l'historique BRUT, pas de la fenêtre : un fil
-
-peut dépasser le budget de contexte sans pour autant avoir changé d'interlocuteur.
 **Avant `await progress.resolve(`**
 
 ⚠️ Ce texte VOUVOYAIT et renvoyait « vers l'administrateur » — les deux défauts
@@ -8294,3 +8276,25 @@ pas un arbitrage. On dit ce qu'on a constaté : la demande est entrée.
 Le TEXTE n'est jamais enregistré : le DM au bot est le canal privilégié pour parler
 
 d'un salaire ou d'un litige, et une table consultable n'expire pas comme un log.
+
+### `src/features/notification/infrastructure/handlers/turn/agent-turn-state.ts`
+
+**Avant `export type AgentTurnPhase = 'route' | 'resolve-agent' | 'wrap' | 'generate' | 'sanitize' | 'post';`**
+
+Phase courante du traitement. Le catch générique ci-dessous couvrait cinq points
+
+d'échec très différents — chaîne LLM épuisée, exception d'outil, `SecurityBlockError`
+
+de `wrapAgentInput`, agent introuvable, échec de publication Slack — et les rendait
+
+tous sous le même « Désolé, une erreur s'est produite », sans rien pour les
+
+distinguer dans les logs. C'est ce qui a rendu l'incident du 2026-08-11 opaque.
+
+### `src/features/notification/infrastructure/handlers/turn/agent-route-step.ts`
+
+**Avant `const sticky = ctx.history.at(-1)?.agentId;`**
+
+La collance lit le DERNIER tour de l'historique BRUT, pas de la fenêtre : un fil
+
+peut dépasser le budget de contexte sans pour autant avoir changé d'interlocuteur.
