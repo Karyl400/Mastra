@@ -604,6 +604,38 @@ Verbes qui annoncent une LECTURE de données de l'entreprise.
 ⚠️ LÈVE, et c'est le point. Le message nomme l'outil fautif ET la raison, parce qu'une
 frontière de sécurité dont l'échec est illisible se contourne par frustration.
 
+## `features/recruitment/domain/value-objects/interview-local-start.ts`
+
+**Avant `export function resolveLocalStart(text: string, now: Date, timeZone: string): LocalStartResult {`**
+
+Année absente : l'année courante si la date est à venir ; REFUS si elle est passée depuis
+sept jours ou moins (« hier » dit par erreur) ; année suivante au-delà. Le refus des dates
+proches du passé est délibéré : choisir l'année suivante pour un jour tombé hier enverrait une
+invitation à onze mois de là, que le réaffichage en toutes lettres ferait voir, mais une
+erreur évitée avant le « oui » vaut mieux qu'une erreur vue au « oui ».
+Année donnée et passée : acceptée ici, la borne « futur » de `parseInterviewSchedule` la refuse.
+Le fichier est séparé de `interview-local-time.ts` parce que celui-ci tient déjà les cinq
+fonctions que permet le cliquet de structure.
+
+## `features/recruitment/domain/value-objects/interview-local-time.ts`
+
+**Avant `export function readLocalParts(text: string): LocalParts | null {`**
+
+Une date d'entretien se dit « le 15 septembre à 14h » : sans fuseau, souvent sans année. Le
+modèle transcrit seulement ce qui a été dit, et c'est le CODE qui complète ce qui a une valeur
+par défaut évidente : le fuseau de l'entreprise, et l'année. Avant ce module, le modèle
+réclamait à la personne « l'année et le fuseau (format ISO 8601) » : un langage de système, et
+un aller-retour de plus, poste de coût dominant du dépôt.
+
+⚠️ Ne LÈVE jamais : un texte illisible rend `null`, et le verdict `invalid_date` arrive
+jusqu'à la personne.
+
+**Avant `export function zonedToUtc(p: ResolvedParts, timeZone: string): Date | null {`**
+
+La conversion passe deux fois par le décalage du fuseau : le décalage dépend de l'instant que
+l'on cherche, donc un premier calcul donne une approximation et le second la corrige autour
+d'un changement d'heure. Un fuseau inconnu rend `null`, il ne lève pas.
+
 ## `features/recruitment/domain/value-objects/interview-schedule.ts`
 
 **Avant `import {`**
@@ -676,6 +708,11 @@ symétrique de celle que la borne « futur » attrape.
 ⚠️ Ne LÈVE jamais : rend un verdict. Un `throw` ici remonterait au modèle sous forme
 d'erreur d'outil, que ce dépôt sait qu'il transforme en narration ; un verdict nommé se
 rend à l'humain tel quel.
+
+Deux formes d'entrée : un ISO avec décalage (`Z` ou `+01:00`), pris tel quel — c'est la forme
+sous laquelle la préparation enregistrée est rejouée au « oui » —, et une date LOCALE sans
+décalage, interprétée dans `INTERVIEW_TIMEZONE`. Le réaffichage en toutes lettres reste la
+seule protection contre une mauvaise supposition de fuseau ou d'année : ne jamais le retirer.
 
 **Avant `if (at.getTime() <= now.getTime()) { return { ok: false, reason: 'date_in_past' }; }`**
 
