@@ -26,6 +26,7 @@ export class DrizzlePendingInterviewEmailRepository implements PendingInterviewE
       position: pending.position ?? null,
       location: pending.location ?? null,
       replyTo: pending.replyTo ?? null,
+      kind: pending.kind ?? null,
       createdAt: pending.createdAt,
     };
 
@@ -77,6 +78,7 @@ function toDomain(row: PendingInterviewEmailRow): PendingInterviewEmail {
     position: row.position,
     location: row.location,
     replyTo: row.replyTo,
+    kind: row.kind === 'cancel' ? 'cancel' : 'invite',
     createdAt: row.createdAt,
   };
 }

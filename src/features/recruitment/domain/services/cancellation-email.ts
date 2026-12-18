@@ -7,25 +7,23 @@ export interface CancellationEmailInput {
   readonly replyTo?: string;
 }
 
-export function buildCancellationEmail(input: CancellationEmailInput): InterviewEmail {
-  const subject = `Annulation de l'entretien ${COMPANY_NAME} — ${input.schedule.shortLabel}`;
-
+function cancellationLines(input: CancellationEmailInput): string[] {
   const name = input.candidateName?.trim();
-  const lines: string[] = [name ? `Bonjour ${name},` : 'Bonjour,', ''];
-
-  lines.push(
+  const contact = input.replyTo?.trim();
+  return [
+    name ? `Bonjour ${name},` : 'Bonjour,',
+    '',
     `Nous devons malheureusement vous informer que l'entretien prévu le ${input.schedule.humanReadable} est annulé.`,
-  );
-
-  if (input.replyTo?.trim()) {
-    lines.push('', `Pour toute question, vous pouvez écrire à ${input.replyTo.trim()}.`);
-  }
-
-  lines.push(
+    ...(contact ? ['', `Pour toute question, vous pouvez écrire à ${contact}.`] : []),
     '',
     'Nous vous prions de nous excuser pour ce changement.',
     `L'équipe ${COMPANY_NAME}`,
-  );
+  ];
+}
 
-  return { subject, body: lines.join('\n') };
+export function buildCancellationEmail(input: CancellationEmailInput): InterviewEmail {
+  return {
+    subject: `Annulation de l'entretien ${COMPANY_NAME} — ${input.schedule.shortLabel}`,
+    body: cancellationLines(input).join('\n'),
+  };
 }

@@ -11,7 +11,8 @@ export class InMemoryPendingInterviewEmailRepository implements PendingInterview
   }
 
   async find(conversationId: string): Promise<PendingInterviewEmail | null> {
-    return this.rows.get(conversationId) ?? null;
+    const row = this.rows.get(conversationId);
+    return row ? { ...row, kind: row.kind === 'cancel' ? 'cancel' : 'invite' } : null;
   }
 
   async clear(conversationId: string): Promise<number> {

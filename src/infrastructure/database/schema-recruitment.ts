@@ -9,6 +9,7 @@ export const pendingInterviewEmail = sqliteTable('pending_interview_email', {
   position: text('position'),
   location: text('location'),
   replyTo: text('reply_to'),
+  kind: text('kind'),
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
 });
 

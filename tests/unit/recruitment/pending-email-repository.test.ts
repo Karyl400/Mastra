@@ -101,6 +101,14 @@ describe.each(implementations)('$nom — contrat PendingInterviewEmailRepository
     expect(found.replyTo).toBeNull();
   });
 
+  it('une préparation sans type est une invitation, une annulation reste une annulation', async () => {
+    await repo.save(preparation());
+    expect((await repo.find(CONV))!.kind).toBe('invite');
+
+    await repo.save(preparation({ kind: 'cancel' }));
+    expect((await repo.find(CONV))!.kind).toBe('cancel');
+  });
+
   it('REMPLACE au lieu d’empiler : une conversation, une préparation', async () => {
     // Deux lignes rendraient le « oui » de la personne ambigu, alors qu'elle n'en voit qu'une
     // à l'écran. La clé primaire porte cette règle ; la doublure doit la porter aussi.
