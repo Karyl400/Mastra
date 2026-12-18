@@ -54,7 +54,7 @@ const scheduleInterviewInput = z.object({
   startsAt: z
     .string()
     .describe(
-      'Date et heure de l’entretien en ISO 8601, ex. 2026-08-20T14:00:00+01:00. Transcris ce qui a été dit, n’invente ni jour ni heure.',
+      'Date et heure LOCALES de l’entretien, ex. 2026-09-15T14:00 (09-15T14:00 si l’année n’a pas été dite). Sans fuseau. Ne demande JAMAIS l’année ni le fuseau. Transcris ce qui a été dit, n’invente ni jour ni heure.',
     ),
   position: z.string().max(80).optional().describe('Poste concerné, si précisé.'),
   location: z.string().max(200).optional().describe('Lieu physique ou lien de visio, si précisé.'),

@@ -159,6 +159,21 @@ describe('scheduleCandidateInterview — il PRÉPARE, il n’envoie jamais', () 
     expect(sendText).not.toHaveBeenCalled();
   });
 
+  it('prépare une date locale sans fuseau ni année, sans aucune question intermédiaire', async () => {
+    const { tool, sendText } = toolWith();
+
+    const out = (await tool.execute!(
+      { ...INPUT, startsAt: '08-20T14:00' } as never,
+      slackCtx() as never,
+    )) as { status: string; whenLabel: string };
+
+    expect(out.status).toBe('awaiting_confirmation');
+    expect(out.whenLabel).toContain('20 août 2026');
+    expect(out.whenLabel).toContain('14:00');
+    expect(out.whenLabel).toContain('UTC+01:00');
+    expect(sendText).toHaveBeenCalledTimes(1);
+  });
+
   it('REFUSE un lien de visio inconnu — et rien ne part', async () => {
     const { tool, sendText } = toolWith();
     const out = (await tool.execute!(
