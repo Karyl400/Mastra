@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, primaryKey } from 'drizzle-orm/sqlite-core';
 
 export const pendingInterviewEmail = sqliteTable('pending_interview_email', {
   conversationId: text('conversation_id').primaryKey(),
@@ -13,3 +13,18 @@ export const pendingInterviewEmail = sqliteTable('pending_interview_email', {
 });
 
 export type PendingInterviewEmailRow = typeof pendingInterviewEmail.$inferSelect;
+
+export const sentInterview = sqliteTable(
+  'sent_interview',
+  {
+    toEmail: text('to_email').notNull(),
+    startsAt: integer('starts_at', { mode: 'timestamp_ms' }).notNull(),
+    candidateName: text('candidate_name'),
+    position: text('position'),
+    location: text('location'),
+    sentAt: integer('sent_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.toEmail, table.startsAt] })],
+);
+
+export type SentInterviewRow = typeof sentInterview.$inferSelect;
