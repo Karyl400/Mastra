@@ -66,6 +66,7 @@ describe('les CINQ outils agissants sont couverts par un garde de run', () => {
     // du canal), relu avant d'agir — un second appel rend `already_member` sans rien refaire.
     // Prouvé par « deux appels de suite » dans tests/unit/notification/invite-to-channel.test.ts.
     expect([...toolsWithEffect('write')]).toEqual([
+      'cancelCandidateInterview',
       'generateDocument',
       'inviteToChannel',
       'scheduleCandidateInterview',

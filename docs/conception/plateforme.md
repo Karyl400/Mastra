@@ -186,7 +186,7 @@ collecte et répond correctement, seule la trace manque.
 sources de vérité pour une seule vérification finiraient par ne plus dire la même
 
 chose — la divergence corrigée deux fois en un jour sur ce même parcours.
-**Avant `pendingEmailRepository: new DrizzlePendingInterviewEmailRepository(),`**
+**Avant `pendingEmailRepository: new DrizzleInterviewRecords(),`**
 
 L'email d'entretien PRÉPARÉ, en attente d'un « oui » ou d'un « non ». Même contrat
 
@@ -2535,9 +2535,9 @@ dernier message du bot, donc pas le fil : il lui faut une table.
 ⚠️ DDL à appliquer à la main : `scripts/ddl-pending-interview-email.sql`. Les migrations
 `drizzle/` sont désynchronisées de `schema.ts` et `drizzle-kit push` se bloque contre une
 base `libsql://` distante.
-### `src/mastra/agent-tools.ts`
+### `src/mastra/recruitment-tools.ts`
 
-**Avant `chat: { sendText: (channelId, text) => chatProvider.sendMessage(channelId, text) },`**
+**Avant `sendText: (channelId: string, text: string) => deps.chatProvider.sendMessage(channelId, text),`**
 
 ⚠️ Du TEXTE, plus des blocs — les boutons ont été retirés du produit le 2026-08-19. La
 

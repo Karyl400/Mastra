@@ -27,7 +27,7 @@ export const AGENT_TOOLS: Readonly<Record<string, readonly string[]>> = {
     'findExpertise',
     'findPersonByName',
   ],
-  recruitmentAgent: ['scheduleCandidateInterview'],
+  recruitmentAgent: ['scheduleCandidateInterview', 'cancelCandidateInterview'],
   documentReaderAgent: ['readAttachment'],
 };
 
@@ -50,6 +50,7 @@ export const TOOL_EFFECTS: Readonly<Record<string, ToolEffect>> = {
   scheduleReminder: 'write-internal',
   updateOnboardingStatus: 'write-internal',
   scheduleCandidateInterview: 'write-internal',
+  cancelCandidateInterview: 'write-internal',
   inviteToChannel: 'write-external',
 };
 

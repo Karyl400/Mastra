@@ -662,9 +662,8 @@
       "longest": 22
     },
     "src/features/notification/infrastructure/handlers/pending-email.ts": {
-      "lines": 115,
       "longFunctions": 1,
-      "longest": 90
+      "longest": 70
     },
     "src/features/notification/infrastructure/handlers/profile-done-check.ts": {
       "lines": 115,
@@ -924,9 +923,9 @@
       "lines": 104
     },
     "src/mastra/agent-tools.ts": {
-      "lines": 155,
+      "lines": 146,
       "longFunctions": 3,
-      "longest": 100
+      "longest": 92
     },
     "src/mastra/index.ts": {
       "lines": 184,

@@ -12,9 +12,8 @@ import { makeGetChannelHistory } from '../features/knowledge/application/tools/g
 import { makeSearchKnowledge } from '../features/knowledge/application/tools/search-knowledge';
 import { makeListChannels } from '../features/knowledge/application/tools/list-channels';
 import { makeFindExpertise } from '../features/knowledge/application/tools/find-expertise';
-import { makeScheduleCandidateInterview } from '../features/recruitment/application/tools/schedule-candidate-interview';
-import { slackInterviewConfirmationPresenter } from '../features/recruitment/infrastructure/handlers/interview-confirm';
 import type { DigestDeliveryPort } from '../features/knowledge/domain/ports/digest-delivery.port';
+import { buildRecruitmentTools } from './recruitment-tools';
 import { DocumentType } from '../shared/types';
 import { logger } from '../shared/logger';
 import { eraseTools } from '../shared/agent-runtime';
@@ -71,7 +70,6 @@ export function buildAgentTools(deps: RuntimeDependencies) {
     botMemory,
     messageArchive,
     knowledgeFactRepo,
-    pendingInterviewEmailRepo,
   } = deps;
 
   const findEmployeeByEmail = makeFindEmployeeByEmail(employeeRepo, directoryRepo);
@@ -128,14 +126,8 @@ export function buildAgentTools(deps: RuntimeDependencies) {
     channels: channelHistory,
   });
 
-  const scheduleCandidateInterview = makeScheduleCandidateInterview({
-    chat: { sendText: (channelId, text) => chatProvider.sendMessage(channelId, text) },
-    pending: pendingInterviewEmailRepo,
-    presenter: slackInterviewConfirmationPresenter,
-    directoryRepo,
-  });
-
   return eraseTools({
+    ...buildRecruitmentTools(deps),
     findEmployeeByEmail,
     findPersonByName,
     getEmployeeProfile,
@@ -149,7 +141,6 @@ export function buildAgentTools(deps: RuntimeDependencies) {
     getChannelHistory,
     searchKnowledge,
     listChannels,
-    scheduleCandidateInterview,
     inviteToChannel: makeInviteToChannel(slackWorkspace),
   });
 }

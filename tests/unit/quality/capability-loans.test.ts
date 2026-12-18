@@ -136,6 +136,7 @@ describe('registre des prêts de capacité', () => {
       'sendNotification',
       'scheduleReminder',
       'scheduleCandidateInterview',
+      'cancelCandidateInterview',
     ];
     for (const loan of CAPABILITY_LOANS) {
       for (const borrower of loan.lentTo) {

@@ -18,3 +18,12 @@ export interface SentInterviewRepository {
 
   pruneEndedBefore(cutoff: Date): Promise<number>;
 }
+
+export function sentStoreOf(
+  repository: object | null | undefined,
+): Pick<SentInterviewRepository, 'record' | 'forget'> | undefined {
+  const candidate = repository as Partial<SentInterviewRepository> | null | undefined;
+  return typeof candidate?.record === 'function' && typeof candidate.forget === 'function'
+    ? (candidate as Pick<SentInterviewRepository, 'record' | 'forget'>)
+    : undefined;
+}

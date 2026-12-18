@@ -8,21 +8,7 @@ export interface LocalParts {
 
 export type ResolvedParts = Omit<LocalParts, 'year'> & { readonly year: number };
 
-const LOCAL_FORM = /^(?:(\d{4})-)?(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/;
-
-export function readLocalParts(text: string): LocalParts | null {
-  const match = LOCAL_FORM.exec(text.trim());
-  if (!match) {
-    return null;
-  }
-  return {
-    year: match[1] ? Number(match[1]) : null,
-    month: Number(match[2]),
-    day: Number(match[3]),
-    hour: Number(match[4]),
-    minute: Number(match[5]),
-  };
-}
+export { readLocalParts } from './local-parts-reader';
 
 function isCalendarDate(p: ResolvedParts): boolean {
   const probe = new Date(Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute));

@@ -22,3 +22,24 @@ export function renderCancellation(pending: PendingInterviewEmail, schedule: Int
     replyTo: replyTo ?? undefined,
   });
 }
+
+export function cancellationConfirmText(input: {
+  readonly to: string;
+  readonly candidateName?: string | null;
+  readonly whenLabel: string;
+  readonly subject: string;
+  readonly body: string;
+}): string {
+  const nom = input.candidateName?.trim();
+  const destinataire = nom ? `${nom} (${input.to})` : input.to;
+
+  return [
+    `Voici l’email d’annulation que je peux envoyer à *${destinataire}*, pour l’entretien du *${input.whenLabel}*.`,
+    '',
+    `*Objet* — ${input.subject}`,
+    '',
+    input.body,
+    '',
+    `Veux-tu que je l’envoie à ${input.to} ? *Cet envoi est définitif.* Réponds « oui » ou « non ».`,
+  ].join('\n');
+}

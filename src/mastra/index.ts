@@ -11,11 +11,9 @@ import { makeNotificationAgent } from '../features/notification/application/agen
 import { makeKnowledgeAgent } from '../features/knowledge/application/agents/knowledge-agent';
 import { makeRecruitmentAgent } from '../features/recruitment/application/agents/recruitment-agent';
 import { makeDocumentReaderAgent } from '../features/attachment/application/agents/document-reader-agent';
-
 import { createEmployeeOnboardingWorkflow } from '../features/onboarding/application/workflows/employee-onboarding';
 import { makeDirectorySync } from '../features/directory/application/services/directory-sync.service';
 import { makeChannelCoverage } from '../features/directory/application/services/channel-coverage.service';
-
 import { createMastraAgent } from '../infrastructure/agent-runtimes/mastra/mastra-agent';
 import { buildRuntimeDependencies } from './runtime-dependencies';
 import { buildAgentTools } from './agent-tools';
@@ -40,7 +38,6 @@ import { createAgentApiGuard } from '../shared/security/agent-api-guard';
 import { logger } from '../shared/logger';
 
 const databaseUrl = runBootChecks();
-
 const deps = buildRuntimeDependencies();
 
 export const directorySync = makeDirectorySync({
@@ -68,6 +65,7 @@ const {
   searchKnowledge,
   listChannels,
   scheduleCandidateInterview,
+  cancelCandidateInterview,
   inviteToChannel,
 } = buildAgentTools(deps);
 
@@ -100,9 +98,11 @@ const knowledgeAgent = makeKnowledgeAgent({
   findPersonByName,
 });
 
-const recruitmentAgent = makeRecruitmentAgent({ scheduleCandidateInterview });
+const recruitmentAgent = makeRecruitmentAgent({
+  scheduleCandidateInterview,
+  cancelCandidateInterview,
+});
 const { readAttachment } = buildAttachmentTools();
-
 const documentReaderAgent = makeDocumentReaderAgent({ readAttachment });
 
 const employeeOnboardingWorkflow = createEmployeeOnboardingWorkflow({

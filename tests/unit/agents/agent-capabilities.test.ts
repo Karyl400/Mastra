@@ -78,7 +78,10 @@ describe('AGENT_TOOLS — cohérence avec le routage par capacité', () => {
     for (const tool of reads) {
       expect(agentHasTool('recruitmentAgent', tool)).toBe(false);
     }
-    expect(AGENT_TOOLS.recruitmentAgent).toEqual(['scheduleCandidateInterview']);
+    expect(AGENT_TOOLS.recruitmentAgent).toEqual([
+      'scheduleCandidateInterview',
+      'cancelCandidateInterview',
+    ]);
   });
 
   it('garde `knowledgeAgent` en LECTURE PURE — la quarantaine est une mesure de sécurité', () => {

@@ -617,7 +617,7 @@ Année donnée et passée : acceptée ici, la borne « futur » de `parseIntervi
 Le fichier est séparé de `interview-local-time.ts` parce que celui-ci tient déjà les cinq
 fonctions que permet le cliquet de structure.
 
-## `features/recruitment/domain/value-objects/interview-local-time.ts`
+## `features/recruitment/domain/value-objects/local-parts-reader.ts`
 
 **Avant `export function readLocalParts(text: string): LocalParts | null {`**
 
@@ -629,6 +629,8 @@ un aller-retour de plus, poste de coût dominant du dépôt.
 
 ⚠️ Ne LÈVE jamais : un texte illisible rend `null`, et le verdict `invalid_date` arrive
 jusqu'à la personne.
+
+## `features/recruitment/domain/value-objects/interview-local-time.ts`
 
 **Avant `export function zonedToUtc(p: ResolvedParts, timeZone: string): Date | null {`**
 
@@ -929,3 +931,53 @@ de la laisser deviner — un refus sans motif se lit comme une panne.
 Le `hint` INVITE le modèle à donner la raison ; cette note la GARANTIT. Les deux,
 parce qu'une réponse qui l'explique naturellement se lit mieux qu'une note accolée —
 et le handler s'efface justement quand le modèle a fait le travail.
+
+## `features/recruitment/domain/ports/sent-interview.repository.ts`
+
+**Avant `export const SENT_INTERVIEW_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;`**
+
+La trace d'un entretien ENVOYÉ, gardée pour pouvoir l'annuler. Durée : jusqu'à la date de
+l'entretien + 30 jours, choix du propriétaire du produit (18 décembre 2026) — assez long pour
+annuler ou reporter à la dernière minute et pour relancer après l'entretien, assez court pour
+ne pas garder l'adresse d'un candidat sans raison. Le cron quotidien la purge
+(`pruneSentInterviews`), sans variable à poser, comme `pending_interview_email` : le sujet de la
+donnée est un candidat, qui n'a aucun compte Slack et ne peut donc rien demander lui-même.
+
+⚠️ La table ne porte AUCUN sujet ni corps : l'email d'annulation est rendu par un gabarit au
+moment de l'envoi, comme l'invitation. La clé est (adresse, date) : deux entretiens distincts
+pour un même candidat coexistent, et le plus proche dans le futur est celui qu'on annule.
+
+**Avant `export function sentStoreOf(`**
+
+Le gestionnaire Slack ne reçoit qu'UN dépôt de préparations. `DrizzleInterviewRecords` en fait
+aussi le dépôt des traces, et cette fonction reconnaît ce cas : sans trace possible, la
+confirmation d'une invitation fonctionne comme avant, sans rien enregistrer. Ajouter une option
+au gestionnaire aurait aggravé quatre fichiers déjà au-dessus des limites de structure.
+
+## `features/recruitment/application/services/settle-pending-email.ts`
+
+**Avant `export async function settlePendingEmail(`**
+
+L'aiguillage du « oui ». Une préparation porte un type (`kind` : invitation par défaut, ou
+annulation) et le même mécanisme les tranche toutes les deux : seul le demandeur répond, `clear()`
+rend un compte qui EST la prise, un échec d'envoi rend la prise. Le « non » à une annulation
+répond « l'entretien reste prévu », jamais « rien n'est parti » seul — la phrase d'une
+invitation refusée serait ici trompeuse.
+
+⚠️ Une invitation envoyée laisse sa trace APRÈS l'envoi, et un échec d'écriture de la trace n'en
+fait pas un échec d'envoi : le candidat a reçu l'invitation, le dire serait faux. Le seul
+dommage est de ne pas pouvoir l'annuler par ce moyen, et il est journalisé.
+
+## `features/recruitment/application/tools/cancel-candidate-interview.ts`
+
+**Avant `export function makeCancelCandidateInterview(deps: CancelCandidateInterviewDeps) {`**
+
+L'outil PRÉPARE l'annulation et ne l'envoie jamais, comme `scheduleCandidateInterview`. Il
+interroge la trace d'un entretien envoyé, mais il ne rend JAMAIS au modèle ni l'adresse, ni la
+date, ni le poste trouvés : le résultat est « préparé » ou « introuvable ». L'agent de
+recrutement reste ainsi sans aucun outil de lecture (quarantaine inverse) — c'est le nom du
+tool (`cancel…`) et la forme de sa sortie qui le tiennent, pas une promesse.
+
+Reporter un entretien = annuler, puis redemander une invitation avec la nouvelle date. Deux
+messages, deux « oui » : un report en une phrase aurait obligé l'outil à envoyer deux emails
+sur une seule confirmation.

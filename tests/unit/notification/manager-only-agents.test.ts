@@ -26,12 +26,17 @@ describe('agent réservé au manager — refus écrit en CODE, à zéro token', 
     for (const agentId of MANAGER_ONLY_AGENTS) {
       const tools = AGENT_TOOLS[agentId];
       expect(tools, agentId).toBeDefined();
-      expect(tools).toEqual(['scheduleCandidateInterview']);
+      expect(tools).toEqual(['scheduleCandidateInterview', 'cancelCandidateInterview']);
     }
     const source = readFileSync(
       'src/features/recruitment/application/tools/schedule-candidate-interview.ts',
       'utf8',
     );
     expect(source).toMatch(/if \(!canPerformSideEffects\(requestContext\)\)/);
+    const cancelFlow = readFileSync(
+      'src/features/recruitment/application/services/cancel-interview-flow.ts',
+      'utf8',
+    );
+    expect(cancelFlow).toMatch(/if \(!canPerformSideEffects\(ctx\)\)/);
   });
 });

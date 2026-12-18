@@ -4,18 +4,20 @@ import type { PendingInterviewEmail } from '../../../recruitment/domain/ports/pe
 import {
   ALREADY_SETTLED_REPLY,
   CANCELLED_REPLY,
-  confirmPendingEmail,
   pendingEmailVerdict,
   pendingReminder,
   staleReply,
 } from '../../../recruitment/application/services/confirm-pending-email';
+import { sentStoreOf } from '../../../recruitment/domain/ports/sent-interview.repository';
+import { settlePendingEmail } from '../../../recruitment/application/services/settle-pending-email';
+import { CANCELLATION_KEPT_REPLY } from '../../../recruitment/application/services/cancellation-replies';
 import type { SlackHandlerInternals } from './handler-internals';
 import { sayAndRemember } from './conversation-memory';
 import { hasPendingOnboardingQuestion } from './onboarding-turn-state';
 
-export function cancellationReply(cleared: number): string {
+export function cancellationReply(cleared: number, kind?: string | null): string {
   if (cleared > 0) {
-    return CANCELLED_REPLY;
+    return kind === 'cancel' ? CANCELLATION_KEPT_REPLY : CANCELLED_REPLY;
   }
   if (cleared === 0) {
     return ALREADY_SETTLED_REPLY;
@@ -76,38 +78,18 @@ export async function resolvePendingEmail(
       logger.error('Annulation d’email d’entretien échouée', { error: String(error) });
       return -1;
     });
-    const reply = cancellationReply(cleared);
-    await sayAndRemember(
-      self,
-      {
-        channel: input.channel,
-        threadTs: input.threadTs,
-        conversationId: input.conversationId,
-        user: input.user,
-        text: input.text,
-      },
-      reply,
-    );
+    const reply = cancellationReply(cleared, pending.kind);
+    await sayAndRemember(self, input, reply);
     return { handled: true };
   }
 
   if (verdict === 'send') {
-    const outcome = await confirmPendingEmail(
-      { pending: repo, sendEmail: send },
+    const outcome = await settlePendingEmail(
+      { pending: repo, sendEmail: send, sent: sentStoreOf(repo), now: self.now },
       pending,
       input.user,
     );
-    await sayAndRemember(
-      self,
-      {
-        channel: input.channel,
-        threadTs: input.threadTs,
-        conversationId: input.conversationId,
-        user: input.user,
-        text: input.text,
-      },
-      outcome.reply,
-    );
+    await sayAndRemember(self, input, outcome.reply);
     return { handled: true };
   }
 

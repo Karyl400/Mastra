@@ -2807,7 +2807,7 @@ de la mémoire au lieu de s'y ajouter. Elle ne rejette jamais.
 
 ### `src/features/notification/infrastructure/handlers/pending-email.ts`
 
-**Avant `function cancellationReply(cleared: number): string {`**
+**Avant `function cancellationReply(cleared: number, kind?: string | null): string {`**
 
 Les trois issues d'une annulation, jamais confondues : effacé (> 0), déjà tranché (0),
 échec du dépôt (< 0). Dire « c'est annulé » sur un échec rejouerait exactement la famille
@@ -4463,7 +4463,7 @@ dire exactement ce que le rappel existe pour éviter.
 ⚠️ On le DIT au lieu d'effacer en silence : la personne a vu un email complet et une
 
 question ; le retirer sans un mot la laisserait croire qu'il est peut-être parti.
-**Avant `const reply = cancellationReply(cleared);`**
+**Avant `const reply = cancellationReply(cleared, pending.kind);`**
 
 ⚠️ Trois issues distinctes, et on ne les confond pas : effacé (1), déjà tranché (0),
 
