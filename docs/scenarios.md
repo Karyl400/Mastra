@@ -16,8 +16,11 @@ Les scénarios vont du plus simple au plus complexe. Les cas d'erreur sont à la
 - Marcel ne rédige jamais le texte qui part chez un candidat. L'email vient d'un modèle fixe. Le
   seul travail de Marcel est de comprendre ta demande : adresse, date, nom, poste, lieu.
 - Rien ne part sans ton « oui ». Marcel montre l'email complet, puis attend.
-- Seul le responsable désigné (Nazer, le General Manager) peut préparer, annuler ou déplacer un
-  entretien. Les autres reçoivent un refus poli.
+- Seules les personnes qui ont le rôle « recruteur » (aujourd'hui Mistourath, Karyl) ou « manager »
+  (Nazer, le General Manager) peuvent préparer, annuler ou déplacer un entretien. Les autres
+  reçoivent un refus poli.
+- Marcel n'emploie jamais de tiret cadratin dans ses réponses.
+- Tu peux joindre un fichier Slack à ta demande : il part en pièce jointe de l'email, après ton « oui ».
 - Écris à Marcel en message privé. Pas besoin de préciser l'année ni le fuseau horaire.
 - Les « scénarios » ci-dessous n'ont pas tous été rejoués sur Slack en production. Ils sont couverts
   par les tests automatiques ; la section « Où vérifier » à la fin dit où regarder.
@@ -386,14 +389,14 @@ envoyés avant la colonne n'ont pas d'identifiant : leur événement n'est ni su
 
 ## Niveau 5 — Droits, protections et cas d'erreur
 
-### 18. Tu n'es pas le responsable désigné
+### 18. Tu n'as pas le rôle recruteur
 
-**Situation.** Un collègue qui n'est pas Nazer essaie de convoquer un candidat.
+**Situation.** Un collègue qui n'est ni recruteur ni manager essaie de convoquer un candidat.
 
 **Il écrit**
 > Envoie un email d'entretien à jean@exemple.com pour le 20 août à 14h
 
-**En simple.** Marcel refuse, dit que seul le responsable peut le faire, et ne propose pas de
+**En simple.** Marcel refuse, dit que ce droit est réservé aux recruteurs, et ne propose pas de
 contournement. Rien n'est enregistré.
 
 **En technique.** L'outil vérifie le demandeur (`canPerformSideEffects`) avant toute écriture. Le
