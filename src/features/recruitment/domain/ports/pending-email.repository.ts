@@ -1,9 +1,9 @@
 export const PENDING_EMAIL_TTL_MS = 24 * 60 * 60 * 1000;
 
-export type PendingEmailKind = 'invite' | 'cancel' | 'reschedule';
+export type PendingEmailKind = 'invite' | 'cancel' | 'reschedule' | 'followup';
 
 export function pendingKindOf(raw: string | null | undefined): PendingEmailKind {
-  return raw === 'cancel' || raw === 'reschedule' ? raw : 'invite';
+  return raw === 'cancel' || raw === 'reschedule' || raw === 'followup' ? raw : 'invite';
 }
 
 export interface PendingInterviewEmail {

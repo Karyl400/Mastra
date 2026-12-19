@@ -1,18 +1,34 @@
 import type { EndedInterviewReader } from '../../../domain/ports/ended-interview.reader';
 import type { InterviewReminderStore } from '../../../domain/ports/interview-reminder.repository';
 import type { SentInterview } from '../../../domain/ports/sent-interview.repository';
+import type { UpcomingInterviewLister } from '../../../domain/ports/upcoming-interview.lister';
 import { sentInterviewKey } from '../sent-interview-row';
 import { InMemorySentInterviewRepository } from '../in-memory-sent-interview.repository';
 
 export class InMemoryInterviewLedger
   extends InMemorySentInterviewRepository
-  implements EndedInterviewReader, InterviewReminderStore
+  implements EndedInterviewReader, InterviewReminderStore, UpcomingInterviewLister
 {
   async listStartedBetween(from: Date, to: Date): Promise<readonly SentInterview[]> {
     return [...this.rows.values()]
       .filter(
         (row) =>
           row.requesterUserId &&
+          row.startsAt.getTime() >= from.getTime() &&
+          row.startsAt.getTime() < to.getTime(),
+      )
+      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+  }
+
+  async listUpcomingFor(
+    requesterUserId: string,
+    from: Date,
+    to: Date,
+  ): Promise<readonly SentInterview[]> {
+    return [...this.rows.values()]
+      .filter(
+        (row) =>
+          row.requesterUserId === requesterUserId &&
           row.startsAt.getTime() >= from.getTime() &&
           row.startsAt.getTime() < to.getTime(),
       )

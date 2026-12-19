@@ -23,6 +23,7 @@ export class DrizzleSentInterviewRepository implements SentInterviewRepository {
       sentAt: interview.sentAt,
       requesterUserId: interview.requesterUserId ?? null,
       reminderWanted: interview.reminderWanted ?? false,
+      calendarEventId: interview.calendarEventId ?? null,
     };
 
     await this.resolveDb()

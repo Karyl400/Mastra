@@ -1,4 +1,5 @@
 import { textEmailBody } from '../../../../notification/domain/services/email-body';
+import { eventIdOfTrace, moveEvent } from '../calendar/calendar-trace';
 import { logger } from '../../../../../shared/logger';
 import {
   parseInterviewSchedule,
@@ -29,4 +30,18 @@ export async function deliver(
     await deps.pending.save(pending);
     return { kind: 'failed', reply: SEND_FAILED_REPLY };
   }
+}
+
+export async function settleTrace(
+  deps: ConfirmRescheduleDeps,
+  to: string,
+  previous: InterviewSchedule,
+  next: InterviewSchedule,
+): Promise<string | undefined> {
+  const eventId = await eventIdOfTrace(deps.sent, to, (deps.now ?? (() => new Date()))());
+  await deps.sent?.forget(to, previous.at).catch((error) => {
+    logger.warn('Ancienne trace d’entretien non effacée', { error: String(error) });
+  });
+  await moveEvent(deps.calendarEditor, eventId, next.at);
+  return eventId;
 }

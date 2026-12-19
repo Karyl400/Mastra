@@ -13,6 +13,7 @@ import {
   type ConfirmOutcome,
   type ConfirmPendingEmailDeps,
 } from './confirm-pending-email';
+import { dropEvent, eventIdOfTrace } from './calendar/calendar-trace';
 import {
   CANCELLATION_EXPIRED_REPLY,
   cancellationSentReply,
@@ -20,7 +21,8 @@ import {
 } from './cancellation-replies';
 
 export interface ConfirmCancellationDeps extends ConfirmPendingEmailDeps {
-  readonly sent?: Pick<SentInterviewRepository, 'forget'>;
+  readonly sent?: Pick<SentInterviewRepository, 'forget'> &
+    Partial<Pick<SentInterviewRepository, 'findUpcomingByEmail'>>;
 }
 
 type Taken = { readonly refusal: ConfirmOutcome } | { readonly schedule: InterviewSchedule };
@@ -67,7 +69,9 @@ async function sendCancellation(
     return { kind: 'failed', reply: SEND_FAILED_REPLY };
   }
 
+  const eventId = await eventIdOfTrace(deps.sent, pending.to, (deps.now ?? (() => new Date()))());
   await forgetTrace(deps, pending.to, schedule.at);
+  await dropEvent(deps.calendarEditor, eventId);
   return { kind: 'sent', reply: cancellationSentReply(pending, schedule.humanReadable) };
 }
 

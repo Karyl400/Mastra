@@ -7,7 +7,12 @@ export interface CalendarEventInput {
   readonly attendees: readonly string[];
 }
 
-export type InterviewCalendar = (event: CalendarEventInput) => Promise<{ meetLink?: string }>;
+export interface CreatedEvent {
+  readonly meetLink?: string;
+  readonly eventId?: string;
+}
+
+export type InterviewCalendar = (event: CalendarEventInput) => Promise<CreatedEvent>;
 
 async function postEvent(event: CalendarEventInput, env: Env, fetcher: typeof fetch) {
   const token = await accessToken(env, fetcher);
@@ -19,32 +24,43 @@ async function postEvent(event: CalendarEventInput, env: Env, fetcher: typeof fe
   if (!res.ok) {
     throw new Error(`Google a refusé l’événement (${res.status})`);
   }
-  const created = (await res.json()) as { hangoutLink?: string };
-  return { meetLink: created.hangoutLink };
+  const created = (await res.json()) as { hangoutLink?: string; id?: string };
+  return { meetLink: created.hangoutLink, eventId: created.id };
+}
+
+export function calendarConfigured(env: Env): boolean {
+  const keys = ['CLIENT_ID', 'CLIENT_SECRET', 'REFRESH_TOKEN'] as const;
+  return keys.every((key) => env[`GOOGLE_CALENDAR_${key}`]?.trim());
 }
 
 export function googleCalendarFromEnv(
   env: Env = process.env,
   fetcher: typeof fetch = fetch,
 ): InterviewCalendar | undefined {
-  const keys = ['CLIENT_ID', 'CLIENT_SECRET', 'REFRESH_TOKEN'] as const;
-  if (!keys.every((key) => env[`GOOGLE_CALENDAR_${key}`]?.trim())) {
+  if (!calendarConfigured(env)) {
     return undefined;
   }
   return (event) => postEvent(event, env, fetcher);
+}
+
+export async function createCalendarEvent(
+  calendar: InterviewCalendar | undefined,
+  event: CalendarEventInput,
+): Promise<CreatedEvent> {
+  if (!calendar) {
+    return {};
+  }
+  try {
+    return await calendar(event);
+  } catch (error) {
+    logger.error('Événement d’agenda non créé — l’email part sans lien', { error: String(error) });
+    return {};
+  }
 }
 
 export async function createInterviewEvent(
   calendar: InterviewCalendar | undefined,
   event: CalendarEventInput,
 ): Promise<string | undefined> {
-  if (!calendar) {
-    return undefined;
-  }
-  try {
-    return (await calendar(event)).meetLink;
-  } catch (error) {
-    logger.error('Événement d’agenda non créé — l’email part sans lien', { error: String(error) });
-    return undefined;
-  }
+  return (await createCalendarEvent(calendar, event)).meetLink;
 }

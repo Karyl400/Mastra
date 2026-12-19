@@ -4,7 +4,7 @@ export type Env = Readonly<Record<string, string | undefined>>;
 
 const DEFAULT_DURATION_MIN = 60;
 
-function durationMs(env: Env): number {
+export function durationMs(env: Env): number {
   const minutes = Number(env.GOOGLE_CALENDAR_DURATION_MIN);
   return (Number.isFinite(minutes) && minutes > 0 ? minutes : DEFAULT_DURATION_MIN) * 60_000;
 }

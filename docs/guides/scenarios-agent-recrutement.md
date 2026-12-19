@@ -160,7 +160,8 @@ sont repris de l'entretien d'origine. Si tu réponds « non », l'entretien gard
 **En technique.** `rescheduleCandidateInterview` enregistre une préparation de type `reschedule`
 dont la date est la NOUVELLE. Au « oui », l'ancienne date est relue dans `sent_interview`,
 `buildRescheduleEmail` est envoyé, l'ancienne trace est effacée et la nouvelle écrite. Aucun
-changement de table. L'événement Google Agenda (scénario 13) n'est pas encore déplacé.
+changement de table. Si un événement Google Agenda existe (scénario 14), il est déplacé aussi, sans
+bloquer l'envoi en cas d'erreur de Google.
 
 **Résultat à obtenir.** « Le déplacement est envoyé à Jean (jean@exemple.com) : le nouvel entretien
 est le lundi 25 août… ». Cas de refus : date passée, même date que l'actuelle, aucun entretien
@@ -215,6 +216,51 @@ réponse n'est jamais renvoyée vers un outil.
 
 ---
 
+### 12 bis. Le candidat ne s'est pas présenté
+
+**Tu écris** (en réponse à la relance « Comment s'est passé l'entretien avec… ? »)
+> Il n'est pas venu
+
+Formulations reconnues : « absent », « il est absent », « elle n'est pas venue », « ne s'est pas
+présenté », « no show ».
+
+**En simple.** Marcel note « candidat absent » à la place de l'avis, puis te montre un message
+pour reprendre contact avec le candidat : « nous vous attendions le… si le poste vous intéresse
+toujours, écrivez-nous ». Il n'envoie rien avant ton « oui ». Avec « non », rien ne part, mais
+l'absence reste notée.
+
+**En technique.** `readFeedbackReply` renvoie le genre `absent`. `captureInterviewFeedback`
+enregistre l'avis « Candidat absent à l'entretien. » (relisible par « avis sur <nom> », effacé
+après six mois). `prepareAbsenceFollowUp` retrouve l'adresse du candidat dans `sent_interview` en
+recalculant l'identifiant d'avis, puis enregistre une préparation de genre `followup`. Le texte
+vient d'un gabarit fixe (`buildAbsenceEmail`). Aucun changement de table. Si la trace de
+l'entretien a disparu, l'absence est notée et rien n'est proposé.
+
+**Résultat à obtenir.** « Noté : candidat absent. », puis l'email proposé avec « Cet envoi est
+définitif. Réponds oui ou non ». Après « oui » : « Le message de reprise de contact est envoyé à
+Jean (jean@exemple.com). »
+
+### 12 ter. Voir mes entretiens à venir
+
+**Tu écris** (en message privé à Marcel)
+> Mes entretiens à venir
+
+ou « mes entretiens cette semaine », « quels sont mes prochains entretiens ».
+
+**En simple.** Marcel te liste les entretiens que **toi** tu as envoyés et qui ne sont pas encore
+passés : nom, poste, date et adresse du candidat. « Cette semaine » limite à sept jours, sinon la
+liste va jusqu'à soixante jours, dix lignes au plus. Il ne te montre jamais ceux d'une autre
+personne.
+
+**En technique.** Court-circuit sans modèle : `parseUpcomingRequest` reconnaît la phrase,
+`listUpcomingInterviews` lit `sent_interview` filtré sur ton identifiant Slack (colonne
+`requester_user_id`). Il compte comme un geste gratuit dans le miroir de limite de débit
+(`asksForUpcoming`), donc il répond même quand ton quota de messages est atteint. Message privé
+uniquement.
+
+**Résultat à obtenir.** Une liste du type « • *Jean DUPONT* (Backend Developer), mardi 25 août à
+15:00 — jean@exemple.com », ou « Je n'ai aucun entretien à venir enregistré à ton nom. »
+
 ## Niveau 4 — Options à activer par l'équipe technique
 
 ### 13. Document d'accueil joint
@@ -242,11 +288,17 @@ paramètre de `sendEmail`. Le chargement a lieu avant la prise de la préparatio
 
 **En simple.** Au « oui », Marcel crée l'événement dans l'agenda de l'entreprise, invite le
 candidat et toi, et met le lien Meet comme lieu de l'email. Si Google refuse ou tombe, l'email
-part quand même, sans lien. À ce jour, annuler ou déplacer l'entretien ne modifie pas encore
-l'événement.
+part quand même, sans lien. Ensuite, annuler l'entretien supprime l'événement, et le déplacer
+met l'événement à la nouvelle date, avec une nouvelle notification au candidat par Google. Si
+Google refuse à ce moment-là, l'email part quand même et l'erreur est journalisée.
 
 **En technique.** `createInterviewEvent` appelle l'API Calendar avec `conferenceDataVersion=1` et
-`sendUpdates=all`, et lit le lien dans la réponse. Tout échec est journalisé et avalé.
+`sendUpdates=all`, et lit le lien et l'identifiant de l'événement dans la réponse. L'identifiant est
+gardé dans `sent_interview.calendar_event_id` (colonne à ajouter, fichier
+`scripts/ddl/sent-interview-calendar-event.sql`). À l'annulation, `DELETE` de l'événement ; au
+déplacement, `PATCH` de ses horaires, l'identifiant suivant la nouvelle trace. Tout échec est
+journalisé et avalé. Les entretiens envoyés avant la colonne n'ont pas d'identifiant : leur
+événement n'est ni supprimé ni déplacé.
 
 **Résultat à obtenir.** Une invitation Google Agenda reçue par le candidat et par toi, avec Meet.
 

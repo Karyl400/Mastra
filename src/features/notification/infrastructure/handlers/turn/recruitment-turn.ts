@@ -1,6 +1,7 @@
 import type { ConversationTurn } from '../../../../conversation/domain/entities/conversation-turn';
 import type { SlackHandlerInternals } from '../handler-internals';
 import { resolveInterviewFeedback } from './interview-feedback';
+import { resolveUpcomingInterviews } from './upcoming-interviews';
 import { resolvePendingEmail } from '../pending-email';
 
 export async function resolveRecruitmentTurn(
@@ -18,5 +19,8 @@ export async function resolveRecruitmentTurn(
   if (pending.handled) {
     return pending;
   }
-  return (await resolveInterviewFeedback(self, input)) ? { handled: true } : pending;
+  if (await resolveInterviewFeedback(self, input)) {
+    return { handled: true };
+  }
+  return (await resolveUpcomingInterviews(self, input)) ? { handled: true } : pending;
 }

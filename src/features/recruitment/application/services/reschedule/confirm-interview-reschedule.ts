@@ -1,4 +1,3 @@
-import { logger } from '../../../../../shared/logger';
 import {
   parseInterviewSchedule,
   type InterviewSchedule,
@@ -11,7 +10,7 @@ import {
   type ConfirmOutcome,
   type ConfirmPendingEmailDeps,
 } from '../confirm-pending-email';
-import { deliver, previousOf } from './reschedule-delivery';
+import { deliver, previousOf, settleTrace } from './reschedule-delivery';
 import {
   RESCHEDULE_EXPIRED_REPLY,
   RESCHEDULE_LOST_REPLY,
@@ -59,10 +58,9 @@ async function sendReschedule(
   if (failure) {
     return failure;
   }
-  await deps.sent?.forget(pending.to, previous.at).catch((error) => {
-    logger.warn('Ancienne trace d’entretien non effacée', { error: String(error) });
-  });
-  return { kind: 'sent', reply: rescheduleSentReply(pending, next.humanReadable) };
+  const eventId = await settleTrace(deps, pending.to, previous, next);
+  const reply = rescheduleSentReply(pending, next.humanReadable);
+  return { kind: 'sent', reply, calendarEventId: eventId };
 }
 
 export async function confirmInterviewReschedule(

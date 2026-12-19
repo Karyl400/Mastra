@@ -1,4 +1,5 @@
 import { logger } from '../../../../../shared/logger';
+import { proposeFollowUp } from './absence-follow-up';
 import { captureInterviewFeedback } from '../../../../recruitment/application/services/feedback/capture-interview-feedback';
 import { lookupInterviewFeedback } from '../../../../recruitment/application/services/feedback/lookup-interview-feedback';
 import { feedbackStoreOf } from '../../../../recruitment/domain/ports/interview-feedback.repository';
@@ -40,6 +41,9 @@ async function captureReply(
   );
   if (captured.handled && captured.reply) {
     await sayAndRemember(self, { ...input, remember: false }, captured.reply);
+  }
+  if (captured.absentOf) {
+    await proposeFollowUp(self, input, captured.absentOf);
   }
   return captured.handled;
 }

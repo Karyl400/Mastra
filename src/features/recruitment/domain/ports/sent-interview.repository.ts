@@ -10,6 +10,7 @@ export interface SentInterview {
   readonly requesterUserId?: string | null;
   readonly reminderWanted?: boolean;
   readonly remindedAt?: Date | null;
+  readonly calendarEventId?: string | null;
 }
 
 export interface SentInterviewRepository {

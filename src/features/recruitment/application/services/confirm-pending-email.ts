@@ -1,4 +1,4 @@
-import { textEmailBody, type EmailBody } from '../../../notification/domain/services/email-body';
+import type { EmailBody } from '../../../notification/domain/services/email-body';
 import { logger } from '../../../../shared/logger';
 import {
   attachInterviewDocument,
@@ -6,7 +6,8 @@ import {
 } from './attachment/attach-interview-document';
 import type { InterviewAttachment } from './attachment/interview-attachment';
 import type { InterviewCalendar } from './calendar/google-calendar';
-import { logInterviewSent, renderPendingEmail } from './pending-email/render-pending-email';
+import type { InterviewCalendarEditor } from './calendar/google-calendar-editor';
+import * as invite from './pending-email/render-pending-email';
 import { parseInterviewSchedule } from '../../domain/value-objects/interview-schedule';
 import {
   PENDING_EMAIL_TTL_MS,
@@ -27,11 +28,12 @@ export interface ConfirmPendingEmailDeps {
   ) => Promise<unknown>;
   readonly attachment?: AttachmentLoader;
   readonly calendar?: InterviewCalendar;
+  readonly calendarEditor?: InterviewCalendarEditor;
   readonly now?: () => Date;
 }
 
 export type ConfirmOutcome =
-  | { readonly kind: 'sent'; readonly reply: string }
+  | { readonly kind: 'sent'; readonly reply: string; readonly calendarEventId?: string }
   | { readonly kind: 'cancelled'; readonly reply: string }
   | { readonly kind: 'not_yours'; readonly reply: string }
   | { readonly kind: 'expired'; readonly reply: string }
@@ -87,11 +89,7 @@ export async function confirmPendingEmail(
   const now = (deps.now ?? (() => new Date()))();
   const parsed = parseInterviewSchedule(pending.startsAt, now);
   if (!parsed.ok) {
-    logger.warn('Envoi d’entretien refusé — date invalide au moment du oui', {
-      reason: parsed.reason,
-    });
-    await deps.pending.clear(pending.conversationId);
-    return { kind: 'expired', reply: expiredReply() };
+    return invite.expireInvite(deps, pending, parsed.reason);
   }
 
   const attached = await attachInterviewDocument(deps.attachment);
@@ -105,16 +103,18 @@ export async function confirmPendingEmail(
     return { kind: 'already_settled', reply: ALREADY_SETTLED_REPLY };
   }
 
-  const email = await renderPendingEmail(pending, parsed.schedule, deps.calendar);
+  const { email, eventId } = await invite.renderPendingEmail(
+    pending,
+    parsed.schedule,
+    deps.calendar,
+  );
 
-  try {
-    await deps.sendEmail(pending.to, email.subject, textEmailBody(email.body), attached.files);
-  } catch (error) {
-    logger.error('Email d’entretien NON envoyé', { error: String(error) });
-    await deps.pending.save(pending);
-    return { kind: 'failed', reply: SEND_FAILED_REPLY };
+  const failed = await invite.sendInvite(deps, pending, email, attached.files);
+  if (failed) {
+    return failed;
   }
 
-  logInterviewSent(pending, parsed.schedule);
-  return { kind: 'sent', reply: sentReply(pending, parsed.schedule.humanReadable) };
+  invite.logInterviewSent(pending, parsed.schedule);
+  const reply = sentReply(pending, parsed.schedule.humanReadable);
+  return { kind: 'sent', reply, calendarEventId: eventId };
 }

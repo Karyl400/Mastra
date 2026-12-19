@@ -14,7 +14,7 @@ let client: Client | null = null;
 async function makeDrizzle(): Promise<Ledger> {
   client = createClient({ url: ':memory:' });
   await client.execute(
-    'CREATE TABLE "sent_interview" ("to_email" text NOT NULL, "starts_at" integer NOT NULL, "candidate_name" text, "position" text, "location" text, "sent_at" integer NOT NULL, "requester_user_id" text, "reminder_wanted" integer, "reminded_at" integer, PRIMARY KEY ("to_email", "starts_at"))',
+    'CREATE TABLE "sent_interview" ("to_email" text NOT NULL, "starts_at" integer NOT NULL, "candidate_name" text, "position" text, "location" text, "sent_at" integer NOT NULL, "requester_user_id" text, "reminder_wanted" integer, "reminded_at" integer, "calendar_event_id" text, PRIMARY KEY ("to_email", "starts_at"))',
   );
   return new DrizzleInterviewLedger(() => drizzle(client!, { schema }));
 }

@@ -16,6 +16,7 @@ export function toSentInterview(row: SentInterviewRow): SentInterview {
     requesterUserId: row.requesterUserId,
     reminderWanted: row.reminderWanted ?? false,
     remindedAt: row.remindedAt,
+    calendarEventId: row.calendarEventId,
   };
 }
 

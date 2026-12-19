@@ -7,9 +7,21 @@ import {
 export const MAX_OPINION_LENGTH = 1000;
 
 export type FeedbackReading =
-  { kind: 'opinion'; text: string } | { kind: 'declined' } | { kind: 'unrelated' };
+  | { kind: 'opinion'; text: string }
+  | { kind: 'declined' }
+  | { kind: 'absent' }
+  | { kind: 'unrelated' };
 
 const DECLINE = /^(pas d avis|passe|je n ai pas d avis|aucun avis)$/;
+
+const ABSENT_SUBJECT = /^(?:(?:il|elle|le candidat|la candidate) )/;
+const ABSENT_A = /^(?:est )?(?:absente?|pas venue?|no show)$/;
+const ABSENT_B = /^(?:n est pas venue?|ne s est pas (?:presentee?|montree?))$/;
+
+function readsAsAbsent(folded: string): boolean {
+  const core = folded.replace(ABSENT_SUBJECT, '').replace(/ a l entretien$/, '');
+  return ABSENT_A.test(core) || ABSENT_B.test(core);
+}
 
 function foldForMatch(text: string): string {
   return text
@@ -33,6 +45,9 @@ export function readFeedbackReply(text: string): FeedbackReading {
   const trimmed = text.trim();
   if (DECLINE.test(withoutTrailingMarks(foldForMatch(trimmed)))) {
     return { kind: 'declined' };
+  }
+  if (readsAsAbsent(withoutTrailingMarks(foldForMatch(trimmed)))) {
+    return { kind: 'absent' };
   }
   const body = opinionBody(trimmed) ?? '';
   if (!/[\p{L}\p{N}]/u.test(body)) {

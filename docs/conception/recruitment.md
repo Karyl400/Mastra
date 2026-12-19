@@ -1145,3 +1145,40 @@ d'envoi on rend la prise et l'ancienne trace reste — l'entretien garde sa date
 candidat n'a pas été prévenu. Sur succès, la trace de l'ancienne date est effacée par ce service
 et celle de la nouvelle est écrite par `settlePendingEmail`, qui reporte le choix du rappel.
 L'événement Google Agenda n'est pas déplacé : son identifiant n'est pas encore conservé.
+
+## `features/recruitment/application/services/absence/prepare-absence-follow-up.ts`
+
+**Avant `export async function prepareAbsenceFollowUp(`**
+
+Un candidat absent ne crée aucune table : la réponse « il n'est pas venu » à la relance d'avis est
+enregistrée comme un avis (« Candidat absent à l'entretien. »), donc relisible par « avis sur
+<nom> » et effacée avec les autres avis au bout de six mois. L'adresse du candidat n'est pas dans
+la ligne d'avis ; on la retrouve dans la trace `sent_interview` en recalculant l'identifiant
+d'avis, comme la relance l'a fait. Si la trace a disparu, on note l'absence et on ne propose rien.
+Le message de reprise de contact est un gabarit fixe, jamais une prose de modèle, et il part
+seulement après le « oui » de celui qui a répondu à la relance (préparation de genre `followup`).
+
+## `features/recruitment/application/services/upcoming/list-upcoming-interviews.ts`
+
+**Avant `export async function listUpcomingInterviews(`**
+
+« Mes entretiens à venir » est une LECTURE faite par le code, jamais par l'agent de recrutement :
+cet agent n'a aucun outil de lecture, et en lui en donnant un on formerait la conjonction lecture
+agrégée + écriture externe que `outbound-tool-quarantine.ts` interdit. La liste est filtrée sur le
+demandeur (`requester_user_id`) dans la requête elle-même, donc il n'y a rien à filtrer après et
+rien à oublier de filtrer : le manager ne voit pas non plus les entretiens des autres par ce
+chemin. Dix lignes au plus, soixante jours au plus, pour que la réponse ne dépende pas du volume.
+Le court-circuit est reflété dans `asksForUpcoming`, appelé par le miroir de limite de débit, sans
+quoi quelqu'un au plafond quotidien se verrait refuser un geste qui ne coûte aucun jeton.
+
+## `features/recruitment/application/services/calendar/calendar-trace.ts`
+
+**Avant `export async function eventIdOfTrace(`**
+
+L'identifiant de l'événement Google vit dans la trace `sent_interview`, la seule ligne qui survit
+à l'envoi. L'annulation et le déplacement le relisent AVANT d'effacer l'ancienne trace, puis
+agissent sur l'agenda APRÈS l'envoi de l'email : l'email au candidat est la source de vérité, un
+agenda en retard se rattrape à la main, un candidat non prévenu non. Toute erreur Google est
+journalisée et avalée (`bestEffort`). Au déplacement, l'identifiant est reporté sur la nouvelle
+trace. Un entretien envoyé avant la colonne n'a pas d'identifiant : on ne touche pas à son
+événement plutôt que de deviner lequel supprimer.

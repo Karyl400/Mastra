@@ -28,6 +28,7 @@ export const sentInterview = sqliteTable(
     requesterUserId: text('requester_user_id'),
     reminderWanted: integer('reminder_wanted', { mode: 'boolean' }),
     remindedAt: integer('reminded_at', { mode: 'timestamp_ms' }),
+    calendarEventId: text('calendar_event_id'),
   },
   (table) => [primaryKey({ columns: [table.toEmail, table.startsAt] })],
 );
