@@ -100,4 +100,21 @@ describe('routeur par embeddings', () => {
       topScore: null,
     });
   });
+
+  it('un résumé de canal quitte l’agent collant qui n’a pas l’outil, même à égalité de score', async () => {
+    const router = createEmbeddingRouter({
+      embed: async (texts) =>
+        texts.length === TOTAL
+          ? AGENTS.flatMap((a, i) =>
+              ROUTING_EXEMPLARS[a as keyof typeof ROUTING_EXEMPLARS].map(() => unit(i)),
+            )
+          : texts.map(() => [0.7, 0.7, 0, 0]),
+    });
+    expect(
+      await router.decide(
+        'Fais-moi le résumé de ce qui s’est dit dans #engineering-chat',
+        'onboardingOrchestrator',
+      ),
+    ).toMatchObject({ agentId: 'knowledgeAgent', source: 'keyword_tier' });
+  });
 });

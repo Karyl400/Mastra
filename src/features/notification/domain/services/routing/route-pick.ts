@@ -12,6 +12,7 @@ const KEYWORD_TIERS: ReadonlySet<RouteTier> = new Set([
   'escape',
   'channel_invite',
   'structural',
+  'sticky_overridden',
 ]);
 
 const AGENTS = Object.keys(ROUTING_EXEMPLARS) as RoutedAgentId[];

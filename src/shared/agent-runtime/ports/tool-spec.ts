@@ -31,11 +31,11 @@ type ToolBody<I, O> = Omit<ToolSpec<I, O>, 'effect' | 'requiresApproval' | 'opti
 };
 
 export function defineReadTool<I, O>(body: ToolBody<I, O>): ToolSpec<I, O> {
-  return { effect: 'read', requiresApproval: false, optionalFieldsSafe: true, ...body };
+  return { effect: 'read', requiresApproval: false, optionalFieldsSafe: false, ...body };
 }
 
 export function defineInternalWrite<I, O>(body: ToolBody<I, O>): ToolSpec<I, O> {
-  return { effect: 'write-internal', requiresApproval: false, optionalFieldsSafe: true, ...body };
+  return { effect: 'write-internal', requiresApproval: false, optionalFieldsSafe: false, ...body };
 }
 
 export function defineExternalWrite<I, O>(
@@ -45,7 +45,7 @@ export function defineExternalWrite<I, O>(
   return {
     effect: 'write-external',
     requiresApproval: false,
-    optionalFieldsSafe: true,
+    optionalFieldsSafe: false,
     requiredRight,
     ...body,
   };
