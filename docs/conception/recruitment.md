@@ -74,7 +74,7 @@ rouvrirait cette course, et son symptôme serait un candidat recevant deux invit
 c'est même la seule chose à faire ; effacer obligerait à tout redemander au modèle, soit un
 aller-retour complet pour une panne SMTP de trente secondes.
 
-**Avant `readonly sendEmail: (to: string, subject: string, body: EmailBody) => Promise<unknown>;`**
+**Avant `readonly sendEmail: (`**
 
 ⚠️ `EmailBody` et non `string` depuis le 2026-08-20 : `interview-email.ts` produit du
 TEXTE BRUT, et les deux adaptateurs le plaçaient dans un slot HTML. Le nom d'un
@@ -129,51 +129,6 @@ rend l'envoi unique face à deux instances. L'ordre inverse enverrait deux fois.
 ⚠️ On ne prétend JAMAIS avoir envoyé, et on REND la prise : rien n'est parti, donc
 
 réessayer est légitime. Même discipline que `emailSent: false` sous `status: 'success'`.
-**Avant `logger.info('Invitation d’entretien envoyée', {`**
-
-⚠️ Aucune écriture en base, et c'est un choix inchangé : stocker l'adresse et l'invitation
-
-d'un NON-SALARIÉ créerait des données personnelles sans chemin d'effacement. La trace vit
-
-dans le fil Slack et ici, en journal, sans jamais l'adresse complète.
-**Avant `export type PendingEmailVerdict = 'stale' | 'deferred' | 'cancel' | 'send' | 'unrelated';`**
-
-CE QU'IL FAUT FAIRE d'une préparation en attente — la DÉCISION, sans l'EXÉCUTION.
-
-Pourquoi cette fonction a été extraite du handler le 2026-08-20
-
-Elle vivait dans `resolvePendingEmail`, mêlée aux effets (effacer, envoyer, publier). Or il
-fallait poser exactement la même question à un SECOND endroit — le miroir exact du
-rationnement, qui doit savoir si un message sera traité SANS appel de modèle avant de le
-refuser pour cause de quota. La réécrire là-bas aurait été la TROISIÈME copie d'un prédicat
-dans ce dépôt, configuration où il a déjà payé : deux bords corrects, aucun câblage entre
-les deux, et une divergence qui ne se voit qu'en production.
-
-Séparer la décision de l'exécution est d'ailleurs la doctrine déjà appliquée à
-`DETERMINISTIC_REPLIES` : « ce qui reste chez le handler, c'est l'EXÉCUTION — il est le seul
-à avoir les dépôts et le client Slack ; ce qui vit ici, c'est la DÉCISION. »
-
-⚠️ `onboardingQuestionPending` est passé en PARAMÈTRE et non calculé : le prédicat vit dans
-la couche `infrastructure` du handler, et cette couche-ci ne peut pas l'importer sans
-inverser la règle de dépendance. Un booléen traverse la frontière ; un import ne le peut pas.
-
-**Avant `if (input.onboardingQuestionPending) { return 'deferred'; }`**
-
-⚠️ LA QUESTION D'ACCUEIL PRIME. Les deux erreurs ne se valent pas : capturer « oui » comme
-
-un prénom se corrige d'un message, envoyer une invitation à un candidat ne se corrige pas.
-**Avant `return 'unrelated';`**
-
-La personne parle d'autre chose. On ne l'interrompt pas — on lui répond, et l'email reste
-
-en attente.
-**Avant `export function settlesPendingEmail(verdict: PendingEmailVerdict): boolean {`**
-
-Ce message TRANCHE-T-IL la préparation, ici et maintenant, sans aucun appel de modèle ?
-
-C'est la seule question que se pose le rationnement du budget : `cancel` et `send` sont
-traités par du code écrit en dur, les trois autres verdicts laissent le message partir chez
-un agent — donc coûter des tokens, donc mériter le refus quand le quota est atteint.
 
 ## `features/recruitment/application/tools/schedule-candidate-interview.ts`
 
@@ -1091,3 +1046,80 @@ Le « oui » du demandeur à l'invitation vaut pour le rappel ; la question de c
 RE-VALIDÉS à l'envoi, comme au « oui ».
 Les données du candidat ne sont PAS effacées après le rappel : la ligne sert encore à relancer
 le demandeur pour son avis le lendemain, puis la purge à 30 jours l'emporte.
+
+## `features/recruitment/application/services/pending-email/pending-email-verdict.ts`
+
+**Avant `export type PendingEmailVerdict = 'stale' | 'deferred' | 'cancel' | 'send' | 'unrelated';`**
+
+CE QU'IL FAUT FAIRE d'une préparation en attente — la DÉCISION, sans l'EXÉCUTION.
+
+Pourquoi cette fonction a été extraite du handler le 2026-08-20
+
+Elle vivait dans `resolvePendingEmail`, mêlée aux effets (effacer, envoyer, publier). Or il
+fallait poser exactement la même question à un SECOND endroit — le miroir exact du
+rationnement, qui doit savoir si un message sera traité SANS appel de modèle avant de le
+refuser pour cause de quota. La réécrire là-bas aurait été la TROISIÈME copie d'un prédicat
+dans ce dépôt, configuration où il a déjà payé : deux bords corrects, aucun câblage entre
+les deux, et une divergence qui ne se voit qu'en production.
+
+Séparer la décision de l'exécution est d'ailleurs la doctrine déjà appliquée à
+`DETERMINISTIC_REPLIES` : « ce qui reste chez le handler, c'est l'EXÉCUTION — il est le seul
+à avoir les dépôts et le client Slack ; ce qui vit ici, c'est la DÉCISION. »
+
+⚠️ `onboardingQuestionPending` est passé en PARAMÈTRE et non calculé : le prédicat vit dans
+la couche `infrastructure` du handler, et cette couche-ci ne peut pas l'importer sans
+inverser la règle de dépendance. Un booléen traverse la frontière ; un import ne le peut pas.
+
+**Avant `if (onboardingQuestionPending) {`**
+
+⚠️ LA QUESTION D'ACCUEIL PRIME. Les deux erreurs ne se valent pas : capturer « oui » comme
+
+un prénom se corrige d'un message, envoyer une invitation à un candidat ne se corrige pas.
+**Avant `return readsAsYes(text) ? 'send' : 'unrelated';`**
+
+La personne parle d'autre chose. On ne l'interrompt pas — on lui répond, et l'email reste
+
+en attente.
+**Avant `export function settlesPendingEmail(verdict: PendingEmailVerdict): boolean {`**
+
+Ce message TRANCHE-T-IL la préparation, ici et maintenant, sans aucun appel de modèle ?
+
+C'est la seule question que se pose le rationnement du budget : `cancel` et `send` sont
+traités par du code écrit en dur, les trois autres verdicts laissent le message partir chez
+un agent — donc coûter des tokens, donc mériter le refus quand le quota est atteint.
+
+## `features/recruitment/application/services/pending-email/render-pending-email.ts`
+
+**Avant `logger.info('Invitation d’entretien envoyée', {`**
+
+⚠️ Aucune écriture en base, et c'est un choix inchangé : stocker l'adresse et l'invitation
+
+d'un NON-SALARIÉ créerait des données personnelles sans chemin d'effacement. La trace vit
+
+dans le fil Slack et ici, en journal, sans jamais l'adresse complète.
+
+## `features/recruitment/application/services/attachment/interview-attachment.ts`
+
+**Avant `export function interviewAttachmentName(env: Env = process.env): string | null {`**
+
+Un seul document d'accueil, le même pour tous les candidats, posé par la personne qui le tient
+à jour à un chemin que `RECRUITMENT_ATTACHMENT_PATH` désigne. Variable absente, vide ou portant une
+extension hors PDF, DOCX et Markdown : aucun document, et l'email part exactement comme avant.
+Le nom rendu est celui du fichier, jamais un chemin — il est affiché dans la question de
+confirmation. Le fichier est relu au « oui », pas au démarrage : la personne qui le remplace n'a
+pas à redéployer.
+
+**Avant `export async function loadInterviewAttachment(`**
+
+La taille n'est pas vérifiée ici : la borne de 5 Mio vit dans le domaine de notification
+(`assertEmailAttachmentsFit`) et les deux adaptateurs la lèvent. Un fichier trop gros fait donc
+échouer l'envoi et rend la prise, sans qu'aucun email parte.
+
+## `features/recruitment/application/services/attachment/attach-interview-document.ts`
+
+**Avant `export async function attachInterviewDocument(`**
+
+Le document est chargé AVANT la prise de la préparation (`clear`). Un fichier illisible ne doit
+pas consommer le « oui » : rien n'est parti, la préparation reste, et la personne peut réessayer
+dès que le fichier est réparé. Sans cet ordre, l'invitation partirait sans la pièce annoncée dans
+la question, ou la préparation serait perdue.

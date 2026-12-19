@@ -8,6 +8,7 @@ import {
   confirmInterviewCancellation,
   type ConfirmCancellationDeps,
 } from './confirm-interview-cancellation';
+import { loadInterviewAttachment } from './attachment/interview-attachment';
 import { confirmPendingEmail, type ConfirmOutcome } from './confirm-pending-email';
 
 export interface SettlePendingDeps extends ConfirmCancellationDeps {
@@ -48,7 +49,11 @@ export async function settlePendingEmail(
   if (pending.kind === 'cancel') {
     return confirmInterviewCancellation(deps, pending, clickerUserId);
   }
-  const outcome = await confirmPendingEmail(deps, pending, clickerUserId);
+  const outcome = await confirmPendingEmail(
+    { attachment: loadInterviewAttachment, ...deps },
+    pending,
+    clickerUserId,
+  );
   if (outcome.kind === 'sent') {
     await rememberSentInterview(deps, pending);
   }

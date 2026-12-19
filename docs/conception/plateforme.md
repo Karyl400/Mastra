@@ -193,7 +193,7 @@ L'email d'entretien PRÉPARÉ, en attente d'un « oui » ou d'un « non ». Mêm
 d'injection que les deux ci-dessus, et pour la même raison : aucun repli paresseux,
 
 donc aucun test de handler ne touche la base par accident.
-**Avant `sendEmail: (to, subject, body) => getEventsEmailProvider().sendEmail(to, subject, body),`**
+**Avant `sendEmail: (...args) => getEventsEmailProvider().sendEmail(...args),`**
 
 ⚠️ PARESSEUX à l'appel, jamais à la construction : `createEmailProvider` lit la
 

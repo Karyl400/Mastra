@@ -4,10 +4,10 @@ import type { PendingInterviewEmail } from '../../../recruitment/domain/ports/pe
 import {
   ALREADY_SETTLED_REPLY,
   CANCELLED_REPLY,
-  pendingEmailVerdict,
   pendingReminder,
   staleReply,
 } from '../../../recruitment/application/services/confirm-pending-email';
+import { pendingEmailVerdict } from '../../../recruitment/application/services/pending-email/pending-email-verdict';
 import { sentStoreOf } from '../../../recruitment/domain/ports/sent-interview.repository';
 import { settlePendingEmail } from '../../../recruitment/application/services/settle-pending-email';
 import { CANCELLATION_KEPT_REPLY } from '../../../recruitment/application/services/cancellation-replies';

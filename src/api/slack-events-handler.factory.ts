@@ -57,7 +57,7 @@ export function getSlackEventsHandler(mastra: Mastra): SlackEventsHandler {
         ...stores,
         summarizer: new ModelFactSummarizer(),
       }),
-      sendEmail: (to, subject, body) => getEventsEmailProvider().sendEmail(to, subject, body),
+      sendEmail: (...args) => getEventsEmailProvider().sendEmail(...args),
       ...handlerOptionsForTests,
     });
     cachedMastra = mastra;

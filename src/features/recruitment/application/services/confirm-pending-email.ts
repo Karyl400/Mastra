@@ -1,7 +1,12 @@
 import { textEmailBody, type EmailBody } from '../../../notification/domain/services/email-body';
-import { readsAsNo, readsAsYes } from '../../../../shared/confirmation';
 import { logger } from '../../../../shared/logger';
-import { buildInterviewEmail } from '../../domain/services/interview-email';
+import {
+  ATTACHMENT_FAILED_REPLY,
+  attachInterviewDocument,
+  type AttachmentLoader,
+} from './attachment/attach-interview-document';
+import type { InterviewAttachment } from './attachment/interview-attachment';
+import { logInterviewSent, renderPendingEmail } from './pending-email/render-pending-email';
 import { parseInterviewSchedule } from '../../domain/value-objects/interview-schedule';
 import {
   PENDING_EMAIL_TTL_MS,
@@ -14,7 +19,13 @@ export interface ConfirmPendingEmailDeps {
     save(pending: PendingInterviewEmail): Promise<void>;
     clear(conversationId: string): Promise<number>;
   };
-  readonly sendEmail: (to: string, subject: string, body: EmailBody) => Promise<unknown>;
+  readonly sendEmail: (
+    to: string,
+    subject: string,
+    body: EmailBody,
+    attachments?: InterviewAttachment[],
+  ) => Promise<unknown>;
+  readonly attachment?: AttachmentLoader;
   readonly now?: () => Date;
 }
 
@@ -83,64 +94,28 @@ export async function confirmPendingEmail(
     return { kind: 'expired', reply: expiredReply() };
   }
 
+  const attached = await attachInterviewDocument(deps.attachment);
+  if (!attached.ok) {
+    return { kind: 'failed', reply: ATTACHMENT_FAILED_REPLY };
+  }
+
   const taken = await deps.pending.clear(pending.conversationId);
   if (taken === 0) {
     logger.info('Email d’entretien déjà tranché — second « oui » ignoré');
     return { kind: 'already_settled', reply: ALREADY_SETTLED_REPLY };
   }
 
-  const email = buildInterviewEmail({
-    candidateName: pending.candidateName ?? undefined,
-    schedule: parsed.schedule,
-    position: pending.position ?? undefined,
-    location: pending.location ?? undefined,
-    replyTo: pending.replyTo ?? undefined,
-  });
+  const email = renderPendingEmail(pending, parsed.schedule);
 
   try {
-    await deps.sendEmail(pending.to, email.subject, textEmailBody(email.body));
+    await deps.sendEmail(pending.to, email.subject, textEmailBody(email.body), attached.files);
   } catch (error) {
     logger.error('Email d’entretien NON envoyé', { error: String(error) });
     await deps.pending.save(pending);
     return { kind: 'failed', reply: SEND_FAILED_REPLY };
   }
 
-  logger.info('Invitation d’entretien envoyée', {
-    recipientDomain: pending.to.split('@')[1] ?? 'inconnu',
-    when: parsed.schedule.at.toISOString(),
-    hasPosition: Boolean(pending.position),
-    hasLocation: Boolean(pending.location),
-  });
+  logInterviewSent(pending, parsed.schedule);
 
   return { kind: 'sent', reply: sentReply(pending, parsed.schedule.humanReadable) };
-}
-
-export type PendingEmailVerdict = 'stale' | 'deferred' | 'cancel' | 'send' | 'unrelated';
-
-export function pendingEmailVerdict(input: {
-  readonly pending: PendingInterviewEmail;
-  readonly text: string;
-  readonly onboardingQuestionPending: boolean;
-  readonly now: Date;
-}): PendingEmailVerdict {
-  if (isPendingEmailStale(input.pending, input.now)) {
-    return 'stale';
-  }
-
-  if (input.onboardingQuestionPending) {
-    return 'deferred';
-  }
-
-  if (readsAsNo(input.text)) {
-    return 'cancel';
-  }
-  if (readsAsYes(input.text)) {
-    return 'send';
-  }
-
-  return 'unrelated';
-}
-
-export function settlesPendingEmail(verdict: PendingEmailVerdict): boolean {
-  return verdict === 'cancel' || verdict === 'send';
 }

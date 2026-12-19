@@ -6,7 +6,7 @@ import { deriveConversationId } from '../../../conversation/domain/value-objects
 import {
   pendingEmailVerdict,
   settlesPendingEmail,
-} from '../../../recruitment/application/services/confirm-pending-email';
+} from '../../../recruitment/application/services/pending-email/pending-email-verdict';
 import type { SlackHandlerInternals } from './handler-internals';
 import {
   isTeamJoinEvent,

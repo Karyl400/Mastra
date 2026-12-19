@@ -2,7 +2,7 @@ import type { EmbeddingRouter } from '../../application/services/embedding-route
 import type { WebClient } from '@slack/web-api';
 import type { LRUCache } from 'lru-cache';
 import type { Mastra } from '@mastra/core';
-import type { EmailBody } from '../../domain/services/email-body';
+import type { EmailProvider } from '../../domain/ports/providers';
 import type { KnowledgeIngestionPort } from '../../../knowledge/application/services/knowledge-ingestion.service';
 import type { KnowledgeErasurePort } from '../../../knowledge/application/services/knowledge-erasure.service';
 import type { SlackAdapter } from '../providers/slack.adapter';
@@ -30,7 +30,7 @@ import type { AttachmentTurnPort } from '../../../attachment/application/service
 type ProfileLookup = (key: string) => Promise<ProfileSnapshot | null>;
 export type ProfileRepositoryPort = { findByEmail: ProfileLookup; findById?: ProfileLookup };
 export type AuditSink = (entry: Parameters<typeof writeAuditLog>[0]) => Promise<unknown>;
-export type SendEmailPort = (to: string, subject: string, body: EmailBody) => Promise<unknown>;
+export type SendEmailPort = (...args: Parameters<EmailProvider['sendEmail']>) => Promise<unknown>;
 
 export interface SlackEventsHandlerOptions {
   slackClient?: WebClient;

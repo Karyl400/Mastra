@@ -1,3 +1,4 @@
+import { interviewAttachmentName } from '../../application/services/attachment/interview-attachment';
 import type { InterviewConfirmationPresenter } from '../../domain/ports/interview-confirmation.presenter';
 
 export const slackInterviewConfirmationPresenter: InterviewConfirmationPresenter = {
@@ -20,16 +21,20 @@ export function buildInterviewConfirmText(input: {
     '',
     input.body,
     '',
-    ...reminderNotice(input.payload.reminder),
+    ...notices(input.payload.reminder),
     `Veux-tu que je l’envoie à ${input.payload.to} ? *Cet envoi est définitif.* Réponds « oui » ou « non ».`,
   ].join('\n');
 }
 
-function reminderNotice(reminder: boolean | undefined): string[] {
-  return reminder === false
-    ? []
-    : [
-        '_Un court rappel partira aussi au candidat le matin de la veille : ton « oui » vaut pour les deux. Pour ne pas l’envoyer, réponds « non » et redemande avec « sans rappel »._',
-        '',
-      ];
+function notices(reminder: boolean | undefined): string[] {
+  const name = interviewAttachmentName();
+  return [
+    ...(name ? [`_Le document « ${name} » sera joint à l’email._`, ''] : []),
+    ...(reminder === false
+      ? []
+      : [
+          '_Un court rappel partira aussi au candidat le matin de la veille : ton « oui » vaut pour les deux. Pour ne pas l’envoyer, réponds « non » et redemande avec « sans rappel »._',
+          '',
+        ]),
+  ];
 }
