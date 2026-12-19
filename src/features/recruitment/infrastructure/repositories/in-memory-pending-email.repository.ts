@@ -1,6 +1,7 @@
-import type {
-  PendingInterviewEmail,
-  PendingInterviewEmailRepository,
+import {
+  pendingKindOf,
+  type PendingInterviewEmail,
+  type PendingInterviewEmailRepository,
 } from '../../domain/ports/pending-email.repository';
 
 export class InMemoryPendingInterviewEmailRepository implements PendingInterviewEmailRepository {
@@ -12,7 +13,7 @@ export class InMemoryPendingInterviewEmailRepository implements PendingInterview
 
   async find(conversationId: string): Promise<PendingInterviewEmail | null> {
     const row = this.rows.get(conversationId);
-    return row ? { ...row, kind: row.kind === 'cancel' ? 'cancel' : 'invite' } : null;
+    return row ? { ...row, kind: pendingKindOf(row.kind) } : null;
   }
 
   async clear(conversationId: string): Promise<number> {

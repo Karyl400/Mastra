@@ -26,7 +26,11 @@ describe('agent réservé au manager — refus écrit en CODE, à zéro token', 
     for (const agentId of MANAGER_ONLY_AGENTS) {
       const tools = AGENT_TOOLS[agentId];
       expect(tools, agentId).toBeDefined();
-      expect(tools).toEqual(['scheduleCandidateInterview', 'cancelCandidateInterview']);
+      expect(tools).toEqual([
+        'scheduleCandidateInterview',
+        'cancelCandidateInterview',
+        'rescheduleCandidateInterview',
+      ]);
     }
     const source = readFileSync(
       'src/features/recruitment/application/tools/schedule-candidate-interview.ts',

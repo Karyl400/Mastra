@@ -1,5 +1,6 @@
 import { makeScheduleCandidateInterview } from '../features/recruitment/application/tools/schedule-candidate-interview';
 import { makeCancelCandidateInterview } from '../features/recruitment/application/tools/cancel-candidate-interview';
+import { makeRescheduleCandidateInterview } from '../features/recruitment/application/tools/reschedule-candidate-interview';
 import { slackInterviewConfirmationPresenter } from '../features/recruitment/infrastructure/handlers/interview-confirm-text';
 import { DrizzleSentInterviewRepository } from '../features/recruitment/infrastructure/repositories/drizzle-sent-interview.repository';
 import { eraseTools } from '../shared/agent-runtime';
@@ -14,6 +15,7 @@ function chatOf(deps: RuntimeDependencies) {
 export function buildRecruitmentTools(deps: RuntimeDependencies) {
   const { pendingInterviewEmailRepo: pending, directoryRepo } = deps;
   const chat = chatOf(deps);
+  const flow = { chat, sent: new DrizzleSentInterviewRepository(), pending, directoryRepo };
 
   return eraseTools({
     scheduleCandidateInterview: makeScheduleCandidateInterview({
@@ -22,11 +24,7 @@ export function buildRecruitmentTools(deps: RuntimeDependencies) {
       presenter: slackInterviewConfirmationPresenter,
       directoryRepo,
     }),
-    cancelCandidateInterview: makeCancelCandidateInterview({
-      chat,
-      sent: new DrizzleSentInterviewRepository(),
-      pending,
-      directoryRepo,
-    }),
+    cancelCandidateInterview: makeCancelCandidateInterview(flow),
+    rescheduleCandidateInterview: makeRescheduleCandidateInterview(flow),
   });
 }

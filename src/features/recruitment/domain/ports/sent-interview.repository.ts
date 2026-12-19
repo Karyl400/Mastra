@@ -22,11 +22,13 @@ export interface SentInterviewRepository {
   pruneEndedBefore(cutoff: Date): Promise<number>;
 }
 
-export function sentStoreOf(
-  repository: object | null | undefined,
-): Pick<SentInterviewRepository, 'record' | 'forget'> | undefined {
+type SentStore = Pick<SentInterviewRepository, 'record' | 'forget' | 'findUpcomingByEmail'>;
+
+export function sentStoreOf(repository: object | null | undefined): SentStore | undefined {
   const candidate = repository as Partial<SentInterviewRepository> | null | undefined;
-  return typeof candidate?.record === 'function' && typeof candidate.forget === 'function'
-    ? (candidate as Pick<SentInterviewRepository, 'record' | 'forget'>)
-    : undefined;
+  const complete =
+    typeof candidate?.record === 'function' &&
+    typeof candidate.forget === 'function' &&
+    typeof candidate.findUpcomingByEmail === 'function';
+  return complete ? (candidate as SentStore) : undefined;
 }

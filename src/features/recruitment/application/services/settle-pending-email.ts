@@ -8,12 +8,16 @@ import {
   confirmInterviewCancellation,
   type ConfirmCancellationDeps,
 } from './confirm-interview-cancellation';
+import {
+  confirmInterviewReschedule,
+  type ConfirmRescheduleDeps,
+} from './reschedule/confirm-interview-reschedule';
 import { googleCalendarFromEnv } from './calendar/google-calendar';
 import { loadInterviewAttachment } from './attachment/interview-attachment';
 import { confirmPendingEmail, type ConfirmOutcome } from './confirm-pending-email';
 
-export interface SettlePendingDeps extends ConfirmCancellationDeps {
-  readonly sent?: Pick<SentInterviewRepository, 'record' | 'forget'>;
+export interface SettlePendingDeps extends ConfirmCancellationDeps, ConfirmRescheduleDeps {
+  readonly sent?: Pick<SentInterviewRepository, 'record' | 'forget' | 'findUpcomingByEmail'>;
 }
 
 function sentRecordOf(pending: PendingInterviewEmail, sentAt: Date): SentInterview {
@@ -42,6 +46,18 @@ async function rememberSentInterview(
   });
 }
 
+function confirmInvite(
+  deps: SettlePendingDeps,
+  pending: PendingInterviewEmail,
+  clickerUserId: string | undefined,
+): Promise<ConfirmOutcome> {
+  if (pending.kind === 'reschedule') {
+    return confirmInterviewReschedule(deps, pending, clickerUserId);
+  }
+  const wired = { attachment: loadInterviewAttachment, calendar: googleCalendarFromEnv(), ...deps };
+  return confirmPendingEmail(wired, pending, clickerUserId);
+}
+
 export async function settlePendingEmail(
   deps: SettlePendingDeps,
   pending: PendingInterviewEmail,
@@ -50,11 +66,7 @@ export async function settlePendingEmail(
   if (pending.kind === 'cancel') {
     return confirmInterviewCancellation(deps, pending, clickerUserId);
   }
-  const outcome = await confirmPendingEmail(
-    { attachment: loadInterviewAttachment, calendar: googleCalendarFromEnv(), ...deps },
-    pending,
-    clickerUserId,
-  );
+  const outcome = await confirmInvite(deps, pending, clickerUserId);
   if (outcome.kind === 'sent') {
     await rememberSentInterview(deps, pending);
   }

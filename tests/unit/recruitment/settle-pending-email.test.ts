@@ -73,6 +73,7 @@ describe('settlePendingEmail — invitation', () => {
         throw new Error('base');
       },
       forget: async () => 0,
+      findUpcomingByEmail: async () => null,
     };
     const outcome = await settlePendingEmail(
       { pending: repo, sendEmail, sent: broken, now: () => NOW },

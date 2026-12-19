@@ -181,6 +181,7 @@ describe('effets à trois valeurs (A6)', () => {
   it('classe les écritures internes à part', () => {
     expect([...toolsWithEffect('write-internal')].sort()).toEqual([
       'cancelCandidateInterview',
+      'rescheduleCandidateInterview',
       'scheduleCandidateInterview',
       'scheduleReminder',
       'updateOnboardingStatus',

@@ -1,5 +1,8 @@
 import type { PendingInterviewEmailRow } from '../../../../infrastructure/database/schema';
-import type { PendingInterviewEmail } from '../../domain/ports/pending-email.repository';
+import {
+  pendingKindOf,
+  type PendingInterviewEmail,
+} from '../../domain/ports/pending-email.repository';
 
 export function toPendingEmail(row: PendingInterviewEmailRow): PendingInterviewEmail {
   return {
@@ -11,7 +14,7 @@ export function toPendingEmail(row: PendingInterviewEmailRow): PendingInterviewE
     position: row.position,
     location: row.location,
     replyTo: row.replyTo,
-    kind: row.kind === 'cancel' ? 'cancel' : 'invite',
+    kind: pendingKindOf(row.kind),
     reminder: row.reminder ?? false,
     createdAt: row.createdAt,
   };

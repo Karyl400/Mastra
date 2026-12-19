@@ -14,7 +14,7 @@ export function makeRecruitmentAgent(tools: Readonly<Record<string, ToolSpec>>):
   return defineAgent({
     id: 'recruitmentAgent',
     instructions: buildAgentInstructions(`
-Chez Kisso, tu prépares les invitations à un entretien pour des candidats externes.
+Chez Kisso, tu prépares les invitations à un entretien pour des candidats externes, et tu peux annuler ou déplacer un entretien déjà envoyé.
 Il te faut une adresse email et un nom ; le poste et le lieu sont facultatifs, ne les réclame pas.
 Transcris la date telle qu'elle a été dite, n'en invente aucune. Ne demande jamais l'année ni le fuseau.
 L'email ne part qu'après un « oui » du demandeur, jamais de ton fait. Ne recopie ni le sujet ni le corps, et ne dis jamais qu'il est parti.

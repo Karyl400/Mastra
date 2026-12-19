@@ -10,14 +10,14 @@ import {
 import { pendingEmailVerdict } from '../../../recruitment/application/services/pending-email/pending-email-verdict';
 import { sentStoreOf } from '../../../recruitment/domain/ports/sent-interview.repository';
 import { settlePendingEmail } from '../../../recruitment/application/services/settle-pending-email';
-import { CANCELLATION_KEPT_REPLY } from '../../../recruitment/application/services/cancellation-replies';
+import { keptReplyFor } from '../../../recruitment/application/services/pending-kept-reply';
 import type { SlackHandlerInternals } from './handler-internals';
 import { sayAndRemember } from './conversation-memory';
 import { hasPendingOnboardingQuestion } from './onboarding-turn-state';
 
 export function cancellationReply(cleared: number, kind?: string | null): string {
   if (cleared > 0) {
-    return kind === 'cancel' ? CANCELLATION_KEPT_REPLY : CANCELLED_REPLY;
+    return keptReplyFor(kind) ?? CANCELLED_REPLY;
   }
   if (cleared === 0) {
     return ALREADY_SETTLED_REPLY;

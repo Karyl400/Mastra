@@ -55,7 +55,7 @@ Aucun outil de SORTIE, et ce n'est pas une convention : `makeKnowledgeAgent` LÈ
 démarrage si on lui en câble un. Lecture agrégée + écriture externe dans la même chaîne
 
 est un canal d'exfiltration complet, actionnable en une phrase par un invité.
-**Avant `recruitmentAgent: ['scheduleCandidateInterview', 'cancelCandidateInterview'],`**
+**Avant `recruitmentAgent: [`**
 
 ⚠️ DEUX outils (préparer une invitation, préparer une annulation), et AUCUN de lecture : `makeRecruitmentAgent` LÈVE au démarrage si on lui
 

@@ -1123,3 +1123,25 @@ Le document est chargé AVANT la prise de la préparation (`clear`). Un fichier 
 pas consommer le « oui » : rien n'est parti, la préparation reste, et la personne peut réessayer
 dès que le fichier est réparé. Sans cet ordre, l'invitation partirait sans la pièce annoncée dans
 la question, ou la préparation serait perdue.
+
+## `features/recruitment/application/tools/reschedule-candidate-interview.ts`
+
+**Avant `export function makeRescheduleCandidateInterview(deps: RescheduleCandidateInterviewDeps) {`**
+
+Déplacer un entretien déjà envoyé n'est ni une annulation suivie d'une invitation, ni une
+nouvelle invitation : le candidat reçoit UN seul email qui dit « l'entretien du X est déplacé au
+Y ». Même contrat que l'annulation : l'outil prépare et affiche, il n'envoie jamais ; le « oui »
+est tranché par le code, et `clear()` rend la prise. Il ne rend au modèle ni le nom, ni le poste,
+ni l'ancienne date : l'agent n'a aucun outil de lecture.
+
+## `features/recruitment/application/services/reschedule/confirm-interview-reschedule.ts`
+
+**Avant `export async function confirmInterviewReschedule(`**
+
+La préparation porte la NOUVELLE date ; l'ancienne est relue dans la trace `sent_interview` au
+« oui ». Aucune colonne ni table de plus. La prise est faite avant la lecture : si l'entretien
+d'origine a disparu entre-temps (annulé, purgé), rien ne part et la réponse le dit. Sur échec
+d'envoi on rend la prise et l'ancienne trace reste — l'entretien garde sa date tant que le
+candidat n'a pas été prévenu. Sur succès, la trace de l'ancienne date est effacée par ce service
+et celle de la nouvelle est écrite par `settlePendingEmail`, qui reporte le choix du rappel.
+L'événement Google Agenda n'est pas déplacé : son identifiant n'est pas encore conservé.

@@ -6,6 +6,7 @@ import { makeSendNotification as makeSendNotificationSpec } from '../../../src/f
 import { makeScheduleReminder as makeScheduleReminderSpec } from '../../../src/features/notification/application/tools/schedule-reminder';
 import { makeUpdateOnboardingStatus as makeUpdateOnboardingStatusSpec } from '../../../src/features/onboarding/application/tools/update-onboarding-status';
 import { makeInviteToChannel as makeInviteToChannelSpec } from '../../../src/features/notification/application/tools/invite-to-channel';
+import { makeRescheduleCandidateInterview } from '../../../src/features/recruitment/application/tools/reschedule-candidate-interview';
 import { makeCancelCandidateInterview } from '../../../src/features/recruitment/application/tools/cancel-candidate-interview';
 import { makeScheduleCandidateInterview as makeScheduleCandidateInterviewSpec } from '../../../src/features/recruitment/application/tools/schedule-candidate-interview';
 import { OnboardingStatus } from '../../../src/shared/types';
@@ -90,6 +91,17 @@ const BUILDERS: Record<string, (spy: () => never) => Built> = {
       } as never),
     ) as never,
     input: { candidateEmail: 'jean@exemple.com' },
+  }),
+  rescheduleCandidateInterview: (spy) => ({
+    tool: toMastraTool(
+      makeRescheduleCandidateInterview({
+        chat: spy(),
+        sent: spy(),
+        pending: spy(),
+        directoryRepo: spy(),
+      } as never),
+    ) as never,
+    input: { candidateEmail: 'jean@exemple.com', startsAt: '2099-01-01T09:00' },
   }),
   inviteToChannel: (spy) => ({
     tool: makeInviteToChannel(spy()) as never,

@@ -81,6 +81,7 @@ describe('AGENT_TOOLS — cohérence avec le routage par capacité', () => {
     expect(AGENT_TOOLS.recruitmentAgent).toEqual([
       'scheduleCandidateInterview',
       'cancelCandidateInterview',
+      'rescheduleCandidateInterview',
     ]);
   });
 

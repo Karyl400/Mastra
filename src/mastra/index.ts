@@ -66,6 +66,7 @@ const {
   listChannels,
   scheduleCandidateInterview,
   cancelCandidateInterview,
+  rescheduleCandidateInterview,
   inviteToChannel,
 } = buildAgentTools(deps);
 
@@ -78,7 +79,6 @@ const onboardingOrchestrator = makeOnboardingOrchestrator({
   findExpertise,
   inviteToChannel,
 });
-
 const notificationAgent = makeNotificationAgent({
   findEmployeeByEmail,
   findPersonByName,
@@ -88,7 +88,6 @@ const notificationAgent = makeNotificationAgent({
   getEmployeeProfile,
   findExpertise,
 });
-
 const knowledgeAgent = makeKnowledgeAgent({
   searchKnowledge,
   getUserConversations,
@@ -101,6 +100,7 @@ const knowledgeAgent = makeKnowledgeAgent({
 const recruitmentAgent = makeRecruitmentAgent({
   scheduleCandidateInterview,
   cancelCandidateInterview,
+  rescheduleCandidateInterview,
 });
 const { readAttachment } = buildAttachmentTools();
 const documentReaderAgent = makeDocumentReaderAgent({ readAttachment });
