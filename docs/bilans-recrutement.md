@@ -55,3 +55,11 @@ Lots suivants, dans l'ordre : C (créneaux réservables par lien, avec une page 
 **Ouvert**
 - À ouvrir par toi avec le jeton : le rendu visuel réel n'a pas été regardé dans un navigateur.
 - Aucun lien depuis l'ancien tableau de bord vers celui-ci (l'ancienne page est déjà hors limites de structure, y ajouter une ligne aurait aggravé le cliquet).
+
+**Vérifié en production (commit `c2833ed`)** : la page répond 200, les mesures sans jeton répondent 401, avec le vrai jeton elles rendent les 16 mesures (3 invitations sur 30 jours, 2 entretiens à venir, 4 mesures déclarées sans source). Le déploiement a mis plus d'une minute à répondre sur les nouvelles routes.
+
+## Bilan 3 — 2026-12-19 : lots C et D, conçus mais non codés
+
+- `docs/plans/2026-12-19-reservation-creneaux.md` : réservation par lien (jeton haché à usage unique, prise atomique du créneau, aucune donnée de candidat sur la page, limite de débit, « oui » du recruteur avant l'envoi du lien). Trois décisions à prendre : domaine public du lien, règle un candidat par créneau, durée de validité.
+- `docs/plans/2026-12-19-connecteurs.md` : règle commune des connecteurs (port, adaptateur inactif sans identifiants, « oui » avant toute action, champs fermés, journal), Google Drive sous accord de Nazer avec un dossier racine unique, pas de connecteur générique, agent d'écoute à définir.
+- Pourquoi pas codés : le lot C ouvre la première page publique du produit et touche au circuit de confirmation et à trois tables nouvelles ; le lot D dépend d'identifiants et d'accords que seule la personne concernée peut donner.
