@@ -13,5 +13,6 @@ export function toSentInterview(row: SentInterviewRow): SentInterview {
     position: row.position,
     location: row.location,
     sentAt: row.sentAt,
+    requesterUserId: row.requesterUserId,
   };
 }

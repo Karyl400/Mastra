@@ -38,6 +38,7 @@ describe('settlePendingEmail — invitation', () => {
     const trace = await sent.findUpcomingByEmail('jean@exemple.com', NOW);
     expect(trace?.startsAt.toISOString()).toBe(STARTS);
     expect(trace?.position).toBe('Backend Developer');
+    expect(trace?.requesterUserId).toBe('U0KARYL');
   });
 
   it('ne garde aucune trace quand l’envoi échoue', async () => {

@@ -8,7 +8,7 @@ function keyOf(to: string, startsAt: Date): string {
 }
 
 export class InMemorySentInterviewRepository implements SentInterviewRepository {
-  private readonly rows = new Map<string, SentInterview>();
+  protected readonly rows = new Map<string, SentInterview>();
 
   async record(interview: SentInterview): Promise<void> {
     this.rows.set(keyOf(interview.to, interview.startsAt), interview);

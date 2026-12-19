@@ -981,3 +981,71 @@ tool (`cancel…`) et la forme de sa sortie qui le tiennent, pas une promesse.
 Reporter un entretien = annuler, puis redemander une invitation avec la nouvelle date. Deux
 messages, deux « oui » : un report en une phrase aurait obligé l'outil à envoyer deux emails
 sur une seule confirmation.
+
+## `features/recruitment/domain/ports/interview-feedback.repository.ts`
+
+**Avant `export const FEEDBACK_RETENTION_MS = 183 * 24 * 60 * 60 * 1000;`**
+
+Un avis sur un candidat est un jugement sur une personne extérieure à l'entreprise. Il est gardé
+183 jours après la date de l'entretien (six mois), puis effacé par le cron quotidien. ⚠️ Ce délai
+n'a PAS de source juridique : aucune loi béninoise ou nigériane trouvée ne chiffre la durée
+pour un candidat. Il est donc à faire valider par un juriste ou l'autorité de protection des
+données avant tout usage réel.
+
+La table ne porte AUCUNE adresse de candidat : nom et poste suffisent à retrouver un avis, et
+l'identifiant est une empreinte de « adresse + date » qui sert seulement de prise. Aucune colonne
+ne rend un avis lisible par un autre canal que la relecture déterministe.
+
+**Avant `export function feedbackStoreOf(`**
+
+Même technique que `sentStoreOf` : le gestionnaire Slack reçoit déjà UN dépôt (celui des
+préparations d'email) et reconnaît par ses méthodes s'il sait aussi tenir des avis. Aucun
+nouvel argument n'a traversé `handler-core.ts`, déjà hors règles de structure.
+
+## `features/recruitment/domain/services/feedback-opinion.ts`
+
+**Avant `export function readFeedbackReply(text: string): FeedbackReading {`**
+
+Une réponse n'est un avis que si elle commence par « avis : » (ou un tiret), ou si elle est un
+refus exact (« pas d'avis »). Le plan initial reconnaissait la réponse au dernier tour de Marcel
+dans le fil ; c'était impossible, car la relance part du cron, hors conversation, et le fil ne
+garde que 60 minutes. Reconnaître « n'importe quelle phrase » comme avis aurait recommencé la
+faute de l'entretien d'accueil (une demande d'effacement enregistrée comme réponse).
+
+Le texte est assaini comme tout texte qui sort du modèle (marqueurs et liens retirés) et coupé à
+1 000 caractères. Un avis qui ne contient rien après assainissement n'est pas un avis.
+
+## `features/recruitment/application/services/feedback/ask-interview-feedback.ts`
+
+**Avant `export async function askInterviewFeedback(deps: AskFeedbackDeps): Promise<AskFeedbackReport> {`**
+
+Le jour de l'entretien est comparé en jour LOCAL (fuseau de l'entreprise), jamais en UTC : à
+23 h on est déjà demain à Cotonou, et l'avis serait demandé le soir même. Seuls les entretiens
+des 7 derniers jours sont relancés : au-delà, une panne du cron aurait réveillé des
+conversations froides.
+
+⚠️ La prise EST l'écriture : `claim` insère la ligne `asked` avec une clé primaire dérivée de
+l'entretien, donc deux passages du cron ne relancent pas deux fois. On envoie APRÈS la prise et
+on la rend si l'envoi échoue — l'ordre inverse (envoyer puis prendre) risquerait d'écrire deux
+fois à la même personne, la faute qu'un doublon de rappel a déjà coûtée.
+
+Un entretien annulé n'a pas de relance : `forget()` a supprimé sa ligne de `sent_interview`. Un
+entretien envoyé avant l'enregistrement du demandeur n'en a pas non plus, ce qui est voulu.
+
+## `features/recruitment/application/services/feedback/capture-interview-feedback.ts`
+
+**Avant `export async function captureInterviewFeedback(`**
+
+La réponse n'est jamais écrite dans la mémoire de conversation (le gestionnaire appelle
+`sayAndRemember` avec `remember: false`) : cette mémoire est rejouée au modèle, et un avis ne
+doit jamais lui parvenir. Pour la même raison, le message n'est pas archivé par l'ingestion de la
+base de connaissance (voir `archive-exclusion.ts`).
+
+## `features/recruitment/application/services/feedback/lookup-interview-feedback.ts`
+
+**Avant `export async function lookupInterviewFeedback(`**
+
+« avis sur <nom> » est un court-circuit déterministe, pas un outil : l'agent de recrutement garde
+zéro outil de lecture. Seuls l'auteur de l'avis et le niveau `full` (le manager) le lisent. Un
+tiers, un nom inconnu et un avis caché reçoivent le MÊME texte, pour que la commande ne devienne
+pas un moyen de savoir si quelqu'un a été jugé.

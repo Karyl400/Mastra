@@ -1,5 +1,5 @@
 import { logger } from '../../../../shared/logger';
-import { distressKind } from '../../../../shared/distress';
+import { archiveExclusion } from '../../domain/value-objects/archive-exclusion';
 import {
   isDirectMessageChannel,
   type ArchivedMessage,
@@ -32,10 +32,9 @@ export class KnowledgeIngestionService implements KnowledgeIngestionPort {
   }
 
   async ingest(message: ArchivedMessage): Promise<void> {
-    if (distressKind(message.text) !== null) {
-      logger.info('Message de détresse — non archivé, non distillé, non transmis', {
-        channel: message.channelId,
-      });
+    const excluded = archiveExclusion(message);
+    if (excluded) {
+      logger.info('Message écarté de l’archive', { reason: excluded });
       return;
     }
 

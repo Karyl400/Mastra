@@ -16,8 +16,7 @@ import { DrizzleMessageArchiveRepository } from '../features/knowledge/infrastru
 import { DrizzleKnowledgeFactRepository } from '../features/knowledge/infrastructure/repositories/drizzle-knowledge-fact.repository';
 import { constantTimeEquals } from '../shared/security/api-auth';
 import { DrizzleAttachmentTextRepository } from '../features/attachment/infrastructure/repositories/drizzle-attachment-text.repository';
-import { DrizzleInterviewRecords } from '../features/recruitment/infrastructure/repositories/drizzle-interview-records';
-import { pruneCandidateRecords } from '../features/recruitment/application/services/prune-candidate-records';
+import { sweepRecruitment } from './cron/recruitment-sweep';
 import { pruneAttachmentTexts } from '../features/attachment/application/services/prune-attachment-texts';
 
 export function authorizeCron(
@@ -111,7 +110,7 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
         retentionDays: process.env.KNOWLEDGE_RETENTION_DAYS,
       });
 
-      const candidates = await pruneCandidateRecords(new DrizzleInterviewRecords());
+      const recruitment = await sweepRecruitment(botToken);
       const attachments = await pruneAttachmentTexts(new DrizzleAttachmentTextRepository());
 
       await healthTrace;
@@ -119,7 +118,7 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
         ok: true,
         ...report,
         retention,
-        candidates,
+        ...recruitment,
         attachments,
         models: await models,
         curtain: await curtain,

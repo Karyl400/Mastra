@@ -186,7 +186,7 @@ collecte et répond correctement, seule la trace manque.
 sources de vérité pour une seule vérification finiraient par ne plus dire la même
 
 chose — la divergence corrigée deux fois en un jour sur ce même parcours.
-**Avant `pendingEmailRepository: new DrizzleInterviewRecords(),`**
+**Avant `pendingEmailRepository: new DrizzleRecruitmentRecords(),`**
 
 L'email d'entretien PRÉPARÉ, en attente d'un « oui » ou d'un « non ». Même contrat
 
@@ -3495,3 +3495,11 @@ registre reste l'`id` du spec, c'est ce que `mastra.getAgent(id)` résout.
 une `ToolSpec<{ email: string }, …>` n'est pas assignable à `ToolSpec<unknown, unknown>`. Plutôt
 que de semer des `as` aux dix-sept sites de câblage, le registre d'outils est effacé en UN point,
 qui garde les clés — `index.ts` les déstructure toujours par nom, ce que le test de câblage lit.
+
+## `api/cron/recruitment-sweep.ts`
+
+**Avant `export async function sweepRecruitment(`**
+
+Le cron quotidien relance les avis APRÈS la remise des rappels et AVANT la purge, sous un `try`
+propre : une panne d'envoi de relance ne doit empêcher ni la remise des rappels ni l'effacement
+des données de candidats. La purge des avis (183 jours) passe par `pruneCandidateRecords`.

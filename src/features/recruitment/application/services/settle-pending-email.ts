@@ -16,10 +16,10 @@ async function rememberSentInterview(
   pending: PendingInterviewEmail,
 ): Promise<void> {
   const sentAt = (deps.now ?? (() => new Date()))();
-  const { to, candidateName, position, location } = pending;
+  const { to, candidateName, position, location, requesterUserId } = pending;
   const startsAt = new Date(pending.startsAt);
   await deps.sent
-    ?.record({ to, candidateName, startsAt, position, location, sentAt })
+    ?.record({ to, candidateName, startsAt, position, location, sentAt, requesterUserId })
     .catch((error) => {
       logger.warn('Trace d’entretien non enregistrée', { error: String(error) });
     });

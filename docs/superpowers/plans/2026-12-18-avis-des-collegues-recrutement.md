@@ -250,3 +250,11 @@ Reconnaissance par prédicat pur (`avis sur`, `avis de … sur`, formes tapées 
 - Risque principal : capturer une phrase quelconque comme avis. Garde : dernier tour = relance, ligne `asked` existante, priorité des court-circuits, refus possible, test dédié.
 - Risque secondaire : jugement sur une personne extérieure lisible par trop de monde. Garde : auteur + manager seulement, refus neutre pour les autres, six mois, jamais envoyé au modèle ni par email.
 - Point à vérifier hors code avant la production : le délai de six mois n'a pas de source juridique béninoise ou nigériane trouvée (déjà noté dans le plan général). À faire valider par un juriste ou l'autorité de protection des données.
+
+## Écarts constatés à l'implémentation (2026-12-18)
+
+- **Reconnaissance de la réponse** : le plan disait « le dernier tour de Marcel est la relance ». Impossible : la relance part du cron, hors conversation, et la mémoire du fil ne dure que 60 minutes. La réponse doit donc commencer par « avis : » (ou être exactement « pas d'avis »), et une ligne `asked` doit exister pour la personne. Le texte de la relance l'explique.
+- **Prise** : pas de colonne `feedback_asked_at` sur `sent_interview`. La prise est l'insertion de la ligne `interview_feedback` (clé primaire = empreinte de adresse + date), rendue si l'envoi échoue. Une seule DDL de colonne reste : `requester_user_id`.
+- **Archive** : un avis tapé en message privé aurait été copié dans `channel_messages` (jamais purgé par défaut). `archiveExclusion` l'écarte, sur le même principe que la détresse.
+- **Mémoire de fil** : la réponse est postée avec `remember: false`, sinon l'avis aurait été rejoué au modèle.
+- **Fichiers** : pour tenir le cliquet de structure, les nouveaux fichiers vivent dans des sous-dossiers (`feedback/`, `turn/`, `cron/`, `shared/interview/`).

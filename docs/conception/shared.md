@@ -6593,3 +6593,11 @@ un maillon qui répond sans appeler d'outil est un faux repli (`qwen` avait ét�
   raisonnent avant d'appeler) rendaient l'un un JSON d'outil tronqué (400), l'autre aucun appel —
   deux faux diagnostics de panne, produits par la sonde elle-même.
 - Coût : trois petites requêtes par jour.
+
+## `shared/interview/interview-opinion-reply.ts`
+
+**Avant `export function isOpinionReply(text: string): boolean {`**
+
+Le préfixe « avis : » vit dans `shared/` parce que deux features le lisent : le recrutement (pour
+enregistrer l'avis) et la connaissance (pour ne pas l'archiver). Un seul motif, donc une seule
+définition de ce qui est un avis.

@@ -11,7 +11,7 @@ import type {
 } from '../../domain/ports/sent-interview.repository';
 
 export class DrizzleSentInterviewRepository implements SentInterviewRepository {
-  constructor(private readonly resolveDb: () => DatabaseInstance = getDb) {}
+  constructor(protected readonly resolveDb: () => DatabaseInstance = getDb) {}
 
   async record(interview: SentInterview): Promise<void> {
     const values = {
@@ -21,6 +21,7 @@ export class DrizzleSentInterviewRepository implements SentInterviewRepository {
       position: interview.position ?? null,
       location: interview.location ?? null,
       sentAt: interview.sentAt,
+      requesterUserId: interview.requesterUserId ?? null,
     };
 
     await this.resolveDb()

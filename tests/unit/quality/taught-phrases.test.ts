@@ -9,6 +9,7 @@ import { skipsInterview } from '../../../src/features/onboarding/domain/services
 import { readsAsNo, readsAsYes } from '../../../src/shared/confirmation';
 import { requestsErasure } from '../../../src/shared/forget';
 import { requestsReminderCancellation } from '../../../src/shared/cancel-reminder';
+import { isOpinionReply } from '../../../src/shared/interview/interview-opinion-reply';
 
 /**
  * ════════════════════════════════════════════════════════════════════════════
@@ -41,6 +42,7 @@ const RECOGNISERS: ReadonlyArray<(text: string) => unknown> = [
   readsAsNo,
   (t) => requestsErasure(t),
   (t) => requestsReminderCancellation(t),
+  isOpinionReply,
 ];
 
 function isRecognised(phrase: string): boolean {

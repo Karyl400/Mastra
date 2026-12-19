@@ -11,7 +11,7 @@ import { SlackWelcomeChannelSource } from '../features/directory/infrastructure/
 import { parseWelcomeChannelNames } from '../features/directory/domain/services/welcome-channel-names';
 import { DrizzleOnboardingInterviewRepository } from '../features/onboarding/infrastructure/repositories/drizzle-onboarding-interview.repository';
 import { DrizzleEmployeeRepository } from '../features/employee/infrastructure/repositories/drizzle-employee.repository';
-import { DrizzleInterviewRecords } from '../features/recruitment/infrastructure/repositories/drizzle-interview-records';
+import { DrizzleRecruitmentRecords } from '../features/recruitment/infrastructure/repositories/feedback/drizzle-recruitment-records';
 import { KnowledgeErasureService } from '../features/knowledge/application/services/knowledge-erasure.service';
 import { KnowledgeIngestionService } from '../features/knowledge/application/services/knowledge-ingestion.service';
 import { ModelFactSummarizer } from '../features/knowledge/infrastructure/services/model-fact-summarizer.service';
@@ -49,7 +49,7 @@ export function getSlackEventsHandler(mastra: Mastra): SlackEventsHandler {
       welcomeChannels: buildWelcomeChannels(botToken),
       interviewRepository: new DrizzleOnboardingInterviewRepository(),
       profileRepository: new DrizzleEmployeeRepository(),
-      pendingEmailRepository: new DrizzleInterviewRecords(),
+      pendingEmailRepository: new DrizzleRecruitmentRecords(),
       notificationRepository: new DrizzleNotificationRepository(),
       attachmentTurn: buildAttachmentTurn(botToken),
       knowledgeErasure: withAttachmentErasure(new KnowledgeErasureService(stores)),

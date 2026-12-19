@@ -170,7 +170,7 @@
       "longest": 32
     },
     "src/api/reminders-dispatch.route.ts": {
-      "lines": 133,
+      "lines": 132,
       "longFunctions": 1,
       "longest": 62
     },
@@ -390,7 +390,7 @@
       "longest": 40
     },
     "src/features/knowledge/application/services/knowledge-ingestion.service.ts": {
-      "lines": 108,
+      "lines": 107,
       "longFunctions": 2,
       "longest": 30
     },

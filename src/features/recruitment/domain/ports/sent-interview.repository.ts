@@ -7,6 +7,7 @@ export interface SentInterview {
   readonly position?: string | null;
   readonly location?: string | null;
   readonly sentAt: Date;
+  readonly requesterUserId?: string | null;
 }
 
 export interface SentInterviewRepository {

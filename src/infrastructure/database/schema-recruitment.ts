@@ -24,8 +24,23 @@ export const sentInterview = sqliteTable(
     position: text('position'),
     location: text('location'),
     sentAt: integer('sent_at', { mode: 'timestamp_ms' }).notNull(),
+    requesterUserId: text('requester_user_id'),
   },
   (table) => [primaryKey({ columns: [table.toEmail, table.startsAt] })],
 );
 
 export type SentInterviewRow = typeof sentInterview.$inferSelect;
+
+export const interviewFeedback = sqliteTable('interview_feedback', {
+  id: text('id').primaryKey(),
+  requesterUserId: text('requester_user_id').notNull(),
+  candidateName: text('candidate_name'),
+  position: text('position'),
+  startsAt: integer('starts_at', { mode: 'timestamp_ms' }).notNull(),
+  askedAt: integer('asked_at', { mode: 'timestamp_ms' }).notNull(),
+  status: text('status').notNull(),
+  opinion: text('opinion'),
+  answeredAt: integer('answered_at', { mode: 'timestamp_ms' }),
+});
+
+export type InterviewFeedbackRow = typeof interviewFeedback.$inferSelect;

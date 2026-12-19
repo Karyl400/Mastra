@@ -2126,38 +2126,6 @@ Rend `true` si le code a su classer ce message — donc si le rideau n'a rien à
 
 Classé par le CODE : plus rien à examiner, et le rideau ne le reverra jamais.
 
-### `src/features/knowledge/application/services/knowledge-ingestion.service.ts`
-
-**Avant `if (distressKind(message.text) !== null) {`**
-
-⚠️ **LA DÉTRESSE NE S'ARCHIVE PAS — correctif du 2026-08-22, et il rend VRAIE une phrase qui
-était fausse.**
-
-Les quatre variantes de la réponse de détresse portent, mot pour mot, « Je n'ai transmis ce
-message à personne : il reste entre nous ». Or `ingest()` tourne AVANT le court-circuit de
-`handleMessage` — ligne 1010 contre ligne 1737 — donc au moment où le bot prononçait cette
-phrase, le texte était déjà écrit. La promesse était fausse sur **trois** canaux à la fois :
-
-1.  `channel_messages` — le texte brut en base, et sans rétention configurée il y restait
-    indéfiniment (voir ci-dessous : les deux défauts s'aggravaient l'un l'autre) ;
-2.  `knowledge_facts` — le motif `blocage` couvre `probleme|urgent|panne|incident`,
-    vocabulaire qu'un message de détresse porte volontiers ;
-3.  **le SECOND RIDEAU** — le texte non classé par le code part RÉELLEMENT chez
-    Gemini/Groq/Mistral. Celui-là est le plus fort : « transmis à personne » y devient
-    littéralement faux, et le destinataire est un tiers hors de l'entreprise.
-
-⚠️ **LA GARDE EST DANS `ingest()`, PAS AU SITE D'APPEL.** C'est la taille par laquelle les
-trois écritures descendent : un futur appelant est couvert d'avance. La poser dans
-`archiveChannelMessage` aurait fermé le chemin connu et laissé le suivant ouvert.
-
-⚠️ **L'ASYMÉTRIE COMMANDE LE SENS DU DOUTE**, et elle est inverse de celle qui gouverne le
-reste de l'ingestion : un faux positif coûte un message absent de la base de connaissance, un
-faux négatif rend le produit menteur envers quelqu'un de vulnérable. On s'abstient largement.
-
-⚠️ **Ce que la garde NE ferme PAS** : le message existe toujours dans Slack, où la personne
-l'a écrit. La phrase ne dit pas « ce message n'existe pas », elle dit que _Marcel_ ne l'a
-transmis à personne — et c'est maintenant exact.
-
 ### `src/features/knowledge/application/services/prune-knowledge.ts`
 
 **Avant `export async function pruneKnowledge(deps: PruneDeps): Promise<PruneReport> {`**
@@ -2772,7 +2740,7 @@ de la constante `WIRING` recopiée : deux sources pour une même règle, dont l'
 
 **Avant `strict: false,`** — constaté en production le 2026-11-05, déploiement `bpaidre20`, sur
 « Résume ce qui s'est dit dans #kisso-hq cette semaine » : Groq a rejeté l'appel en **400**
-(*« parameters for tool getChannelHistory did not match schema: missing properties: 'channelId' »*),
+(_« parameters for tool getChannelHistory did not match schema: missing properties: 'channelId' »_),
 Gemini était en 503, Mistral en 429 — la personne a reçu le message de quota.
 
 La cause n'est ni le modèle ni le schéma Zod, où `channelId` est facultatif. Mastra applique au
@@ -2801,6 +2769,7 @@ Le rideau ne se levait qu'à CINQ messages non classés dans une fenêtre de 6 h
 personnes, cela n'arrive presque jamais : il « mourait de faim », et un reliquat de deux ou trois
 messages restait non distillé pour toujours. C'est le `max_wait` qui manquait au lot (leçon 03 :
 un batcher sans délai d'attente borné fait patienter indéfiniment la dernière requête).
+
 - Le cron quotidien balaie avec un seuil d'UN message et une fenêtre de **26 h** — plus large que
   l'intervalle du cron (24 h, ±59 min sur Hobby), sinon un message tombé dans la marge serait
   perdu pour le balayage.
@@ -2814,3 +2783,44 @@ un batcher sans délai d'attente borné fait patienter indéfiniment la dernièr
 les DM comme distillés à l'arrivée, mais ce marquage avale ses erreurs (`.catch(() => 0)`) : une
 seule écriture ratée laissait un DM en attente, et la fenêtre élargie du cron l'aurait envoyé à
 un fournisseur tiers. Seconde garde ici : un DM trouvé dans le lot est marqué, jamais transmis.
+
+## `features/knowledge/domain/value-objects/archive-exclusion.ts`
+
+**Avant `export function archiveExclusion(message: { text: string; channelId: string }): string | null {`**
+
+Deux cas écartent un message de l'archive : la détresse (promesse « il reste entre nous ») et la
+réponse à une relance d'avis sur un entretien, en message privé. Sans cela, l'avis serait copié
+dans `channel_messages`, que rien ne purge par défaut, et lisible par le manager bien après les
+six mois promis. Le motif est celui d'`isOpinionReply`, partagé avec le recrutement.
+
+**Avant `if (distressKind(message.text) !== null) {`**
+
+_(Cette garde a été déplacée de `ingest()` vers `archiveExclusion`, appelée au même endroit.)_
+
+⚠️ **LA DÉTRESSE NE S'ARCHIVE PAS — correctif du 2026-08-22, et il rend VRAIE une phrase qui
+était fausse.**
+
+Les quatre variantes de la réponse de détresse portent, mot pour mot, « Je n'ai transmis ce
+message à personne : il reste entre nous ». Or `ingest()` tourne AVANT le court-circuit de
+`handleMessage` — ligne 1010 contre ligne 1737 — donc au moment où le bot prononçait cette
+phrase, le texte était déjà écrit. La promesse était fausse sur **trois** canaux à la fois :
+
+1.  `channel_messages` — le texte brut en base, et sans rétention configurée il y restait
+    indéfiniment (voir ci-dessous : les deux défauts s'aggravaient l'un l'autre) ;
+2.  `knowledge_facts` — le motif `blocage` couvre `probleme|urgent|panne|incident`,
+    vocabulaire qu'un message de détresse porte volontiers ;
+3.  **le SECOND RIDEAU** — le texte non classé par le code part RÉELLEMENT chez
+    Gemini/Groq/Mistral. Celui-là est le plus fort : « transmis à personne » y devient
+    littéralement faux, et le destinataire est un tiers hors de l'entreprise.
+
+⚠️ **LA GARDE EST DANS `ingest()`, PAS AU SITE D'APPEL.** C'est la taille par laquelle les
+trois écritures descendent : un futur appelant est couvert d'avance. La poser dans
+`archiveChannelMessage` aurait fermé le chemin connu et laissé le suivant ouvert.
+
+⚠️ **L'ASYMÉTRIE COMMANDE LE SENS DU DOUTE**, et elle est inverse de celle qui gouverne le
+reste de l'ingestion : un faux positif coûte un message absent de la base de connaissance, un
+faux négatif rend le produit menteur envers quelqu'un de vulnérable. On s'abstient largement.
+
+⚠️ **Ce que la garde NE ferme PAS** : le message existe toujours dans Slack, où la personne
+l'a écrit. La phrase ne dit pas « ce message n'existe pas », elle dit que _Marcel_ ne l'a
+transmis à personne — et c'est maintenant exact.

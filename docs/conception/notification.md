@@ -3303,7 +3303,7 @@ panne de lecture reviendrait à ouvrir le quota sur une panne de base.
 Sans `botUserId` : le chemin d'ACK n'a pas les 3 secondes d'un `auth.test()`, et la
 
 mention résiduelle ne change aucun de ces deux verdicts.
-**Avant `const [history, pending] = await Promise.all([`**
+**Avant `const [history, pending, feedback] = await Promise.all([`**
 
 EN PARALLÈLE : les deux lectures sont indépendantes, et ce chemin reste borné par les
 
@@ -4523,7 +4523,7 @@ différentes d'un message à l'autre, et un message rejoué donne exactement la 
 réponse. Voir `shared/reply-variants.ts` — la répétition littérale est ce qui fait
 
 « machine », et la corriger ici coûte zéro token.
-**Avant `const pendingEmail = await resolvePendingEmail(self, {`**
+**Avant `const pendingEmail = await resolveRecruitmentTurn(self, {`**
 
 L'EMAIL D'ENTRETIEN EN ATTENTE — « oui » / « non », et rien d'autre
 
@@ -4788,7 +4788,7 @@ différentes d'un message à l'autre, et un message rejoué donne exactement la 
 réponse. Voir `shared/reply-variants.ts` — la répétition littérale est ce qui fait
 
 « machine », et la corriger ici coûte zéro token.
-**Avant `const pendingEmail = await resolvePendingEmail(self, {`**
+**Avant `const pendingEmail = await resolveRecruitmentTurn(self, {`**
 
 L'EMAIL D'ENTRETIEN EN ATTENTE — « oui » / « non », et rien d'autre
 
@@ -8298,3 +8298,19 @@ distinguer dans les logs. C'est ce qui a rendu l'incident du 2026-08-11 opaque.
 La collance lit le DERNIER tour de l'historique BRUT, pas de la fenêtre : un fil
 
 peut dépasser le budget de contexte sans pour autant avoir changé d'interlocuteur.
+
+## `features/notification/infrastructure/handlers/turn/interview-feedback.ts`
+
+**Avant `export async function resolveInterviewFeedback(`**
+
+Message privé uniquement : l'avis d'un candidat ne se dit pas devant témoins. « avis sur X »
+répond toujours dans ce chemin, même pour un nom inconnu — la même réponse neutre, pour ne pas
+devenir un oracle d'existence.
+
+## `features/notification/infrastructure/handlers/turn/feedback-mirror.ts`
+
+**Avant `export async function settlesInterviewFeedback(`**
+
+Miroir pour le budget du modèle : une réponse à une relance d'avis ne coûte aucun appel de
+modèle, donc elle ne doit pas être refusée parce que le quota du jour est atteint. Il dépend d'un
+ÉTAT (une relance en attente), comme `settlesWithoutModel` pour le « oui » d'un email.

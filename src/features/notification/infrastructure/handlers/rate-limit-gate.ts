@@ -1,3 +1,4 @@
+import { settlesInterviewFeedback } from './turn/feedback-mirror';
 import { logger } from '../../../../shared/logger';
 import { AUDIT_ACTIONS } from '../../../../shared/audit-actions';
 import { isAnsweredWithoutModel } from '../../domain/services/deterministic-replies';
@@ -131,14 +132,15 @@ async function settlesWithoutModel(
   const text = cleanText(event.text);
 
   try {
-    const [history, pending] = await Promise.all([
+    const [history, pending, feedback] = await Promise.all([
       loadHistory(self, conversationId),
       self.pendingEmailRepo && self.sendEmail
         ? self.pendingEmailRepo.find(conversationId)
         : Promise.resolve(null),
+      settlesInterviewFeedback(self, event),
     ]);
 
-    if (answersOnboardingQuestion({ history, isDirectMessage, text })) {
+    if (feedback || answersOnboardingQuestion({ history, isDirectMessage, text })) {
       return true;
     }
 
@@ -155,9 +157,7 @@ async function settlesWithoutModel(
       }),
     );
   } catch (error) {
-    logger.warn('Could not tell whether this message is answered without a model', {
-      error: String(error),
-    });
+    logger.warn('Could not tell whether a model is needed', { error: String(error) });
     return false;
   }
 }

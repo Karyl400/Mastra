@@ -5,7 +5,7 @@ import { auditShortCircuit } from './short-circuit-audit';
 import { admitTurn } from './attachment/admit-turn';
 import type { SlackMessageEvent } from './slack-event.types';
 import { buildMessageContext, runStaticReply } from './message-context';
-import { resolvePendingEmail } from './pending-email';
+import { resolveRecruitmentTurn } from './turn/recruitment-turn';
 import { pendingOnboardingStep, shouldRememberTurn } from './onboarding-turn-state';
 import { runErasure, runPinFact } from './acting-shortcuts';
 import { runCancelReminder } from './reminder-cancellation';
@@ -77,7 +77,7 @@ async function settleEarly(
     return { settled: true as const };
   }
 
-  const pendingEmail = await resolvePendingEmail(self, {
+  const pendingEmail = await resolveRecruitmentTurn(self, {
     text,
     channel,
     threadTs,
