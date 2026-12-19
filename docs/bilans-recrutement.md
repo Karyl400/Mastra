@@ -22,3 +22,9 @@ Un bilan par lot, le plus récent en bas. Chaque bilan dit ce qui a été fait, 
 - Gemini est instable (timeouts, 503) : quand Groq échoue, le repli est lent ou inopérant.
 - Les droits Slack de lecture de fichiers (`files:read`) et la réinstallation de l'application n'ont pas été constatés par un vrai téléchargement.
 - Prochains lots : tableau de bord du recrutement, réservation de créneaux par lien, connecteurs (Drive, Agenda, autres), lien vers un agent d'écoute des entretiens.
+
+**Rejoué en production après déploiement (commit `800dcde`)**
+- « Prépare un entretien pour Jean Dupont… » : l'email s'affiche avec la question de confirmation ; « non » annule sans rien envoyer.
+- Résumé de #engineering-chat : rendu, avec la couverture (« 6 messages sur 10 »).
+- PDF de bienvenue : généré et envoyé.
+- Suite complète : 311 fichiers, 3 773 tests verts ; typecheck, lint et structure sans écart.
