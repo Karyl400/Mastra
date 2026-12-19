@@ -28,3 +28,15 @@ Un bilan par lot, le plus récent en bas. Chaque bilan dit ce qui a été fait, 
 - Résumé de #engineering-chat : rendu, avec la couverture (« 6 messages sur 10 »).
 - PDF de bienvenue : généré et envoyé.
 - Suite complète : 311 fichiers, 3 773 tests verts ; typecheck, lint et structure sans écart.
+
+## Plan du lot B — tableau de bord du recrutement (à réaliser, pas encore commencé)
+
+Principe repris du tableau de bord existant (`docs/conception/dashboard.md`) : chaque mesure déclare sa source ou dit pourquoi elle n'en a pas ; jamais un zéro sans mesure.
+
+1. **Mesures dérivées de tables existantes** : entretiens envoyés et à venir (`sent_interviews`), invitations en attente (`pending_interview_email`), rappels (`reminders` du recrutement), candidats absents, avis recueillis (`recruitment_records`). Aucune table nouvelle.
+2. **Mesures sans source, déclarées comme telles** : taux de réponse des candidats (aucune réponse n'est lue), délai de réponse, candidatures reçues (aucune réception par email n'existe).
+3. **Une nouvelle famille « Recrutement »** dans le catalogue, même jeton d'accès `DASHBOARD_TOKEN`, même règle fail-closed, aucun contenu de message ni adresse de candidat affichée (nombres seulement).
+4. **Tests** : le test du catalogue force source ou absence ; test de la requête sur la base libsql réelle.
+5. **Vérification** : tableau de bord ouvert sur la production avec le vrai jeton, par l'utilisateur.
+
+Lots suivants, dans l'ordre : C (créneaux réservables par lien, avec une page publique : risque de sécurité à concevoir d'abord), D (connecteurs Google Drive, Agenda et autres, avec confirmation avant toute action ; agent d'écoute des entretiens à définir avec l'utilisateur).
