@@ -179,3 +179,12 @@ sous-dossier pour ne pas aggraver le décompte du dossier `handlers/` (ADR-008).
 ⚠️ **Limite connue** : l'oubli (« oublie ce que je t'ai dit ») emporte les documents de la personne via
 `withAttachmentErasure`, mais seulement dans le chemin DM, comme l'archive de connaissance ; en fil de canal,
 les documents ne sont retirés que par l'expiration de 30 jours.
+
+**Avant `async function keepFileForInterview(`**
+
+Une demande d'entretien accompagnée d'un fichier n'est PAS un document à lire : la phrase est reconnue par
+le routage (`explainRoute` rend `recruitmentAgent`), pas par une seconde liste de mots. Sans cette
+exception, le fichier faisait basculer le tour vers `documentReaderAgent`, qui ne sait rien du recrutement
+et répondait « Je ne peux pas répondre à cette demande » (constaté le 2026-12-19). Le tour n'est plus forcé :
+le routeur habituel décide, donc le modèle d'embedding reprend la main. Un fichier refusé (type, taille,
+nombre) reçoit la même réponse que partout ailleurs, plutôt qu'un silence.

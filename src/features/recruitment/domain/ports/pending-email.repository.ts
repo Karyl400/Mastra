@@ -17,6 +17,8 @@ export interface PendingInterviewEmail {
   readonly replyTo?: string | null;
   readonly kind?: PendingEmailKind | null;
   readonly reminder?: boolean | null;
+  readonly attachmentFileId?: string | null;
+  readonly attachmentName?: string | null;
   readonly createdAt: Date;
 }
 

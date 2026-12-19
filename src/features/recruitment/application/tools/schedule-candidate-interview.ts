@@ -1,6 +1,11 @@
 import { defineInternalWrite } from '../../../../shared/agent-runtime';
 import { canManageInterviews } from '../../../../shared/interview/can-manage-interviews';
 
+import {
+  readAttachedFile,
+  type AttachedFile,
+} from '../../../../shared/interview/attached-file-note';
+import { newPendingInvite } from '../services/pending-email/new-pending-invite';
 import { scheduleInterviewInput, type InterviewInput } from './schedule-interview-input';
 import { logger } from '../../../../shared/logger';
 import { buildRunKey, makeRunGuard } from '../../../../shared/idempotency/guard';
@@ -50,9 +55,10 @@ async function prepareAndPost(
     schedule: { at: Date; humanReadable: string };
     email: { subject: string; body: string };
     replyTo: string | undefined;
+    attachment: AttachedFile | undefined;
   },
 ): Promise<boolean> {
-  const { data, slack, schedule, email, replyTo } = input;
+  const { data, slack, schedule, email, replyTo, attachment } = input;
 
   try {
     const conversationId = deriveConversationId({
@@ -60,18 +66,8 @@ async function prepareAndPost(
       threadTs: slack.threadTs,
     });
 
-    await deps.pending.save({
-      conversationId,
-      requesterUserId: slack.userId,
-      to: data.candidateEmail,
-      candidateName: data.candidateName ?? null,
-      startsAt: schedule.at.toISOString(),
-      position: data.position ?? null,
-      location: data.location ?? null,
-      replyTo: replyTo ?? null,
-      reminder: data.reminder !== false,
-      createdAt: (deps.now ?? (() => new Date()))(),
-    });
+    const createdAt = (deps.now ?? (() => new Date()))();
+    await deps.pending.save(newPendingInvite({ ...input, conversationId, createdAt }));
 
     const texte = deps.presenter.buildConfirmationText({
       payload: {
@@ -83,6 +79,7 @@ async function prepareAndPost(
         replyTo,
         requesterUserId: slack.userId,
         reminder: data.reminder !== false,
+        attachmentName: attachment?.name,
       },
       humanReadableDate: schedule.humanReadable,
       subject: email.subject,
@@ -146,7 +143,6 @@ export function makeScheduleCandidateInterview(deps: ScheduleCandidateInterviewD
       }
 
       const replyTo = await resolveRequesterEmail(deps, slack.slackUserId);
-
       const email = buildInterviewEmail({
         candidateName: data.candidateName,
         schedule: parsed.schedule,
@@ -161,6 +157,7 @@ export function makeScheduleCandidateInterview(deps: ScheduleCandidateInterviewD
         schedule: parsed.schedule,
         email,
         replyTo,
+        attachment: readAttachedFile(requestContext),
       });
       if (!posted) {
         return { status: 'refused', reason: 'post_failed', hint: REFUSALS.post_failed };

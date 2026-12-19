@@ -15,11 +15,12 @@ import {
 import { confirmAbsenceFollowUp } from './absence/confirm-absence-follow-up';
 import { googleCalendarFromEnv } from './calendar/google-calendar';
 import { googleCalendarEditorFromEnv } from './calendar/google-calendar-editor';
-import { loadInterviewAttachment } from './attachment/interview-attachment';
+import { chooseAttachment, type SlackFileAttachmentLoader } from './attachment/choose-attachment';
 import { confirmPendingEmail, type ConfirmOutcome } from './confirm-pending-email';
 
 export interface SettlePendingDeps extends ConfirmCancellationDeps, ConfirmRescheduleDeps {
   readonly sent?: Pick<SentInterviewRepository, 'record' | 'forget' | 'findUpcomingByEmail'>;
+  readonly slackFile?: SlackFileAttachmentLoader;
 }
 
 function sentRecordOf(
@@ -62,7 +63,11 @@ function confirmInvite(
   if (pending.kind === 'reschedule') {
     return confirmInterviewReschedule(deps, pending, clickerUserId);
   }
-  const wired = { attachment: loadInterviewAttachment, calendar: googleCalendarFromEnv(), ...deps };
+  const wired = {
+    attachment: chooseAttachment(deps.slackFile),
+    calendar: googleCalendarFromEnv(),
+    ...deps,
+  };
   return confirmPendingEmail(wired, pending, clickerUserId);
 }
 

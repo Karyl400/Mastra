@@ -663,7 +663,7 @@
     },
     "src/features/notification/infrastructure/handlers/pending-email.ts": {
       "longFunctions": 1,
-      "longest": 70
+      "longest": 66
     },
     "src/features/notification/infrastructure/handlers/profile-done-check.ts": {
       "lines": 115,
@@ -854,7 +854,7 @@
       "longest": 42
     },
     "src/features/recruitment/application/tools/schedule-candidate-interview.ts": {
-      "lines": 195,
+      "lines": 192,
       "longFunctions": 3,
       "longest": 80
     },

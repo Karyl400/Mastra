@@ -8,7 +8,7 @@ import {
   staleReply,
 } from '../../../recruitment/application/services/confirm-pending-email';
 import { pendingEmailVerdict } from '../../../recruitment/application/services/pending-email/pending-email-verdict';
-import { sentStoreOf } from '../../../recruitment/domain/ports/sent-interview.repository';
+import { settlementDeps } from './attachment/settlement-deps';
 import { settlePendingEmail } from '../../../recruitment/application/services/settle-pending-email';
 import { keptReplyFor } from '../../../recruitment/application/services/pending-kept-reply';
 import type { SlackHandlerInternals } from './handler-internals';
@@ -84,11 +84,7 @@ export async function resolvePendingEmail(
   }
 
   if (verdict === 'send') {
-    const outcome = await settlePendingEmail(
-      { pending: repo, sendEmail: send, sent: sentStoreOf(repo), now: self.now },
-      pending,
-      input.user,
-    );
+    const outcome = await settlePendingEmail(settlementDeps(self, repo, send), pending, input.user);
     await sayAndRemember(self, input, outcome.reply);
     return { handled: true };
   }

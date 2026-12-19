@@ -3990,7 +3990,7 @@ avant eux paierait un aller-retour Turso pour chaque « bonjour ».
 Dégrade en silence, comme la mémoire conversationnelle : sans faits épinglés le bot
 
 redevient oublieux, il ne cesse pas de répondre.
-**Avant `const requestContext = buildSlackRequestContext({`**
+**Avant `const requestContext = buildTurnRequestContext({`**
 
 ⚠️ Hissé dans une variable parce qu'il est BIDIRECTIONNEL depuis le 2026-08-18 : les
 
@@ -3999,15 +3999,6 @@ tools de `knowledge` y ÉCRIVENT la couverture des extraits, et cette boucle est
 relue plus bas. C'est un canal SERVEUR — il ne traverse ni le prompt, ni les schémas,
 
 ni le tool-result — donc l'aller comme le retour coûtent zéro token.
-**Avant `eventTs: event.ts,`**
-
-Identifiant du RUN pour les gardes d'idempotence des tools. `event.ts` et non
-
-`threadTs` : en DM `threadTs` est absent par conception, donc deux messages
-
-successifs partageraient la même clé et la garde bloquerait le second document
-
-légitimement demandé.
 **Avant `employeeId: identity.employeeId ?? undefined,`**
 
 Fiche employé du DEMANDEUR — la seule donnée qui permette à un tool de
@@ -8338,3 +8329,37 @@ tableaux sont parcourus : un fichier envoyé n'est jamais touché.
 
 Même garantie pour les emails : sujet, corps HTML et corps texte, quel que soit le fournisseur
 (SMTP ou Brevo), puisque le décorateur est posé par la fabrique.
+
+## `features/notification/infrastructure/handlers/attachment/turn-request-context.ts`
+
+**Avant `const requestContext = buildSlackRequestContext({ ...context, eventTs: event.ts });`**
+
+Identifiant du RUN pour les gardes d'idempotence des tools. `event.ts` et non
+
+`threadTs` : en DM `threadTs` est absent par conception, donc deux messages
+
+successifs partageraient la même clé et la garde bloquerait le second document
+
+légitimement demandé.
+
+
+**Avant `export function buildTurnRequestContext({ event, ...context }: TurnContext) {`**
+
+Construit le contexte du tour et y dépose le fichier accepté du message, s'il y en a un. Séparé de
+`agent-pipeline.ts`, déjà au-dessus des limites de structure.
+
+## `features/notification/infrastructure/handlers/attachment/slack-interview-attachment.ts`
+
+**Avant `export function makeSlackFileLoader(client: WebClient, token: string): SlackFileLoader {`**
+
+Le fichier n'est téléchargé qu'au « oui », jamais à la préparation : on garde son identifiant Slack, pas son
+contenu (la table ne porte que des champs). L'adresse de téléchargement est relue auprès de Slack
+(`files.info`) et ne sort jamais du domaine `files.slack.com`. Le type est vérifié sur les premiers octets,
+pas sur le nom. Toute erreur LÈVE : l'invitation ne part pas sans la pièce annoncée dans la question.
+
+## `features/notification/infrastructure/handlers/attachment/settlement-deps.ts`
+
+**Avant `export function settlementDeps(`**
+
+Rassemble les dépendances de la confirmation, dont le chargeur de fichier Slack, pour que `pending-email.ts`
+ne grossisse pas (ADR-008).

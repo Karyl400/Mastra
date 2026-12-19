@@ -6,7 +6,7 @@ export const slackInterviewConfirmationPresenter: InterviewConfirmationPresenter
 };
 
 export function buildInterviewConfirmText(input: {
-  payload: { to: string; candidateName?: string; reminder?: boolean };
+  payload: { to: string; candidateName?: string; reminder?: boolean; attachmentName?: string };
   humanReadableDate: string;
   subject: string;
   body: string;
@@ -21,13 +21,13 @@ export function buildInterviewConfirmText(input: {
     '',
     input.body,
     '',
-    ...notices(input.payload.reminder),
+    ...notices(input.payload.reminder, input.payload.attachmentName),
     `Veux-tu que je l’envoie à ${input.payload.to} ? *Cet envoi est définitif.* Réponds « oui » ou « non ».`,
   ].join('\n');
 }
 
-function notices(reminder: boolean | undefined): string[] {
-  const name = interviewAttachmentName();
+function notices(reminder: boolean | undefined, chosen?: string): string[] {
+  const name = chosen ?? interviewAttachmentName();
   return [
     ...(name ? [`_Le document « ${name} » sera joint à l’email._`, ''] : []),
     ...(reminder === false

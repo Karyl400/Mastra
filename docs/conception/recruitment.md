@@ -1200,3 +1200,19 @@ agenda en retard se rattrape à la main, un candidat non prévenu non. Toute err
 journalisée et avalée (`bestEffort`). Au déplacement, l'identifiant est reporté sur la nouvelle
 trace. Un entretien envoyé avant la colonne n'a pas d'identifiant : on ne touche pas à son
 événement plutôt que de deviner lequel supprimer.
+
+## `features/recruitment/application/services/attachment/choose-attachment.ts`
+
+**Avant `export function chooseAttachment(slackFile: SlackFileAttachmentLoader | undefined): AttachmentLoader {`**
+
+Le fichier choisi par le demandeur dans Slack prime sur le document d'accueil posé sur le serveur : le texte
+de confirmation annonce le premier, donc c'est lui qui part. Une préparation qui porte un fichier mais dont
+le chargeur manque LÈVE au lieu de retomber sur le document du serveur, sans quoi un autre document que celui
+annoncé partirait chez le candidat.
+
+## `features/recruitment/application/services/pending-email/new-pending-invite.ts`
+
+**Avant `export function newPendingInvite(input: PendingInviteInput): PendingInterviewEmail {`**
+
+Sort la construction de la préparation de l'outil, déjà au-dessus des limites de structure. Elle garde
+l'identifiant et le nom du fichier joint, jamais son contenu.

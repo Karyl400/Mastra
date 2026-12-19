@@ -11,6 +11,8 @@ export const pendingInterviewEmail = sqliteTable('pending_interview_email', {
   replyTo: text('reply_to'),
   kind: text('kind'),
   reminder: integer('reminder', { mode: 'boolean' }),
+  attachmentFileId: text('attachment_file_id'),
+  attachmentName: text('attachment_name'),
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
 });
 

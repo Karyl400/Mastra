@@ -1,3 +1,4 @@
+import { buildTurnRequestContext } from './attachment/turn-request-context';
 import { logger } from '../../../../shared/logger';
 import { wrapAgentInput } from '../../../../shared/security/llm-guardrail';
 import { sanitizeAgentOutput } from '../../../../shared/security/agent-output';
@@ -7,7 +8,6 @@ import {
   MODEL_TRUNCATED_NOTICE,
 } from '../../../../shared/llm/model-response';
 import {
-  buildSlackRequestContext,
   readExcerptCoverage,
   readLoanDelivered,
   readStepBlocked,
@@ -154,7 +154,7 @@ async function publishAnswer(
   run: {
     agentId: string;
     response: AgentRun;
-    requestContext: ReturnType<typeof buildSlackRequestContext>;
+    requestContext: ReturnType<typeof buildTurnRequestContext>;
     remember: Remember;
     evidence: EvidenceSources;
   },
@@ -273,10 +273,10 @@ export async function runAgentTurn(
 
   const pinnedFacts = await loadPinnedFacts(self, user);
 
-  const requestContext = buildSlackRequestContext({
+  const requestContext = buildTurnRequestContext({
     channel,
     threadTs,
-    eventTs: event.ts,
+    event,
     slackUserId: user,
     employeeId: identity.employeeId ?? undefined,
     accessLevel: ctx.accessLevel,

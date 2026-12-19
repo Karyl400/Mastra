@@ -92,7 +92,7 @@ export async function confirmPendingEmail(
     return invite.expireInvite(deps, pending, parsed.reason);
   }
 
-  const attached = await attachInterviewDocument(deps.attachment);
+  const attached = await attachInterviewDocument(deps.attachment, pending);
   if (!attached.ok) {
     return { kind: 'failed', reply: attached.reply };
   }

@@ -6601,3 +6601,12 @@ un maillon qui répond sans appeler d'outil est un faux repli (`qwen` avait ét�
 Le préfixe « avis : » vit dans `shared/` parce que deux features le lisent : le recrutement (pour
 enregistrer l'avis) et la connaissance (pour ne pas l'archiver). Un seul motif, donc une seule
 définition de ce qui est un avis.
+
+## `shared/interview/attached-file-note.ts`
+
+**Avant `export function writeAttachedFile(requestContext: unknown, file: AttachedFile | undefined): void {`**
+
+Le fichier que le demandeur a joint à son message voyage par le `RequestContext`, jamais par le schéma de
+l'outil : le modèle ne choisit ni l'identifiant ni le nom du fichier, donc une injection ne peut pas
+attacher un autre document à un email sortant. Seul un fichier déjà accepté par `classifyFiles` (PDF,
+DOCX, Markdown, 5 Mio au plus) y est écrit.

@@ -16,6 +16,8 @@ export function toPendingEmail(row: PendingInterviewEmailRow): PendingInterviewE
     replyTo: row.replyTo,
     kind: pendingKindOf(row.kind),
     reminder: row.reminder ?? false,
+    attachmentFileId: row.attachmentFileId,
+    attachmentName: row.attachmentName,
     createdAt: row.createdAt,
   };
 }
@@ -32,6 +34,8 @@ export function toPendingValues(pending: PendingInterviewEmail) {
     replyTo: pending.replyTo ?? null,
     kind: pending.kind ?? null,
     reminder: pending.reminder ?? false,
+    attachmentFileId: pending.attachmentFileId ?? null,
+    attachmentName: pending.attachmentName ?? null,
     createdAt: pending.createdAt,
   };
 }

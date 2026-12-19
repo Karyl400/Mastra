@@ -1,4 +1,7 @@
 import { DOCUMENT_READER_AGENT_ID } from '../../../../attachment/domain/services/attachment-policy';
+import { classifyFiles } from '../../../../attachment/domain/services/file-intake';
+import { FILE_REFUSAL_REPLIES } from '../../../../attachment/domain/services/intake-replies';
+import { explainRoute } from '../../../domain/services/agent-routing';
 import { prepareAttachmentTurn } from '../../../../attachment/application/services/attachment-turn';
 import type { SlackAccessLevel } from '../../../../../shared/slack-request-context';
 import type { MessageContext, SlackHandlerInternals } from '../handler-internals';
@@ -11,7 +14,23 @@ export interface AdmittedTurn {
   readonly forcedAgentId?: string;
 }
 
-async function readAttachedDocument(
+async function keepFileForInterview(
+  self: SlackHandlerInternals,
+  context: MessageContext,
+): Promise<AdmittedTurn | null | undefined> {
+  const { event, text, channel, threadTs } = context;
+  if (explainRoute(text).agentId !== 'recruitmentAgent') {
+    return undefined;
+  }
+  const intake = classifyFiles(event.files);
+  if (intake.verdict === 'none' || intake.verdict === 'accepted') {
+    return { text };
+  }
+  await postPlainMessage(self, channel, threadTs, FILE_REFUSAL_REPLIES[intake.verdict]);
+  return null;
+}
+
+async function readDocument(
   self: SlackHandlerInternals,
   context: MessageContext,
 ): Promise<AdmittedTurn | null> {
@@ -28,6 +47,14 @@ async function readAttachedDocument(
   return turn.action === 'read'
     ? { text: turn.text, forcedAgentId: DOCUMENT_READER_AGENT_ID }
     : { text };
+}
+
+async function readAttachedDocument(
+  self: SlackHandlerInternals,
+  context: MessageContext,
+): Promise<AdmittedTurn | null> {
+  const interview = await keepFileForInterview(self, context);
+  return interview === undefined ? readDocument(self, context) : interview;
 }
 
 export async function admitTurn(

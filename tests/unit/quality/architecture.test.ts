@@ -459,6 +459,14 @@ const CROSS_FEATURE_INFRASTRUCTURE_DEBT: ReadonlyArray<{ from: string; to: strin
     from: 'src/features/notification/infrastructure/handlers/handler-core.ts',
     to: 'src/features/directory/infrastructure/providers/slack-member-source.adapter',
   },
+  // 2026-12-19 — le « oui » d'une invitation télécharge le fichier Slack choisi par la personne,
+  // avec le téléchargeur de `attachment` (hôte restreint à files.slack.com, taille bornée). Le
+  // réutiliser évite une seconde copie de cette garde ; l'injecter par les options du handler
+  // se décidera avec le reste du câblage de `handler-core.ts`.
+  {
+    from: 'src/features/notification/infrastructure/handlers/attachment/slack-interview-attachment.ts',
+    to: 'src/features/attachment/infrastructure/services/slack-file-downloader',
+  },
 ];
 
 /** Toutes les arêtes `X/infrastructure → Y/infrastructure` avec X ≠ Y, sous forme normalisée. */

@@ -7,6 +7,7 @@ export interface InterviewConfirmationPayload {
   readonly replyTo?: string;
   readonly requesterUserId: string;
   readonly reminder?: boolean;
+  readonly attachmentName?: string;
 }
 
 export interface InterviewConfirmationPresenter {
