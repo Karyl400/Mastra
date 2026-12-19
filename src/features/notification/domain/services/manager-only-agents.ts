@@ -11,7 +11,7 @@ export function managerOnlyRefusal(
   agentId: string,
   accessLevel: string | undefined,
 ): string | null {
-  if (!MANAGER_ONLY_AGENTS.has(agentId) || accessLevel === 'full') {
+  if (!MANAGER_ONLY_AGENTS.has(agentId) || accessLevel === 'full' || accessLevel === 'recruiter') {
     return null;
   }
   return MANAGER_ONLY_REPLY;

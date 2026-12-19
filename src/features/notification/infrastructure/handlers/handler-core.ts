@@ -1,4 +1,4 @@
-import { WebClient } from '@slack/web-api';
+import { CleanWebClient, type WebClient } from '../providers/outbound/clean-web-client';
 import { LRUCache } from 'lru-cache';
 import type { Mastra } from '@mastra/core';
 import { logger } from '../../../../shared/logger';
@@ -83,7 +83,7 @@ export class SlackHandlerCore {
 
   constructor(botToken: string, mastra: Mastra, options: SlackEventsHandlerOptions = {}) {
     this.botToken = botToken;
-    this.slack = options.slackClient ?? new WebClient(botToken);
+    this.slack = options.slackClient ?? new CleanWebClient(botToken);
     this.mastra = mastra;
     this.audit = options.auditSink ?? writeAuditLog;
     this.chatProvider = options.chatProvider ?? new SlackAdapter(botToken);

@@ -2,8 +2,13 @@ import type { EmailProvider } from '../../domain/ports/providers';
 import { ASSISTANT_NAME } from '../../../../shared/assistant-identity';
 import { SmtpAdapter } from './smtp.adapter';
 import { BrevoAdapter } from './brevo.adapter';
+import { CleanEmailProvider } from './outbound/clean-email-provider';
 
 export function createEmailProvider(): EmailProvider {
+  return new CleanEmailProvider(createRawEmailProvider());
+}
+
+function createRawEmailProvider(): EmailProvider {
   const host = process.env.SMTP_HOST;
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;

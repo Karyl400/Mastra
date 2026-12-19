@@ -1,10 +1,10 @@
 import { defineInternalWrite } from '../../../../shared/agent-runtime';
+import { canManageInterviews } from '../../../../shared/interview/can-manage-interviews';
 
 import { scheduleInterviewInput, type InterviewInput } from './schedule-interview-input';
 import { logger } from '../../../../shared/logger';
 import { buildRunKey, makeRunGuard } from '../../../../shared/idempotency/guard';
 import {
-  canPerformSideEffects,
   readSlackContext,
   writeAuthorizationNotice,
 } from '../../../../shared/slack-request-context';
@@ -109,7 +109,7 @@ export function makeScheduleCandidateInterview(deps: ScheduleCandidateInterviewD
     execute: async (data, ctx) => {
       const requestContext = ctx.request;
 
-      if (!canPerformSideEffects(requestContext)) {
+      if (!canManageInterviews(requestContext)) {
         writeAuthorizationNotice(
           requestContext,
           `Seul ${ESCALATION_CONTACT} peut préparer une invitation à un entretien.`,

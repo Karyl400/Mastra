@@ -1023,7 +1023,7 @@ une exception pour un compte inconnu coûterait le traitement du message entier.
 
 ## `features/directory/domain/services/access-policy.ts`
 
-**Avant `export type AccessLevel = 'denied' | 'readonly' | 'full';`**
+**Avant `export type AccessLevel = 'denied' | 'readonly' | 'recruiter' | 'full';`**
 
 LA FRONTIÈRE D'AUTORISATION (P1) — service de domaine PUR.
 
@@ -1773,3 +1773,21 @@ tout ce qui n'est ni l'un ni l'autre retombait du côté ouvert. En production, 
 d'arrêt EXPLICITE ouvre désormais ; toute autre valeur ferme, avec une ligne `error`.
 ⚠️ Le garde-fou « aucun manager désigné ⇒ ne pas appliquer » reste au-dessus de cette règle :
 appliquer sans manager rétrograderait l'organisation entière.
+
+## `shared/roles/role-flags.ts`
+
+**Avant `export const RECRUITER_ROLE = 'recruiter';`**
+
+Le droit « recruteur » (2026-12-19) est un rôle de `slack_directory.role`, comme `manager`,
+mais il n'ouvre QUE les entretiens : préparer, déplacer, annuler, et lire les avis. Il ne
+donne ni les dossiers RH ni les messages privés d'autrui, ce que fait `manager`. Un manager qui
+porterait aussi le rôle reste `full`. Une synchronisation Slack ne le pose ni ne le retire
+(`upsertFacts` ne nomme jamais `role`). Désigner : `npm run role:set -- --email <x> --role recruiter --apply`.
+
+## `shared/interview/can-manage-interviews.ts`
+
+**Avant `export function canManageInterviews(requestContext: unknown): boolean {`**
+
+Remplace `canPerformSideEffects` sur les trois outils d'entretien. Hors Slack, aucun demandeur
+n'est identifié et l'appel passe, comme pour les autres règles ; un niveau absent dans une
+conversation Slack ne passe pas.

@@ -17,7 +17,7 @@ export function buildInterviewConfirmText(input: {
   return [
     `Voici l’email que je peux envoyer à *${destinataire}*, pour le *${input.humanReadableDate}*.`,
     '',
-    `*Objet* — ${input.subject}`,
+    `*Objet* : ${input.subject}`,
     '',
     input.body,
     '',

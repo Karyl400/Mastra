@@ -32,9 +32,9 @@ export const SLACK_EVENT_TS_KEY = 'slackEventTs';
 export const SLACK_ACCESS_LEVEL_KEY = 'slackAccessLevel';
 export const SLACK_EMPLOYEE_ID_KEY = 'slackEmployeeId';
 
-export type SlackAccessLevel = 'denied' | 'readonly' | 'full';
+export type SlackAccessLevel = 'denied' | 'readonly' | 'recruiter' | 'full';
 
-const ACCESS_LEVELS: ReadonlySet<string> = new Set(['denied', 'readonly', 'full']);
+const ACCESS_LEVELS: ReadonlySet<string> = new Set(['denied', 'readonly', 'recruiter', 'full']);
 
 export interface SlackToolContext {
   channel: string;

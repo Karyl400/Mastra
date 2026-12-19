@@ -8314,3 +8314,27 @@ devenir un oracle d'existence.
 Miroir pour le budget du modèle : une réponse à une relance d'avis ne coûte aucun appel de
 modèle, donc elle ne doit pas être refusée parce que le quota du jour est atteint. Il dépend d'un
 ÉTAT (une relance en attente), comme `settlesWithoutModel` pour le « oui » d'un email.
+
+## `features/notification/infrastructure/providers/outbound/no-em-dash.ts`
+
+**Avant `export function noEmDash(text: string): string {`**
+
+Aucun texte sortant ne porte de tiret cadratin (demande du 2026-12-19). La garantie est posée
+au dernier point par lequel tout passe, pas dans une consigne : une consigne est PROBABLE, ce
+dépôt l'a mesuré en échec plusieurs fois, et le bloc STYLE n'a plus de marge de tokens. Le
+tiret est remplacé par une virgule, avec l'espace qui l'entoure.
+
+## `features/notification/infrastructure/providers/outbound/clean-web-client.ts`
+
+**Avant `export class CleanWebClient extends WebClient {`**
+
+Tous les appels Slack passent par `apiCall`, donc un seul point couvre les réponses du modèle,
+les gabarits et les messages en dur, blocs imbriqués compris. Seuls les objets simples et les
+tableaux sont parcourus : un fichier envoyé n'est jamais touché.
+
+## `features/notification/infrastructure/providers/outbound/clean-email-provider.ts`
+
+**Avant `export class CleanEmailProvider implements EmailProvider {`**
+
+Même garantie pour les emails : sujet, corps HTML et corps texte, quel que soit le fournisseur
+(SMTP ou Brevo), puisque le décorateur est posé par la fabrique.

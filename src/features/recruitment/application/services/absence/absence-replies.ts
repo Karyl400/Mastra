@@ -21,7 +21,7 @@ export function absenceConfirmText(
   return [
     `Je peux écrire à *${whom(pending)}* pour lui proposer de reprendre contact :`,
     '',
-    `*Objet* — ${email.subject}`,
+    `*Objet* : ${email.subject}`,
     '',
     email.body,
     '',

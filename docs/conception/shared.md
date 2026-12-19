@@ -5110,7 +5110,7 @@ de ces chemins, exactement comme `readSlackContext`.
 
 ### `src/shared/slack-request-context.ts`
 
-**Avant `export type SlackAccessLevel = 'denied' | 'readonly' | 'full';`**
+**Avant `export type SlackAccessLevel = 'denied' | 'readonly' | 'recruiter' | 'full';`**
 
 Ce que le demandeur a le droit de déclencher — décidé en CODE par
 `features/directory/domain/services/access-policy.ts`, jamais par un modèle.

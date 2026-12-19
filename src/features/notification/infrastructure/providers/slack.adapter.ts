@@ -1,4 +1,4 @@
-import { WebClient } from '@slack/web-api';
+import { CleanWebClient, type WebClient } from './outbound/clean-web-client';
 import type {
   ChatPostMessageArguments,
   FilesUploadV2Arguments,
@@ -49,7 +49,7 @@ export class SlackAdapter implements ChatProvider, FileUploadProvider {
   private slack: WebClient;
 
   constructor(botToken: string, client?: WebClient) {
-    this.slack = client ?? new WebClient(botToken);
+    this.slack = client ?? new CleanWebClient(botToken);
   }
 
   async sendMessage(

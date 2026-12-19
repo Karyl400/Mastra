@@ -36,7 +36,7 @@ export function cancellationConfirmText(input: {
   return [
     `Voici l’email d’annulation que je peux envoyer à *${destinataire}*, pour l’entretien du *${input.whenLabel}*.`,
     '',
-    `*Objet* — ${input.subject}`,
+    `*Objet* : ${input.subject}`,
     '',
     input.body,
     '',

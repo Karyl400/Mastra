@@ -1,7 +1,13 @@
-export type AccessLevel = 'denied' | 'readonly' | 'full';
+export type AccessLevel = 'denied' | 'readonly' | 'recruiter' | 'full';
 
 export type AccessReason =
-  'manager' | 'not_a_manager' | 'guest' | 'unknown_actor' | 'bot_actor' | 'deactivated_account';
+  | 'manager'
+  | 'recruiter'
+  | 'not_a_manager'
+  | 'guest'
+  | 'unknown_actor'
+  | 'bot_actor'
+  | 'deactivated_account';
 
 export interface AccessDecision {
   readonly level: AccessLevel;
@@ -16,6 +22,7 @@ export interface AccessSubject {
   readonly isUltraRestricted: boolean;
   readonly isDeleted: boolean;
   readonly isManager: boolean;
+  readonly isRecruiter?: boolean;
 }
 
 export function resolveAccess(subject: AccessSubject | null): AccessDecision {
@@ -34,7 +41,14 @@ export function resolveAccess(subject: AccessSubject | null): AccessDecision {
     return { level: 'readonly', reason: 'guest' };
   }
 
-  return subject.isManager
-    ? { level: 'full', reason: 'manager' }
+  return privilegedDecision(subject);
+}
+
+function privilegedDecision(subject: AccessSubject): AccessDecision {
+  if (subject.isManager) {
+    return { level: 'full', reason: 'manager' };
+  }
+  return subject.isRecruiter
+    ? { level: 'recruiter', reason: 'recruiter' }
     : { level: 'readonly', reason: 'not_a_manager' };
 }

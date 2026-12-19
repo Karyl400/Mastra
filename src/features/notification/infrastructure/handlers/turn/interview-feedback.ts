@@ -22,7 +22,9 @@ async function answerLookup(
   archive: NonNullable<ReturnType<typeof feedbackStoreOf>>,
   name: string,
 ): Promise<void> {
-  const seesEveryone = (await evaluateAccess(self, input.user)) === 'full';
+  const seesEveryone = ['full', 'recruiter'].includes(
+    (await evaluateAccess(self, input.user)) ?? '',
+  );
   const reply = await lookupInterviewFeedback(
     { archive },
     { name, userId: input.user, seesEveryone },

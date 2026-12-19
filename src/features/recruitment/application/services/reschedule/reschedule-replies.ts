@@ -45,7 +45,7 @@ export function rescheduleConfirmText(input: {
   return [
     `Voici l’email de déplacement que je peux envoyer à *${whom(pending)}* : du *${previousLabel}* au *${nextLabel}*.`,
     '',
-    `*Objet* — ${subject}`,
+    `*Objet* : ${subject}`,
     '',
     body,
     '',

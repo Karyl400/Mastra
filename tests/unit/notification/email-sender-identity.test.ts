@@ -51,11 +51,12 @@ describe("identité de l'expéditeur des emails", () => {
 
     const sendMail = vi.fn().mockResolvedValue({});
     const provider = createEmailProvider();
-    expect(provider).toBeInstanceOf(SmtpAdapter);
+    const adapter = (provider as unknown as { inner: unknown }).inner;
+    expect(adapter).toBeInstanceOf(SmtpAdapter);
 
     // On rebranche le transport sur une doublure : la factory construit un vrai
     // transport nodemailer, et le seul point d'observation du nom est `sendMail`.
-    (provider as unknown as { transporter: { sendMail: typeof sendMail } }).transporter = {
+    (adapter as unknown as { transporter: { sendMail: typeof sendMail } }).transporter = {
       sendMail,
     };
 
@@ -74,7 +75,7 @@ describe("identité de l'expéditeur des emails", () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const provider = createEmailProvider();
-    expect(provider).toBeInstanceOf(BrevoAdapter);
+    expect((provider as unknown as { inner: unknown }).inner).toBeInstanceOf(BrevoAdapter);
 
     await provider.sendEmail('dest@example.com', 'Sujet', htmlEmailBody('<p>Corps</p>'));
 

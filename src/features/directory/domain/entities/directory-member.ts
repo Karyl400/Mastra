@@ -20,6 +20,7 @@ export interface DirectoryMember {
   readonly employeeId: string | null;
 
   readonly isManager: boolean;
+  readonly isRecruiter?: boolean;
 
   readonly firstSeenAt: Date;
   readonly syncedAt: Date;

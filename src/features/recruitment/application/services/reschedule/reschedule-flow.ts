@@ -1,6 +1,6 @@
 import { buildRunKey, type makeRunGuard } from '../../../../../shared/idempotency/guard';
+import { canManageInterviews } from '../../../../../shared/interview/can-manage-interviews';
 import {
-  canPerformSideEffects,
   readSlackContext,
   writeAuthorizationNotice,
 } from '../../../../../shared/slack-request-context';
@@ -21,7 +21,7 @@ export interface RescheduleFlowDeps extends Omit<PrepareRescheduleDeps, 'now'> {
 }
 
 type RunGuard = ReturnType<typeof makeRunGuard>;
-type RequestCtx = Parameters<typeof canPerformSideEffects>[0];
+type RequestCtx = Parameters<typeof canManageInterviews>[0];
 
 const AWAITING_HINT =
   "L'email de déplacement complet et la question sont DÉJÀ sous les yeux de la personne. Réponds EXACTEMENT : « Dis-moi « oui » ou « non ». » Rien d'autre — ne répète pas l'email, et ne dis jamais qu'il est envoyé.";
@@ -32,7 +32,7 @@ const refused = (reason: keyof typeof REFUSALS) =>
   ({ status: 'refused', reason, hint: REFUSALS[reason] }) as const;
 
 async function guard(ctx: RequestCtx, runGuard: RunGuard) {
-  if (!canPerformSideEffects(ctx)) {
+  if (!canManageInterviews(ctx)) {
     writeAuthorizationNotice(ctx, `Seul ${ESCALATION_CONTACT} peut déplacer un entretien.`);
     return { refusal: refused('forbidden') };
   }

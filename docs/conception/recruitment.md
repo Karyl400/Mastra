@@ -214,7 +214,7 @@ propriété est la même, et elle est même plus forte : `readsAsYes` est strict
 construction et refuse toute nuance, là où un bouton ne distingue pas un clic délibéré d'un
 clic par réflexe.
 
-**Avant `if (!canPerformSideEffects(requestContext)) {`**
+**Avant `if (!canManageInterviews(requestContext)) {`**
 
 ── 1. Le DROIT, avant toute lecture et avant tout rendu ────────────────
 

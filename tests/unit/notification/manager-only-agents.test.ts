@@ -36,11 +36,11 @@ describe('agent réservé au manager — refus écrit en CODE, à zéro token', 
       'src/features/recruitment/application/tools/schedule-candidate-interview.ts',
       'utf8',
     );
-    expect(source).toMatch(/if \(!canPerformSideEffects\(requestContext\)\)/);
+    expect(source).toMatch(/if \(!canManageInterviews\(requestContext\)\)/);
     const cancelFlow = readFileSync(
       'src/features/recruitment/application/services/cancel-interview-flow.ts',
       'utf8',
     );
-    expect(cancelFlow).toMatch(/if \(!canPerformSideEffects\(ctx\)\)/);
+    expect(cancelFlow).toMatch(/if \(!canManageInterviews\(ctx\)\)/);
   });
 });

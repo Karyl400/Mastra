@@ -4,7 +4,7 @@ import { slackDirectory, type SlackDirectoryRow } from '../../../../infrastructu
 import type { DirectoryMember, DirectoryMemberFacts } from '../../domain/entities/directory-member';
 import type { DirectoryRepository } from '../../domain/ports/directory.repository';
 import { matchesName } from '../../../../shared/name-matching';
-import { EmployeeRole, isManagerRole } from '../../../../shared/types';
+import { EmployeeRole, roleFlagsOf } from '../../../../shared/roles/role-flags';
 import { affectedRowsOrThrow } from '../../../../shared/rows-affected';
 
 export class DrizzleDirectoryRepository implements DirectoryRepository {
@@ -189,7 +189,7 @@ function toDomain(row: SlackDirectoryRow): DirectoryMember {
     isDeleted: row.isDeleted,
     dmChannelId: row.dmChannelId ?? null,
     employeeId: row.employeeId ?? null,
-    isManager: isManagerRole(row.role),
+    ...roleFlagsOf(row.role),
     firstSeenAt: row.firstSeenAt,
     syncedAt: row.syncedAt,
   };

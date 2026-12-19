@@ -54,7 +54,7 @@ if (!url) {
 // ⚠️ Liste FERMÉE. Une valeur inconnue n'accorderait rien (`isManagerRole` est tolérant dans le
 // sens sûr), mais elle laisserait une colonne d'autorisation dans un état que personne ne
 // relit. On refuse à l'ÉCRITURE plutôt que de compter sur la tolérance à la LECTURE.
-const VALID: readonly string[] = [EmployeeRole.Employee, EmployeeRole.Manager];
+const VALID: readonly string[] = [EmployeeRole.Employee, EmployeeRole.Manager, 'recruiter'];
 if (!VALID.includes(requested)) {
   console.error(`Rôle inconnu : « ${requested} ». Valeurs acceptées : ${VALID.join(', ')}.`);
   process.exit(1);

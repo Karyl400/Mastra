@@ -1,7 +1,7 @@
 import { logger } from '../../../../shared/logger';
+import { canManageInterviews } from '../../../../shared/interview/can-manage-interviews';
 import { buildRunKey, type makeRunGuard } from '../../../../shared/idempotency/guard';
 import {
-  canPerformSideEffects,
   readSlackContext,
   writeAuthorizationNotice,
 } from '../../../../shared/slack-request-context';
@@ -20,7 +20,7 @@ export interface CancellationFlowDeps extends Omit<PrepareCancellationDeps, 'now
 }
 
 type RunGuard = ReturnType<typeof makeRunGuard>;
-type RequestCtx = Parameters<typeof canPerformSideEffects>[0];
+type RequestCtx = Parameters<typeof canManageInterviews>[0];
 
 const REFUSALS = {
   forbidden: `Seul ${ESCALATION_CONTACT} peut annuler un entretien. Dis-le simplement, sans t'excuser, et ne propose aucun autre moyen de le faire.`,
@@ -50,7 +50,7 @@ async function requesterEmail(deps: CancellationFlowDeps, slackUserId: string) {
 }
 
 async function guardCancellation(ctx: RequestCtx, runGuard: RunGuard) {
-  if (!canPerformSideEffects(ctx)) {
+  if (!canManageInterviews(ctx)) {
     writeAuthorizationNotice(ctx, `Seul ${ESCALATION_CONTACT} peut annuler un entretien.`);
     return { refusal: refused('forbidden') };
   }
