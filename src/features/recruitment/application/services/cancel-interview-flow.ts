@@ -6,6 +6,7 @@ import {
   writeAuthorizationNotice,
 } from '../../../../shared/slack-request-context';
 import { ESCALATION_CONTACT } from '../../../../shared/escalation';
+import { confirmationAwaited } from './confirmation/confirmation-awaited';
 import {
   prepareInterviewCancellation,
   type PrepareCancellationDeps,
@@ -90,5 +91,5 @@ export async function runCancellation(
   if (guarded.runKey) {
     await runGuard.remember(guarded.runKey, true);
   }
-  return { status: 'awaiting_confirmation', whenLabel: prepared.whenLabel, hint: AWAITING_HINT };
+  return confirmationAwaited(ctx, { whenLabel: prepared.whenLabel, hint: AWAITING_HINT });
 }

@@ -5,6 +5,7 @@ import {
   writeAuthorizationNotice,
 } from '../../../../../shared/slack-request-context';
 import { ESCALATION_CONTACT } from '../../../../../shared/escalation';
+import { confirmationAwaited } from '../confirmation/confirmation-awaited';
 import { requesterEmail } from './reschedule-requester';
 import { RESCHEDULE_REFUSALS as REFUSALS } from './reschedule-refusals';
 import {
@@ -74,5 +75,5 @@ export async function runReschedule(
   if (runKey) {
     await runGuard.remember(runKey, true);
   }
-  return { status: 'awaiting_confirmation', whenLabel: prepared.whenLabel, hint: AWAITING_HINT };
+  return confirmationAwaited(ctx, { whenLabel: prepared.whenLabel, hint: AWAITING_HINT });
 }

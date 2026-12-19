@@ -34,10 +34,11 @@ import { threadKey } from '../../../../shared/observability/thread-key';
 import { countUngroundedEntities } from '../../../../shared/observability/ungrounded-entities';
 import { requalifyClaims } from './claim-requalification';
 import { composeAnswer } from './response-notices';
+import { finalAnswer } from './turn/confirmation-line';
 import { measureTurn } from './agent-turn-timings';
 import { reportAgentTurn } from './agent-turn-epilogue';
 import { managerOnlyRefusal } from '../../domain/services/manager-only-agents';
-import { answerEvidence, checkAnswerFacts, type EvidenceSources } from './answer-fact-check';
+import type { EvidenceSources } from './answer-fact-check';
 
 function tryGetAgent(self: SlackHandlerInternals, agentId: string) {
   try {
@@ -159,7 +160,7 @@ async function publishAnswer(
   },
 ): Promise<StepOutcome> {
   const { text, channel, conversationId, progress, pendingEmailReminder, onboardingReminder } = ctx;
-  const { agentId, response, requestContext, remember, evidence } = run;
+  const { agentId, response, requestContext, remember } = run;
   const durationMs = Date.now() - state.startedAt;
 
   state.phase = 'sanitize';
@@ -168,8 +169,7 @@ async function publishAnswer(
 
   logSanitizerVerdicts(safeOutput, { agentId, channel });
 
-  const proof = answerEvidence(response.traceEvidence, evidence);
-  const answer = checkAnswerFacts(safeOutput.text, proof, { agentId, channel });
+  const answer = finalAnswer(run, safeOutput.text, { agentId, channel });
 
   logResponseShape(shape, {
     agentId,

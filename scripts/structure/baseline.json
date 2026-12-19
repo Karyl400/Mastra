@@ -583,7 +583,7 @@
       "lines": 305,
       "functions": 6,
       "longFunctions": 5,
-      "longest": 81
+      "longest": 80
     },
     "src/features/notification/infrastructure/handlers/agent-run-audit.ts": {
       "lines": 101,
@@ -854,9 +854,9 @@
       "longest": 42
     },
     "src/features/recruitment/application/tools/schedule-candidate-interview.ts": {
-      "lines": 196,
+      "lines": 195,
       "longFunctions": 3,
-      "longest": 82
+      "longest": 80
     },
     "src/features/recruitment/domain/services/interview-email.ts": {
       "longFunctions": 1,

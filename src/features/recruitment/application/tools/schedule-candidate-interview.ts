@@ -15,6 +15,7 @@ import { buildInterviewEmail, checkInterviewLocation } from '../../domain/servic
 import type { InterviewConfirmationPresenter } from '../../domain/ports/interview-confirmation.presenter';
 import type { PendingInterviewEmailRepository } from '../../domain/ports/pending-email.repository';
 import { deriveConversationId } from '../../../conversation/domain/value-objects/conversation-id';
+import { confirmationAwaited } from '../services/confirmation/confirmation-awaited';
 
 export interface ScheduleCandidateInterviewDeps {
   readonly chat: {
@@ -169,12 +170,10 @@ export function makeScheduleCandidateInterview(deps: ScheduleCandidateInterviewD
         await runGuard.remember(runKey, true);
       }
 
-      return {
-        status: 'awaiting_confirmation',
+      return confirmationAwaited(requestContext, {
         recipient: data.candidateEmail,
         whenLabel: parsed.schedule.humanReadable,
-        hint: "L'email complet et la question sont DÉJÀ sous les yeux de la personne. Réponds EXACTEMENT : « Dis-moi « oui » ou « non ». » Rien d'autre — ne répète pas l'email, ne le résume pas, et ne dis jamais qu'il est envoyé.",
-      };
+      });
     },
   });
 }

@@ -271,7 +271,16 @@ pas condamner une seconde tentative légitime du modèle. Même ordre que
 Le champ `whenLabel` lui donne de quoi NOMMER la date sans la recalculer — recalculer
 
 est précisément ce qui réintroduirait une erreur de transcription dans la réponse.
-**Avant `hint: "L'email complet et la question sont DÉJÀ sous les yeux de la personne. Réponds EXACTEMENT`**
+**Avant `async function resolveRequesterEmail(`**
+
+⚠️ Ne LÈVE jamais, et l'absence d'adresse n'est PAS un échec : le gabarit omet alors la
+phrase de confirmation. Faire échouer la préparation parce que le demandeur n'a pas de ligne
+d'annuaire punirait le candidat pour un trou de l'annuaire — et 22 lignes sur 40 sont
+incomplètes en production.
+
+## `features/recruitment/application/services/confirmation/confirmation-awaited.ts`
+
+**Avant `export const AWAITING_INVITE_HINT =`**
 
 ⚠️ Le hint PRESCRIT la phrase, il ne décrit plus la situation — correctif du
 
@@ -288,12 +297,21 @@ NÉGATIVE (« n'ajoute rien ») n'a rien à quoi s'accrocher — `progress.resol
 toujours quelque chose, donc le modèle doit bien écrire une phrase. On lui donne
 
 laquelle.
-**Avant `async function resolveRequesterEmail(`**
 
-⚠️ Ne LÈVE jamais, et l'absence d'adresse n'est PAS un échec : le gabarit omet alors la
-phrase de confirmation. Faire échouer la préparation parce que le demandeur n'a pas de ligne
-d'annuaire punirait le candidat pour un trou de l'annuaire — et 22 lignes sur 40 sont
-incomplètes en production.
+⚠️ **Depuis le 2026-12-19 la phrase n'est plus laissée au modèle.** Journaux de production : le
+modèle demandait le nom (facultatif), puis répondait « Tu confirmes l'envoi ? » sans avoir appelé
+l'outil, donc sans rien préparer. Une consigne est probable, jamais garantie. Quand un outil a
+posé la question, le gestionnaire remplace la réponse par `CONFIRMATION_POSTED_LINE`
+(`finalAnswer`), et c'est cette phrase fixe qui entre en mémoire. Ce hint reste utile : il couvre
+le cas où le signal n'est pas lu.
+
+**Avant `export function confirmationAwaited<T extends object>(requestContext: unknown, result: T) {`**
+
+⚠️ Point UNIQUE par lequel les trois outils (inviter, annuler, déplacer) rendent
+`awaiting_confirmation`. Il pose aussi le signal que lit le gestionnaire : ne jamais rendre ce
+statut autrement, sinon la réponse improvisée du modèle repasse devant la question. Le message
+provisoire « Je regarde ça » est REMPLACÉ par la réponse finale alors que l'email est posté
+pendant le travail : la phrase fixe renvoie donc vers le message « juste en dessous ».
 
 ## `features/recruitment/domain/ports/interview-confirmation.presenter.ts`
 
