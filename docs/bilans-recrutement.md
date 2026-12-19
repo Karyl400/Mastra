@@ -71,3 +71,4 @@ Lots suivants, dans l'ordre : C (créneaux réservables par lien, avec une page 
 - DDL appliquée en production le 2026-12-20, relue par PRAGMA, avant le déploiement.
 - À confirmer par toi : le domaine du lien (`PUBLIC_BASE_URL`, défaut `https://marcel.zero.labs.kisso.app`).
 - Suite : l'agent d'écoute (transcription fournie par le recruteur, bilan du candidat). Un plan d'abord, avec consentement du candidat et durée de conservation.
+- Vérifié en production (commit `72ead53`) : la page répond 200, un faux jeton donne 404 sur la lecture des créneaux, la demande Slack « propose deux créneaux » poste bien le lien et les deux créneaux, la lecture des créneaux avec ce lien rend 200, et un corps invalide donne 400 sans consommer le lien. Non testé : une vraie réservation (elle écrit à l'adresse saisie).
