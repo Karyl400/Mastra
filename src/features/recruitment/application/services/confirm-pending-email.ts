@@ -1,11 +1,11 @@
 import { textEmailBody, type EmailBody } from '../../../notification/domain/services/email-body';
 import { logger } from '../../../../shared/logger';
 import {
-  ATTACHMENT_FAILED_REPLY,
   attachInterviewDocument,
   type AttachmentLoader,
 } from './attachment/attach-interview-document';
 import type { InterviewAttachment } from './attachment/interview-attachment';
+import type { InterviewCalendar } from './calendar/google-calendar';
 import { logInterviewSent, renderPendingEmail } from './pending-email/render-pending-email';
 import { parseInterviewSchedule } from '../../domain/value-objects/interview-schedule';
 import {
@@ -26,6 +26,7 @@ export interface ConfirmPendingEmailDeps {
     attachments?: InterviewAttachment[],
   ) => Promise<unknown>;
   readonly attachment?: AttachmentLoader;
+  readonly calendar?: InterviewCalendar;
   readonly now?: () => Date;
 }
 
@@ -84,7 +85,6 @@ export async function confirmPendingEmail(
   }
 
   const now = (deps.now ?? (() => new Date()))();
-
   const parsed = parseInterviewSchedule(pending.startsAt, now);
   if (!parsed.ok) {
     logger.warn('Envoi d’entretien refusé — date invalide au moment du oui', {
@@ -96,7 +96,7 @@ export async function confirmPendingEmail(
 
   const attached = await attachInterviewDocument(deps.attachment);
   if (!attached.ok) {
-    return { kind: 'failed', reply: ATTACHMENT_FAILED_REPLY };
+    return { kind: 'failed', reply: attached.reply };
   }
 
   const taken = await deps.pending.clear(pending.conversationId);
@@ -105,7 +105,7 @@ export async function confirmPendingEmail(
     return { kind: 'already_settled', reply: ALREADY_SETTLED_REPLY };
   }
 
-  const email = renderPendingEmail(pending, parsed.schedule);
+  const email = await renderPendingEmail(pending, parsed.schedule, deps.calendar);
 
   try {
     await deps.sendEmail(pending.to, email.subject, textEmailBody(email.body), attached.files);
@@ -116,6 +116,5 @@ export async function confirmPendingEmail(
   }
 
   logInterviewSent(pending, parsed.schedule);
-
   return { kind: 'sent', reply: sentReply(pending, parsed.schedule.humanReadable) };
 }

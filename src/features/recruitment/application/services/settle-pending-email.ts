@@ -8,6 +8,7 @@ import {
   confirmInterviewCancellation,
   type ConfirmCancellationDeps,
 } from './confirm-interview-cancellation';
+import { googleCalendarFromEnv } from './calendar/google-calendar';
 import { loadInterviewAttachment } from './attachment/interview-attachment';
 import { confirmPendingEmail, type ConfirmOutcome } from './confirm-pending-email';
 
@@ -50,7 +51,7 @@ export async function settlePendingEmail(
     return confirmInterviewCancellation(deps, pending, clickerUserId);
   }
   const outcome = await confirmPendingEmail(
-    { attachment: loadInterviewAttachment, ...deps },
+    { attachment: loadInterviewAttachment, calendar: googleCalendarFromEnv(), ...deps },
     pending,
     clickerUserId,
   );
