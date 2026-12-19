@@ -21,10 +21,8 @@ import { buildAttachmentTools } from './attachment-tools';
 import { runBootChecks } from './boot-checks';
 
 import { slackEventsRoute, slackEventsWorkRoute } from '../api/slack-events.route';
-import { dashboardRoutes } from '../api/recruitment-dashboard/dashboard-routes';
-import { observabilityPageRoute, observabilitySignalsRoute } from '../api/observability.route';
+import { publicRoutes } from '../api/public/public-routes';
 import { remindersDispatchRoute } from '../api/reminders-dispatch.route';
-import { onboardingVideoRoute } from '../features/onboarding/infrastructure/handlers/onboarding-video.route';
 import {
   slackInteractionsRoute,
   slackInteractionsWorkRoute,
@@ -67,6 +65,7 @@ const {
   scheduleCandidateInterview,
   cancelCandidateInterview,
   rescheduleCandidateInterview,
+  offerInterviewSlots,
   inviteToChannel,
 } = buildAgentTools(deps);
 
@@ -101,6 +100,7 @@ const recruitmentAgent = makeRecruitmentAgent({
   scheduleCandidateInterview,
   cancelCandidateInterview,
   rescheduleCandidateInterview,
+  offerInterviewSlots,
 });
 const { readAttachment } = buildAttachmentTools();
 const documentReaderAgent = makeDocumentReaderAgent({ readAttachment });
@@ -137,10 +137,7 @@ export const mastra = new Mastra({
       remindersDispatchRoute,
       slackInteractionsRoute,
       slackInteractionsWorkRoute,
-      ...dashboardRoutes,
-      observabilityPageRoute,
-      observabilitySignalsRoute,
-      onboardingVideoRoute,
+      ...publicRoutes,
     ],
     middleware: [
       { path: '*', handler: createSecurityHeadersMiddleware() },

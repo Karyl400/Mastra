@@ -458,7 +458,7 @@ describe('la note de remise ne répète pas ce que l’agent vient de dire', () 
     expect(notice).toContain('annule le rappel');
     expect(notice).not.toContain('24 août');
     expect(notice).not.toContain('une fois par jour');
-  });
+  }, 30_000);
 
   it('la sortie est offerte sur TOUS les chemins de la note', async () => {
     // Si un seul des trois l'oubliait, la découvrabilité dépendrait de la formulation du

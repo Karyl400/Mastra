@@ -82,6 +82,7 @@ describe('AGENT_TOOLS — cohérence avec le routage par capacité', () => {
       'scheduleCandidateInterview',
       'cancelCandidateInterview',
       'rescheduleCandidateInterview',
+      'offerInterviewSlots',
     ]);
   });
 

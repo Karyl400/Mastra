@@ -1216,3 +1216,93 @@ annoncé partirait chez le candidat.
 
 Sort la construction de la préparation de l'outil, déjà au-dessus des limites de structure. Elle garde
 l'identifiant et le nom du fichier joint, jamais son contenu.
+
+## `features/recruitment/domain/booking/interview-offer.repository.ts`
+
+**Avant `export const BOOKING_LINK_VALIDITY_MS`**
+
+Un lien de réservation vaut 7 jours, un seul candidat, un seul usage (décision du propriétaire du
+2026-12-20). Une offre porte N créneaux et N liens à usage unique : `MAX_OFFER_SLOTS` et
+`MAX_OFFER_LINKS` bornent ce que le modèle peut demander. Seule l'empreinte SHA-256 d'un lien est
+stockée, jamais le lien : une fuite de la base ne donne accès à aucune réservation.
+
+## `features/recruitment/infrastructure/repositories/booking/offer-claims.ts`
+
+**Avant `export async function readOpenOffer(`**
+
+L'ordre de `book()` est tout : lecture de l'offre vivante, prise du lien (`UPDATE … WHERE used_at IS NULL`,
+compte de lignes), puis prise du créneau (`UPDATE … WHERE status = 'open'`, compte de lignes). Si le
+créneau est perdu, le lien est RENDU et le candidat reçoit les créneaux restants : il ne perd pas son
+lien parce qu'un autre a été plus rapide. Deux candidats sur un même créneau ne peuvent jamais réussir
+tous les deux : la prise est l'écriture. Vérifié contre une vraie base libsql.
+
+## `features/recruitment/infrastructure/repositories/booking/slot-claims.ts`
+
+**Avant `export async function claimSlot(`**
+
+Séparé d'`offer-claims.ts` pour tenir la limite de 5 fonctions par fichier. Le créneau ne se prend que
+s'il est encore `open` ET dans le futur : un créneau passé ne se réserve pas.
+
+## `features/recruitment/application/services/booking/plan-offer.ts`
+
+**Avant `export function planOffer(`**
+
+Pur : transcrit les créneaux dits par le demandeur (même analyseur que l'email d'entretien, mêmes bornes
+passé / un an), refuse un doublon, tire un jeton de 32 octets par candidat. Aucune E/S, donc testable
+sans base ni Slack.
+
+## `features/recruitment/application/services/booking/publish-offer.ts`
+
+**Avant `export async function publishOffer(`**
+
+Le lien est posté DIRECTEMENT au demandeur par l'outil (`chat.sendText`), jamais rendu au modèle : le
+modèle n'écrit aucun texte sortant et le filtre de sortie retire les URL hors liste blanche. Sur échec
+de Slack, l'offre n'est pas partagée et l'outil le dit (`post_failed`).
+
+## `features/recruitment/application/services/booking/book-interview-slot.ts`
+
+**Avant `export async function bookInterviewSlot(`**
+
+Réserve puis déclenche trois suites ISOLÉES (`after-booking.ts`) : trace `sent_interview` avec rappel
+demandé, message au demandeur, email de confirmation au candidat par le gabarit fixe. Chacune échoue
+sans emporter les autres ni annuler la réservation : un candidat réservé mais non confirmé par email se
+rattrape, un créneau double non.
+
+## `features/recruitment/application/tools/offer-interview-slots.ts`
+
+**Avant `export function makeOfferInterviewSlots(`**
+
+Réservé aux recruteurs et au manager. N'écrit à AUCUN candidat : il crée les liens et les affiche au
+demandeur, qui les transmet. Idempotent par message (`buildRunKey`), car un rejeu d'événement Slack ne
+doit pas créer un second jeu de liens. La logique vit dans `offer-slots/` (porte, refus, exécution)
+pour tenir les limites de structure.
+
+## `api/booking/booking.route.ts`
+
+**Avant `export const bookingPageRoute`**
+
+Trois routes publiques sans authentification : la coquille HTML (sans donnée), la lecture des créneaux et
+la réservation. Le lien est le secret. Un jeton faux, expiré ou déjà utilisé donne le MÊME 404 : la route
+ne sert pas d'oracle. Débit limité par adresse (dernier saut du proxy, haché), 30 lectures et 8
+réservations par minute, FAIL-CLOSED si le compteur est illisible. La page n'écrit les données reçues que
+par `textContent`.
+
+## `api/booking/booking-handlers.ts`
+
+**Avant `export async function slotsReply(`**
+
+Les réponses sont calculées sans `Context` Hono (il refuse les contextes de `registerApiRoute`) : les
+fonctions prennent des arguments simples et rendent `{status, body}`, la route fabrique la `Response`.
+
+## `api/public/public-routes.ts`
+
+**Avant `export const publicRoutes`**
+
+Regroupe les routes sans jeton d'API pour que `src/mastra/index.ts` ne grossisse pas (cliquet ADR-008).
+
+## `shared/booking/booking-link.ts`
+
+**Avant `export function bookingLink(`**
+
+Le domaine public vient de `PUBLIC_BASE_URL`, à défaut `https://marcel.zero.labs.kisso.app`. Ce défaut
+n'a pas été confirmé par le propriétaire : voir `TODO.md`.

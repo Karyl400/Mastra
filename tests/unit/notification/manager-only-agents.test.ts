@@ -30,6 +30,7 @@ describe('agent réservé au manager — refus écrit en CODE, à zéro token', 
         'scheduleCandidateInterview',
         'cancelCandidateInterview',
         'rescheduleCandidateInterview',
+        'offerInterviewSlots',
       ]);
     }
     const source = readFileSync(

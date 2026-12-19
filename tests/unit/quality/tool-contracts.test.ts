@@ -23,7 +23,7 @@ function toolFiles(): { path: string; source: string }[] {
     const dir = join(FEATURES, feature, 'application/tools');
     let entries: string[];
     try {
-      entries = readdirSync(dir);
+      entries = readdirSync(dir, { recursive: true }) as string[];
     } catch {
       continue;
     }
@@ -181,6 +181,7 @@ describe('effets à trois valeurs (A6)', () => {
   it('classe les écritures internes à part', () => {
     expect([...toolsWithEffect('write-internal')].sort()).toEqual([
       'cancelCandidateInterview',
+      'offerInterviewSlots',
       'rescheduleCandidateInterview',
       'scheduleCandidateInterview',
       'scheduleReminder',

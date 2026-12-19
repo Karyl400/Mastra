@@ -6,6 +6,7 @@ import { makeSendNotification as makeSendNotificationSpec } from '../../../src/f
 import { makeScheduleReminder as makeScheduleReminderSpec } from '../../../src/features/notification/application/tools/schedule-reminder';
 import { makeUpdateOnboardingStatus as makeUpdateOnboardingStatusSpec } from '../../../src/features/onboarding/application/tools/update-onboarding-status';
 import { makeInviteToChannel as makeInviteToChannelSpec } from '../../../src/features/notification/application/tools/invite-to-channel';
+import { makeOfferInterviewSlots } from '../../../src/features/recruitment/application/tools/offer-interview-slots';
 import { makeRescheduleCandidateInterview } from '../../../src/features/recruitment/application/tools/reschedule-candidate-interview';
 import { makeCancelCandidateInterview } from '../../../src/features/recruitment/application/tools/cancel-candidate-interview';
 import { makeScheduleCandidateInterview as makeScheduleCandidateInterviewSpec } from '../../../src/features/recruitment/application/tools/schedule-candidate-interview';
@@ -102,6 +103,10 @@ const BUILDERS: Record<string, (spy: () => never) => Built> = {
       } as never),
     ) as never,
     input: { candidateEmail: 'jean@exemple.com', startsAt: '2099-01-01T09:00' },
+  }),
+  offerInterviewSlots: (spy) => ({
+    tool: toMastraTool(makeOfferInterviewSlots({ chat: spy(), offers: spy() } as never)) as never,
+    input: { slots: ['2099-01-01T09:00'] },
   }),
   inviteToChannel: (spy) => ({
     tool: makeInviteToChannel(spy()) as never,

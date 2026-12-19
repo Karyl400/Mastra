@@ -69,6 +69,7 @@ describe('les CINQ outils agissants sont couverts par un garde de run', () => {
       'cancelCandidateInterview',
       'generateDocument',
       'inviteToChannel',
+      'offerInterviewSlots',
       'rescheduleCandidateInterview',
       'scheduleCandidateInterview',
       'scheduleReminder',

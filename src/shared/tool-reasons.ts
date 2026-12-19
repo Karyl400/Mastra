@@ -1,6 +1,7 @@
 export const TOOL_REASONS = [
   'already_prepared',
   'ambiguous',
+  'bad_slots',
   'bot_not_in_channel',
   'channel_archived',
   'channel_not_found',

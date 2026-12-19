@@ -63,3 +63,11 @@ Lots suivants, dans l'ordre : C (créneaux réservables par lien, avec une page 
 - `docs/plans/2026-12-19-reservation-creneaux.md` : réservation par lien (jeton haché à usage unique, prise atomique du créneau, aucune donnée de candidat sur la page, limite de débit, « oui » du recruteur avant l'envoi du lien). Trois décisions à prendre : domaine public du lien, règle un candidat par créneau, durée de validité.
 - `docs/plans/2026-12-19-connecteurs.md` : règle commune des connecteurs (port, adaptateur inactif sans identifiants, « oui » avant toute action, champs fermés, journal), Google Drive sous accord de Nazer avec un dossier racine unique, pas de connecteur générique, agent d'écoute à définir.
 - Pourquoi pas codés : le lot C ouvre la première page publique du produit et touche au circuit de confirmation et à trois tables nouvelles ; le lot D dépend d'identifiants et d'accords que seule la personne concernée peut donner.
+
+## Bilan 4 — 2026-12-20 : lot C, réservation de créneaux par lien
+
+- Fait : outil `offerInterviewSlots`, page publique `/reserver/<jeton>`, trois tables (`interview_offer`, `interview_slot`, `interview_offer_token`), un candidat par créneau, lien valable 7 jours et à usage unique.
+- Vérifié en local : typecheck 0 erreur, lint 0 warning, cliquet de structure 0 aggravé, 27 tests nouveaux dont la réservation concurrente contre une vraie base libsql (un seul des deux candidats réussit, le lien du perdant est rendu).
+- DDL appliquée en production le 2026-12-20, relue par PRAGMA, avant le déploiement.
+- À confirmer par toi : le domaine du lien (`PUBLIC_BASE_URL`, défaut `https://marcel.zero.labs.kisso.app`).
+- Suite : l'agent d'écoute (transcription fournie par le recruteur, bilan du candidat). Un plan d'abord, avec consentement du candidat et durée de conservation.

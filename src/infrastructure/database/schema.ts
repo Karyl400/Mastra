@@ -6,6 +6,7 @@ export * from './schema-onboarding';
 export * from './schema-audit';
 export * from './schema-conversation';
 export * from './schema-recruitment';
+export * from './booking/schema-booking';
 export * from './schema-slack';
 export * from './schema-rate-limit';
 export * from './schema-knowledge';

@@ -569,11 +569,34 @@ enregistrés ne sont pas effacés par cette phrase : ils expirent à six mois.
 
 ---
 
+### 30. Laisser le candidat choisir son créneau
+
+**Situation.** Tu ne veux pas fixer l'heure toi-même : tu proposes plusieurs créneaux et le candidat choisit.
+
+**Tu écris**
+> Propose les créneaux du 12 janvier à 10h et du 13 janvier à 14h pour un entretien, pour 2 candidats
+
+**En simple.** Marcel te poste 2 liens de réservation, un par candidat. Tu les envoies toi-même. Chaque lien
+sert une fois et vaut 7 jours. Le candidat tape son nom et son email, choisit un créneau, et reçoit un email
+de confirmation. Tu es prévenu dans Slack. Un créneau pris disparaît pour les autres.
+
+**En technique.** Outil `offerInterviewSlots` (recruteurs et manager). Les liens sont postés par l'outil,
+jamais rendus au modèle. Seule l'empreinte du jeton est stockée. La prise du lien puis du créneau sont deux
+`UPDATE` conditionnels (compte de lignes). Page publique `/reserver/<jeton>`, 404 identique pour un lien
+faux, expiré ou utilisé, limite par adresse. L'entretien réservé est enregistré dans `sent_interview` avec
+rappel demandé.
+
+**Résultat à attendre.** Deux liens dans Slack ; après réservation, un message de confirmation pour toi et un
+email pour le candidat ; un second candidat sur le même créneau voit les créneaux restants.
+
+---
+
 ## Où vérifier
 
 - Préparations en attente : table `pending_interview_email` (effacée au bout de 24 h).
 - Entretiens envoyés : table `sent_interview` (effacée 30 jours après l'entretien).
 - Avis : table `interview_feedback` (effacée six mois après).
+- Offres de créneaux : tables `interview_offer`, `interview_slot`, `interview_offer_token` (le lien expire à 7 jours ; le jeton n'est jamais stocké en clair).
 - Aucun de ces chemins ne renvoie l'adresse d'un candidat au modèle.
 - Sonde Slack de production : `npx tsx --env-file=.env scripts/probe-message.mts --url https://marcel.zero.labs.kisso.app --wait N "<texte>"`.
 - Un guide plus détaillé existe aussi : `docs/guides/scenarios-agent-recrutement.md`.
