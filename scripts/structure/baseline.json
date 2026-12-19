@@ -925,7 +925,7 @@
       "longest": 92
     },
     "src/mastra/index.ts": {
-      "lines": 184,
+      "lines": 183,
       "functions": 6
     },
     "src/mastra/runtime-dependencies.ts": {

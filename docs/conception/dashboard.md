@@ -169,3 +169,35 @@ de bord : c'est son principal résultat.
 ⚠️ **Quatre de ces dix lacunes ont la même cause** : la donnée existe à l'exécution et n'est écrite
 nulle part. C'est la dette n° 1 de `docs/tool-design-audit.md`, vue depuis l'autre bout — et le
 tableau de bord est ce qui la rend enfin visible plutôt qu'argumentée.
+
+---
+
+## `features/dashboard/domain/recruitment/recruitment-metric-specs.ts`
+
+**Avant `export const RECRUITMENT_METRIC_SPECS: readonly RecruitmentMetricSpec[] = [`**
+
+Le tableau de bord du recrutement (2026-12-19) reprend la règle de celui de l'onboarding : chaque
+mesure déclare sa source ou dit pourquoi elle n'en a pas. Il vit à part, sur `/dashboard/recruitment`,
+pour ne pas toucher le catalogue des six familles d'origine, dont un test exige la liste exacte.
+
+Les quatre mesures sans source sont celles que la réunion a demandées et que le produit ne sait pas
+faire : candidatures reçues (aucune boîte mail lue), confirmation de présence (la réponse va dans la
+boîte du recruteur), absences (aucun statut dédié dans `interview_feedback`), créneaux réservés
+(le candidat ne choisit pas). Les afficher à zéro serait le défaut que cette feature existe pour
+empêcher.
+
+## `features/dashboard/domain/recruitment/recruitment-readings.ts`
+
+**Avant `export function percent(part: number, whole: number): MetricReading {`**
+
+Un dénominateur vide rend « rien encore », jamais 0 %. Sans invitation envoyée, « 0 % de rappels »
+se lirait comme un défaut du produit alors qu'il n'y a rien à mesurer.
+
+## `api/recruitment-dashboard/recruitment-page.ts`
+
+**Avant `export const RECRUITMENT_PAGE_POLICY = inlinePagePolicy(RECRUITMENT_PAGE, {`**
+
+Même principe que la page d'origine : la coquille est servie sans jeton parce qu'elle ne porte aucun
+chiffre. Aucun nom ni adresse de candidat n'est affiché, seulement des nombres, et les postes
+(texte saisi par le recruteur) passent par l'échappement. `allowStyleAttributes` n'existe que pour
+la hauteur des barres du graphique.

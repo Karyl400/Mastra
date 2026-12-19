@@ -21,7 +21,7 @@ import { buildAttachmentTools } from './attachment-tools';
 import { runBootChecks } from './boot-checks';
 
 import { slackEventsRoute, slackEventsWorkRoute } from '../api/slack-events.route';
-import { dashboardMetricsRoute, dashboardPageRoute } from '../api/dashboard.route';
+import { dashboardRoutes } from '../api/recruitment-dashboard/dashboard-routes';
 import { observabilityPageRoute, observabilitySignalsRoute } from '../api/observability.route';
 import { remindersDispatchRoute } from '../api/reminders-dispatch.route';
 import { onboardingVideoRoute } from '../features/onboarding/infrastructure/handlers/onboarding-video.route';
@@ -137,8 +137,7 @@ export const mastra = new Mastra({
       remindersDispatchRoute,
       slackInteractionsRoute,
       slackInteractionsWorkRoute,
-      dashboardPageRoute,
-      dashboardMetricsRoute,
+      ...dashboardRoutes,
       observabilityPageRoute,
       observabilitySignalsRoute,
       onboardingVideoRoute,

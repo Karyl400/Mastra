@@ -40,3 +40,18 @@ Principe repris du tableau de bord existant (`docs/conception/dashboard.md`) : c
 5. **Vérification** : tableau de bord ouvert sur la production avec le vrai jeton, par l'utilisateur.
 
 Lots suivants, dans l'ordre : C (créneaux réservables par lien, avec une page publique : risque de sécurité à concevoir d'abord), D (connecteurs Google Drive, Agenda et autres, avec confirmation avant toute action ; agent d'écoute des entretiens à définir avec l'utilisateur).
+
+## Bilan 2 — 2026-12-19 : lot B, tableau de bord du recrutement
+
+**Livré**
+- Page `/dashboard/recruitment` et données `/dashboard/recruitment/metrics`, même jeton `DASHBOARD_TOKEN`, même règle fail-closed (503 sans jeton, 401 avec un faux). La page est une coquille sans donnée.
+- 12 mesures dérivées de `sent_interview`, `pending_interview_email` et `interview_feedback` : entretiens à venir, dans 7 jours, invitations envoyées (30 j), en attente d'un « oui », recruteurs actifs, part avec rappel demandé et rappels partis, part avec événement Agenda, avis recueillis et refusés, postes les plus recrutés, entretiens par jour sur 14 jours (graphique en barres).
+- 4 mesures déclarées sans source, avec la raison et ce qu'il faudrait : candidatures reçues, confirmations de présence des candidats, candidats absents, créneaux réservés.
+- Aucun nom ni adresse de candidat n'est envoyé au navigateur : seulement des nombres, et les postes échappés.
+- Une base vide ou une table illisible affiche « rien encore » ou « table illisible », jamais 0 %.
+
+**Vérification** : tests de la requête sur une vraie base libsql (comptes, table manquante, base vide, catalogue), 311+ fichiers de tests, typecheck, lint, structure.
+
+**Ouvert**
+- À ouvrir par toi avec le jeton : le rendu visuel réel n'a pas été regardé dans un navigateur.
+- Aucun lien depuis l'ancien tableau de bord vers celui-ci (l'ancienne page est déjà hors limites de structure, y ajouter une ligne aurait aggravé le cliquet).
