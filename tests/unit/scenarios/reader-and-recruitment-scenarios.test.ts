@@ -8,7 +8,7 @@ import { expiryOf } from '../../../src/features/attachment/domain/services/attac
 import { InMemoryAttachmentTextRepository } from '../../../src/features/attachment/infrastructure/repositories/in-memory-attachment-text.repository';
 import { makeScheduleCandidateInterview } from '../../../src/features/recruitment/application/tools/schedule-candidate-interview';
 import { InMemoryPendingInterviewEmailRepository } from '../../../src/features/recruitment/infrastructure/repositories/in-memory-pending-email.repository';
-import { slackInterviewConfirmationPresenter } from '../../../src/features/recruitment/infrastructure/handlers/interview-confirm';
+import { slackInterviewConfirmationPresenter } from '../../../src/features/recruitment/infrastructure/handlers/interview-confirm-text';
 import {
   SLACK_ACCESS_LEVEL_KEY,
   SLACK_CHANNEL_KEY,

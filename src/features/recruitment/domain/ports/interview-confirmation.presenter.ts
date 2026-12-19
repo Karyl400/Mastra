@@ -6,6 +6,7 @@ export interface InterviewConfirmationPayload {
   readonly location?: string;
   readonly replyTo?: string;
   readonly requesterUserId: string;
+  readonly reminder?: boolean;
 }
 
 export interface InterviewConfirmationPresenter {

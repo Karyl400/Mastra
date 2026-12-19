@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { slackInterviewConfirmationPresenter } from '../../../src/features/recruitment/infrastructure/handlers/interview-confirm';
+import { slackInterviewConfirmationPresenter } from '../../../src/features/recruitment/infrastructure/handlers/interview-confirm-text';
 import { makeScheduleCandidateInterview as makeScheduleCandidateInterviewSpec } from '../../../src/features/recruitment/application/tools/schedule-candidate-interview';
 import { makeRecruitmentAgent } from '../../../src/features/recruitment/application/agents/recruitment-agent';
 import { InMemoryPendingInterviewEmailRepository } from '../../../src/features/recruitment/infrastructure/repositories/in-memory-pending-email.repository';
@@ -52,6 +52,22 @@ const INPUT = {
   candidateName: 'Jean Dupont',
   startsAt: FUTURE,
 };
+
+describe('scheduleCandidateInterview — le rappel au candidat', () => {
+  it('annonce le rappel dans la question et l’active par défaut', async () => {
+    const { tool, sendText, pending } = toolWith();
+    await tool.execute!(INPUT as never, slackCtx() as never);
+    expect(String(sendText.mock.calls[0]?.[1])).toContain('court rappel');
+    expect((await pending.find('D0KARYL'))?.reminder).toBe(true);
+  });
+
+  it('ne parle d’aucun rappel et n’en prépare pas quand le demandeur n’en veut pas', async () => {
+    const { tool, sendText, pending } = toolWith();
+    await tool.execute!({ ...INPUT, reminder: false } as never, slackCtx() as never);
+    expect(String(sendText.mock.calls[0]?.[1])).not.toContain('rappel');
+    expect((await pending.find('D0KARYL'))?.reminder).toBe(false);
+  });
+});
 
 describe('scheduleCandidateInterview — il PRÉPARE, il n’envoie jamais', () => {
   it('pose la QUESTION de confirmation et NE prétend PAS avoir envoyé', async () => {

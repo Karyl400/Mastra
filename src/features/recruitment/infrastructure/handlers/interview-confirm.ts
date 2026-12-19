@@ -1,5 +1,3 @@
-import type { InterviewConfirmationPresenter } from '../../domain/ports/interview-confirmation.presenter';
-
 export const SEND_INTERVIEW_ACTION_ID = 'send_interview_email';
 export const CANCEL_INTERVIEW_ACTION_ID = 'cancel_interview_email';
 
@@ -130,27 +128,3 @@ export const INTERVIEW_NOT_YOURS_REPLY =
 
 export const INTERVIEW_SEND_FAILED_REPLY =
   "Je n'ai pas pu envoyer l'email — rien n'est parti. Réessaie, ou préviens l'équipe technique.";
-
-export const slackInterviewConfirmationPresenter: InterviewConfirmationPresenter = {
-  buildConfirmationText: (input) => buildInterviewConfirmText(input),
-};
-
-export function buildInterviewConfirmText(input: {
-  payload: { to: string; candidateName?: string };
-  humanReadableDate: string;
-  subject: string;
-  body: string;
-}): string {
-  const nom = input.payload.candidateName?.trim();
-  const destinataire = nom ? `${nom} (${input.payload.to})` : input.payload.to;
-
-  return [
-    `Voici l’email que je peux envoyer à *${destinataire}*, pour le *${input.humanReadableDate}*.`,
-    '',
-    `*Objet* — ${input.subject}`,
-    '',
-    input.body,
-    '',
-    `Veux-tu que je l’envoie à ${input.payload.to} ? *Cet envoi est définitif.* Réponds « oui » ou « non ».`,
-  ].join('\n');
-}

@@ -1,17 +1,18 @@
+import { sentInterviewKey } from './sent-interview-row';
 import type {
   SentInterview,
   SentInterviewRepository,
 } from '../../domain/ports/sent-interview.repository';
 
-function keyOf(to: string, startsAt: Date): string {
-  return `${to.trim().toLowerCase()}|${startsAt.getTime()}`;
-}
-
 export class InMemorySentInterviewRepository implements SentInterviewRepository {
   protected readonly rows = new Map<string, SentInterview>();
 
   async record(interview: SentInterview): Promise<void> {
-    this.rows.set(keyOf(interview.to, interview.startsAt), interview);
+    const previous = this.rows.get(sentInterviewKey(interview.to, interview.startsAt));
+    this.rows.set(sentInterviewKey(interview.to, interview.startsAt), {
+      ...interview,
+      remindedAt: previous?.remindedAt ?? interview.remindedAt,
+    });
   }
 
   async findUpcomingByEmail(to: string, now: Date): Promise<SentInterview | null> {
@@ -25,7 +26,7 @@ export class InMemorySentInterviewRepository implements SentInterviewRepository 
   }
 
   async forget(to: string, startsAt: Date): Promise<number> {
-    return this.rows.delete(keyOf(to, startsAt)) ? 1 : 0;
+    return this.rows.delete(sentInterviewKey(to, startsAt)) ? 1 : 0;
   }
 
   async pruneEndedBefore(cutoff: Date): Promise<number> {

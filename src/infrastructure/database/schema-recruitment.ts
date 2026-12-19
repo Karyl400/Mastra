@@ -10,6 +10,7 @@ export const pendingInterviewEmail = sqliteTable('pending_interview_email', {
   location: text('location'),
   replyTo: text('reply_to'),
   kind: text('kind'),
+  reminder: integer('reminder', { mode: 'boolean' }),
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
 });
 
@@ -25,6 +26,8 @@ export const sentInterview = sqliteTable(
     location: text('location'),
     sentAt: integer('sent_at', { mode: 'timestamp_ms' }).notNull(),
     requesterUserId: text('requester_user_id'),
+    reminderWanted: integer('reminder_wanted', { mode: 'boolean' }),
+    remindedAt: integer('reminded_at', { mode: 'timestamp_ms' }),
   },
   (table) => [primaryKey({ columns: [table.toEmail, table.startsAt] })],
 );

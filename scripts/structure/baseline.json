@@ -854,7 +854,7 @@
       "longest": 52
     },
     "src/features/recruitment/application/tools/schedule-candidate-interview.ts": {
-      "lines": 215,
+      "lines": 196,
       "longFunctions": 3,
       "longest": 82
     },
@@ -867,13 +867,10 @@
       "longest": 27
     },
     "src/features/recruitment/infrastructure/handlers/interview-confirm.ts": {
-      "lines": 156,
-      "functions": 8,
+      "lines": 130,
+      "functions": 6,
       "longFunctions": 1,
       "longest": 52
-    },
-    "src/features/recruitment/infrastructure/repositories/drizzle-pending-email.repository.ts": {
-      "functions": 6
     },
     "src/infrastructure/audit/audit-log.ts": {
       "longFunctions": 1,

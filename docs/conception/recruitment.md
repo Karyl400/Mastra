@@ -813,6 +813,8 @@ fil Slack et nulle part ailleurs — aucune ligne n'est écrite en base, par cho
 ⚠️ Ce refus existe parce que la carte est visible de tous ceux qui voient le fil. Un témoin
 ne doit pas pouvoir écrire à l'extérieur au nom de l'entreprise.
 
+## `features/recruitment/infrastructure/handlers/interview-confirm-text.ts`
+
 **Avant `export const slackInterviewConfirmationPresenter: InterviewConfirmationPresenter = {`**
 
 L'implémentation Slack du port de présentation.
@@ -1049,3 +1051,43 @@ base de connaissance (voir `archive-exclusion.ts`).
 zéro outil de lecture. Seuls l'auteur de l'avis et le niveau `full` (le manager) le lisent. Un
 tiers, un nom inconnu et un avis caché reçoivent le MÊME texte, pour que la commande ne devienne
 pas un moyen de savoir si quelqu'un a été jugé.
+
+## `features/recruitment/domain/services/reminder-email.ts`
+
+**Avant `export function buildReminderEmail(input: ReminderEmailInput): InterviewEmail {`**
+
+Le rappel au candidat (2026-12-19). Gabarit FIXE, comme l'invitation et l'annulation : le modèle
+n'écrit rien de ce qui part à l'extérieur.
+
+⚠️ Il dit « rappel » et n'emploie jamais le mot « annul » : un candidat qui lit « annulé »
+dans un message dont l'objet est un rappel croit à un entretien supprimé. Un test le verrouille.
+Il pointe vers l'adresse du DEMANDEUR (relue dans l'annuaire à l'envoi), jamais vers
+`NOTIFICATION_FROM`, et la phrase disparaît si l'adresse est introuvable.
+
+## `features/recruitment/domain/services/reminder-due.ts`
+
+**Avant `export function isReminderDue(interview: SentInterview, now: Date): boolean {`**
+
+Un rappel est dû le matin de la VEILLE (jour local), parce que le cron ne passe qu'une fois par
+jour : une heure précise est impossible, seul « le matin du jour dit » l'est.
+
+⚠️ Deux garde-fous, chacun né d'un cas réel. Une invitation faite l'après-midi pour le lendemain
+a manqué le passage du matin ; le rappel part donc LE JOUR MÊME, si l'entretien est dans 2 h ou
+plus (sinon il arriverait après coup). Et une invitation de moins de 12 h n'est pas rappelée : un
+rappel envoyé quelques heures après l'invitation n'apprend rien au candidat.
+Les jours se comparent en jours LOCAUX (`localDayKey`), jamais en UTC.
+
+## `features/recruitment/application/services/reminder/remind-candidates.ts`
+
+**Avant `export async function remindCandidates(deps: RemindCandidatesDeps): Promise<RemindCandidatesReport> {`**
+
+⚠️ LA PRISE EST L'ÉCRITURE ET ELLE REND UN COMPTE : `claimReminder` fait un
+`UPDATE … WHERE reminded_at IS NULL AND reminder_wanted`, deux passages du cron ne rappellent donc
+pas deux fois. La prise est RENDUE sur un échec d'envoi (réessai au passage suivant). Un entretien
+annulé a perdu sa ligne : la prise rend 0, rien ne part — c'est la raison pour laquelle annuler
+suffit à supprimer le rappel.
+Le « oui » du demandeur à l'invitation vaut pour le rappel ; la question de confirmation le dit
+(`reminderNotice`), et `reminder: false` (« sans rappel ») le désactive. Le lieu et la date sont
+RE-VALIDÉS à l'envoi, comme au « oui ».
+Les données du candidat ne sont PAS effacées après le rappel : la ligne sert encore à relancer
+le demandeur pour son avis le lendemain, puis la purge à 30 jours l'emporte.

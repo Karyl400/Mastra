@@ -8,6 +8,8 @@ export interface SentInterview {
   readonly location?: string | null;
   readonly sentAt: Date;
   readonly requesterUserId?: string | null;
+  readonly reminderWanted?: boolean;
+  readonly remindedAt?: Date | null;
 }
 
 export interface SentInterviewRepository {

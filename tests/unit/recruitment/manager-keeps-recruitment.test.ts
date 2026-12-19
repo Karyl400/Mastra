@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { makeScheduleCandidateInterview as makeScheduleCandidateInterviewSpec } from '../../../src/features/recruitment/application/tools/schedule-candidate-interview';
 import { confirmPendingEmail } from '../../../src/features/recruitment/application/services/confirm-pending-email';
 import { InMemoryPendingInterviewEmailRepository } from '../../../src/features/recruitment/infrastructure/repositories/in-memory-pending-email.repository';
-import { slackInterviewConfirmationPresenter } from '../../../src/features/recruitment/infrastructure/handlers/interview-confirm';
+import { slackInterviewConfirmationPresenter } from '../../../src/features/recruitment/infrastructure/handlers/interview-confirm-text';
 import { buildSlackRequestContext } from '../../../src/shared/slack-request-context';
 import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
 

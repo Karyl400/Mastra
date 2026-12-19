@@ -1,6 +1,6 @@
 import { makeScheduleCandidateInterview } from '../features/recruitment/application/tools/schedule-candidate-interview';
 import { makeCancelCandidateInterview } from '../features/recruitment/application/tools/cancel-candidate-interview';
-import { slackInterviewConfirmationPresenter } from '../features/recruitment/infrastructure/handlers/interview-confirm';
+import { slackInterviewConfirmationPresenter } from '../features/recruitment/infrastructure/handlers/interview-confirm-text';
 import { DrizzleSentInterviewRepository } from '../features/recruitment/infrastructure/repositories/drizzle-sent-interview.repository';
 import { eraseTools } from '../shared/agent-runtime';
 import type { RuntimeDependencies } from './runtime-dependencies';

@@ -41,6 +41,20 @@ describe('settlePendingEmail — invitation', () => {
     expect(trace?.requesterUserId).toBe('U0KARYL');
   });
 
+  it('retient que le rappel est voulu, seulement si le demandeur l’a laissé actif', async () => {
+    const wanted = await setup(pending({ reminder: true }));
+    await settlePendingEmail(wanted.deps, pending({ reminder: true }), 'U0KARYL');
+    expect((await wanted.sent.findUpcomingByEmail('jean@exemple.com', NOW))?.reminderWanted).toBe(
+      true,
+    );
+
+    const refused = await setup(pending({ reminder: false }));
+    await settlePendingEmail(refused.deps, pending({ reminder: false }), 'U0KARYL');
+    expect((await refused.sent.findUpcomingByEmail('jean@exemple.com', NOW))?.reminderWanted).toBe(
+      false,
+    );
+  });
+
   it('ne garde aucune trace quand l’envoi échoue', async () => {
     const failing = vi.fn(async () => {
       throw new Error('smtp');

@@ -1,6 +1,6 @@
 import { defineInternalWrite } from '../../../../shared/agent-runtime';
-import { z } from 'zod';
 
+import { scheduleInterviewInput, type InterviewInput } from './schedule-interview-input';
 import { logger } from '../../../../shared/logger';
 import { buildRunKey, makeRunGuard } from '../../../../shared/idempotency/guard';
 import {
@@ -41,27 +41,6 @@ const REFUSALS = {
 const ALREADY_PREPARED_HINT =
   'Une invitation a déjà été préparée pour ce message. Dis-le simplement, et invite la personne à te redemander dans un message séparé pour un second candidat.';
 
-const scheduleInterviewInput = z.object({
-  candidateEmail: z.string().email().describe('Adresse du candidat.'),
-  candidateName: z
-    .string()
-    .min(1)
-    .max(80)
-    .optional()
-    .describe(
-      'Nom du candidat, UNIQUEMENT s’il a été donné. Ne le déduis jamais de l’adresse email.',
-    ),
-  startsAt: z
-    .string()
-    .describe(
-      'Date et heure LOCALES de l’entretien, ex. 2026-09-15T14:00 (09-15T14:00 si l’année n’a pas été dite). Sans fuseau. Ne demande JAMAIS l’année ni le fuseau. Transcris ce qui a été dit, n’invente ni jour ni heure.',
-    ),
-  position: z.string().max(80).optional().describe('Poste concerné, si précisé.'),
-  location: z.string().max(200).optional().describe('Lieu physique ou lien de visio, si précisé.'),
-});
-
-type InterviewInput = z.infer<typeof scheduleInterviewInput>;
-
 async function prepareAndPost(
   deps: ScheduleCandidateInterviewDeps,
   input: {
@@ -89,6 +68,7 @@ async function prepareAndPost(
       position: data.position ?? null,
       location: data.location ?? null,
       replyTo: replyTo ?? null,
+      reminder: data.reminder !== false,
       createdAt: (deps.now ?? (() => new Date()))(),
     });
 
@@ -101,6 +81,7 @@ async function prepareAndPost(
         location: data.location,
         replyTo,
         requesterUserId: slack.userId,
+        reminder: data.reminder !== false,
       },
       humanReadableDate: schedule.humanReadable,
       subject: email.subject,

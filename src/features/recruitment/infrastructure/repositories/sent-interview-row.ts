@@ -14,5 +14,11 @@ export function toSentInterview(row: SentInterviewRow): SentInterview {
     location: row.location,
     sentAt: row.sentAt,
     requesterUserId: row.requesterUserId,
+    reminderWanted: row.reminderWanted ?? false,
+    remindedAt: row.remindedAt,
   };
+}
+
+export function sentInterviewKey(to: string, startsAt: Date): string {
+  return `${normalizeEmail(to)}|${startsAt.getTime()}`;
 }

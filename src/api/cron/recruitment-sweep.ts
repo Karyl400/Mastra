@@ -1,3 +1,4 @@
+import { remindUpcoming } from './recruitment-reminders';
 import { logger } from '../../shared/logger';
 import { SlackAdapter } from '../../features/notification/infrastructure/providers/slack.adapter';
 import { askInterviewFeedback } from '../../features/recruitment/application/services/feedback/ask-interview-feedback';
@@ -26,8 +27,10 @@ async function askFeedback(records: DrizzleRecruitmentRecords, botToken: string)
 export async function sweepRecruitment(botToken: string): Promise<{
   candidates: CandidateRecordsPruned;
   feedback: Awaited<ReturnType<typeof askFeedback>>;
+  reminders: Awaited<ReturnType<typeof remindUpcoming>>;
 }> {
   const records = new DrizzleRecruitmentRecords();
   const feedback = await askFeedback(records, botToken);
-  return { feedback, candidates: await pruneCandidateRecords(records) };
+  const reminders = await remindUpcoming();
+  return { feedback, reminders, candidates: await pruneCandidateRecords(records) };
 }

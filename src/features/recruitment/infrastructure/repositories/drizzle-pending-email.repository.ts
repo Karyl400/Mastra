@@ -3,10 +3,8 @@ import { affectedRowsOrFallback, affectedRowsOrThrow } from '../../../../shared/
 import { logger } from '../../../../shared/logger';
 
 import { getDb, type DatabaseInstance } from '../../../../infrastructure/database/connection';
-import {
-  pendingInterviewEmail,
-  type PendingInterviewEmailRow,
-} from '../../../../infrastructure/database/schema';
+import { pendingInterviewEmail } from '../../../../infrastructure/database/schema';
+import { toPendingEmail as toDomain, toPendingValues } from './pending-email-row';
 import type {
   PendingInterviewEmail,
   PendingInterviewEmailRepository,
@@ -17,18 +15,7 @@ export class DrizzlePendingInterviewEmailRepository implements PendingInterviewE
 
   async save(pending: PendingInterviewEmail): Promise<void> {
     const db = this.resolveDb();
-    const values = {
-      conversationId: pending.conversationId,
-      requesterUserId: pending.requesterUserId,
-      to: pending.to,
-      candidateName: pending.candidateName ?? null,
-      startsAt: pending.startsAt,
-      position: pending.position ?? null,
-      location: pending.location ?? null,
-      replyTo: pending.replyTo ?? null,
-      kind: pending.kind ?? null,
-      createdAt: pending.createdAt,
-    };
+    const values = toPendingValues(pending);
 
     await db
       .insert(pendingInterviewEmail)
@@ -66,19 +53,4 @@ export class DrizzlePendingInterviewEmailRepository implements PendingInterviewE
 
     return affectedRowsOrThrow(result, 'la purge des préparations de candidature');
   }
-}
-
-function toDomain(row: PendingInterviewEmailRow): PendingInterviewEmail {
-  return {
-    conversationId: row.conversationId,
-    requesterUserId: row.requesterUserId,
-    to: row.to,
-    candidateName: row.candidateName,
-    startsAt: row.startsAt,
-    position: row.position,
-    location: row.location,
-    replyTo: row.replyTo,
-    kind: row.kind === 'cancel' ? 'cancel' : 'invite',
-    createdAt: row.createdAt,
-  };
 }
