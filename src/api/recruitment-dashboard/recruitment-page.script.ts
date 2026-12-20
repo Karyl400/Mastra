@@ -1,9 +1,10 @@
 import { UI_COMMON_SCRIPT } from '../dashboard-ui/ui-common.script';
 import { UI_SESSION_SCRIPT } from '../dashboard-ui/ui-session.script';
 import { UI_POLL_SCRIPT } from '../dashboard-ui/ui-poll.script';
+import { UI_LOGIN_SCRIPT } from '../dashboard-ui/ui-login.script';
 
 export const RECRUITMENT_SCRIPT = String.raw`(function () {
-${UI_COMMON_SCRIPT}${UI_POLL_SCRIPT}${UI_SESSION_SCRIPT}
+${UI_COMMON_SCRIPT}${UI_POLL_SCRIPT}${UI_LOGIN_SCRIPT}${UI_SESSION_SCRIPT}
   var DAYS = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
   var GROUPS = [
     ['En ce moment', 'Ce qui demande de l’attention aujourd’hui.', true,

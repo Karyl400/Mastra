@@ -36,8 +36,8 @@ async function factsAt(now: Date, repository: ObservabilityFactsRepository) {
 
 export async function serveSignals(
   input: ServeInput,
-): Promise<{ status: 200 | 400 | 401 | 503; body: Record<string, unknown> }> {
-  const verdict = authorizeDashboard(input.authorization, input.token);
+): Promise<{ status: 200 | 400 | 401 | 403 | 503; body: Record<string, unknown> }> {
+  const verdict = authorizeDashboard(input.authorization, input.token, 'observability');
   if (!verdict.ok) {
     logger.warn('Observabilité refusée', { reason: verdict.reason });
     return { status: verdict.status, body: { ok: false, reason: verdict.reason } };

@@ -1,6 +1,7 @@
 import { UI_COMMON_SCRIPT } from './dashboard-ui/ui-common.script';
 import { UI_SESSION_SCRIPT } from './dashboard-ui/ui-session.script';
 import { UI_POLL_SCRIPT } from './dashboard-ui/ui-poll.script';
+import { UI_LOGIN_SCRIPT } from './dashboard-ui/ui-login.script';
 
 export const DASHBOARD_SCRIPT = String.raw`(function () {
   var FAMILIES = [
@@ -18,7 +19,7 @@ export const DASHBOARD_SCRIPT = String.raw`(function () {
      "Suivre une cohorte, repérer un pic, voir un fil s'ouvrir. Le flux ne transporte AUCUN contenu de message : horodatage, rôle, agent, longueur, empreinte de la conversation."]
   ];
 
-${UI_COMMON_SCRIPT}${UI_POLL_SCRIPT}${UI_SESSION_SCRIPT}
+${UI_COMMON_SCRIPT}${UI_POLL_SCRIPT}${UI_LOGIN_SCRIPT}${UI_SESSION_SCRIPT}
   var HERO = ['live.activeUsers', 'live.openConversations', 'onboarding.completionRate', 'engagement.messages'];
   var KINDS = { user: 'Personne', assistant: 'Marcel', audit: 'Système' };
   var AGENTS = { onboardingOrchestrator: 'Accueil', notificationAgent: 'Notifications', knowledgeAgent: 'Connaissance', recruitmentAgent: 'Recrutement' };

@@ -8,6 +8,7 @@ for(const [slug,path] of [['recruitment','/dashboard/recruitment'],['global','/d
   const ctx=await browser.newContext({viewport:{width:1280,height:900},bypassCSP:true});const page=await ctx.newPage();
   const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('response',r=>{if(r.status()===404)errs.push('404 '+r.url())});page.on('pageerror',e=>errs.push(e.message));
   await page.goto(BASE+path);
+  await page.evaluate(() => { document.querySelector('details.admin').open = true; });
   check(`${slug}: Ouvrir désactivé champ vide`, await page.locator('#go').isDisabled());
   await page.fill('#token',TOKEN);
   check(`${slug}: Ouvrir actif après saisie`, await page.locator('#go').isEnabled());
@@ -29,7 +30,7 @@ for(const [slug,path] of [['recruitment','/dashboard/recruitment'],['global','/d
       const bg=c.backgroundColor!=='rgba(0, 0, 0, 0)';
       if(hasBorder&&bg&&e.closest('.card, .feed, .chart-box, .login, .state-box'))bordBg++;
       if(c.position==='fixed'||c.position==='sticky')fixed++;
-      if(['BUTTON','INPUT','SUMMARY','A'].includes(e.tagName)){const b=e.getBoundingClientRect();if(b.height<24||b.width<24)tiny++;}
+      if(['BUTTON','INPUT','SUMMARY','A'].includes(e.tagName)&&e.offsetParent!==null){const b=e.getBoundingClientRect();if(b.height<24||b.width<24)tiny++;}
       if(e.tagName==='P'){const w=e.getBoundingClientRect().width;const fs=parseFloat(c.fontSize);if(w/fs*1.8>75*1.8&&w/(fs*0.5)>75*1.0&&w>fs*40)badLine++}
     }
     const hs=[...document.querySelectorAll('h1,h2,h3,h4')].map(h=>+h.tagName[1]);let skip=0;for(let i=1;i<hs.length;i++)if(hs[i]-hs[i-1]>1)skip++;
@@ -65,7 +66,7 @@ for(const [slug,path] of [['recruitment','/dashboard/recruitment'],['global','/d
 }
 // panne : alerte annoncée
 await fetch(BASE+'/__scenario/down');
-const ctx=await browser.newContext();const p=await ctx.newPage();await p.goto(BASE+'/dashboard');await p.fill('#token',TOKEN);await p.click('#go');await p.waitForTimeout(1200);
+const ctx=await browser.newContext();const p=await ctx.newPage();await p.goto(BASE+'/dashboard');await p.evaluate(() => { document.querySelector('details.admin').open = true; });await p.fill('#token',TOKEN);await p.click('#go');await p.waitForTimeout(1200);
 check('panne: message dans un role=alert', await p.locator('[role=alert] #retry, .state-box[role=alert]').count()>=1);
 await fetch(BASE+'/__scenario/normal');
 console.log(out.filter(Boolean).length+'/'+out.length);

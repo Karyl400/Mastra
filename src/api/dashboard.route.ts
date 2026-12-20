@@ -7,27 +7,15 @@ import {
   WINDOW_HOURS,
   type DashboardFactsRepository,
 } from '../features/dashboard/domain/ports/dashboard-facts.repository';
-import { constantTimeEquals, MIN_API_TOKEN_LENGTH } from '../shared/security/api-auth';
+import { authorizeDashboard } from './dashboard-login/dashboard-authorize';
 import { logger } from '../shared/logger';
 import { DASHBOARD_PAGE, DASHBOARD_PAGE_POLICY } from './dashboard-page';
+
+export { authorizeDashboard };
 
 export const DASHBOARD_PATH = '/dashboard';
 
 export const DASHBOARD_METRICS_PATH = '/dashboard/metrics';
-
-export function authorizeDashboard(
-  header: string | undefined,
-  secret: string | undefined,
-): { ok: true } | { ok: false; status: 401 | 503; reason: string } {
-  const configured = secret?.trim();
-  if (!configured || configured.length < MIN_API_TOKEN_LENGTH) {
-    return { ok: false, status: 503, reason: 'dashboard_token_not_configured' };
-  }
-  if (!constantTimeEquals(header ?? '', `Bearer ${configured}`)) {
-    return { ok: false, status: 401, reason: 'bad_dashboard_authorization' };
-  }
-  return { ok: true };
-}
 
 let repository: DashboardFactsRepository | null = null;
 

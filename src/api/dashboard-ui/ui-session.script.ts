@@ -82,6 +82,7 @@ export const UI_SESSION_SCRIPT = String.raw`
       start();
     };
     $('theme').onclick = toggleTheme;
+    initLogin();
     $('logout').onclick = function () { sessionStorage.removeItem(TOKEN_KEY); location.reload(); };
     setInterval(tick, 5000);
     syncGo();

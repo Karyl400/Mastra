@@ -1,3 +1,4 @@
+import { UI_LOGIN_MARKUP } from '../dashboard-ui/ui-login.markup';
 import { DASHBOARD_STYLES } from '../dashboard-page.styles';
 import { inlinePagePolicy } from '../../shared/security/content-security-policy';
 import { RECRUITMENT_SCRIPT } from './recruitment-page.script';
@@ -30,28 +31,20 @@ ${DASHBOARD_STYLES}${CHART_STYLES}</style>
 <a class="skip" href="#main">Aller au contenu</a>
 <div class="wrap">
   <header>
-    <div class="rail" id="rail">En attente du jeton</div>
+    <div class="rail" id="rail">En attente de connexion</div>
     <h1>Marcel — recrutement</h1>
     <p class="lede">
       Lecture seule, <b>zéro token de modèle</b>. Aucun nom ni adresse de candidat n'est affiché :
       des nombres seulement. Une mesure que le produit ne sait pas faire le dit, et dit ce qu'il faudrait.
     </p>
     <div class="session">
-      <form class="login" id="auth">
-        <label for="token">Jeton du tableau de bord</label>
-        <div class="field">
-          <input id="token" type="password" autocomplete="current-password" required aria-describedby="hint" />
-          <button id="reveal" type="button">Afficher le jeton</button>
-        </div>
-        <p class="hint" id="hint">Fourni par l’administrateur. Il reste dans cet onglet et s’efface à sa fermeture.</p>
-        <button id="go" class="primary" type="submit" disabled>Ouvrir</button>
-      </form>
+      ${UI_LOGIN_MARKUP}
       <div class="tools">
         <button id="pause" type="button">Mettre en pause</button>
         <button id="theme" type="button">Changer de thème</button>
-        <button id="logout" type="button">Changer de jeton</button>
+        <button id="logout" type="button">Se déconnecter</button>
       </div>
-      <span class="status idle" id="state" aria-live="polite">Jeton requis</span>
+      <span class="status idle" id="state" aria-live="polite">Connexion requise</span>
       <span class="updated" id="updated"></span>
     </div>
   </header>

@@ -57,7 +57,11 @@ export const recruitmentMetricsRoute = registerApiRoute(RECRUITMENT_METRICS_PATH
     responses: { 200: { description: 'Instantané' }, 401: { description: 'Jeton faux' } },
   },
   handler: async (c) => {
-    const verdict = authorizeDashboard(c.req.header('authorization'), process.env.DASHBOARD_TOKEN);
+    const verdict = authorizeDashboard(
+      c.req.header('authorization'),
+      process.env.DASHBOARD_TOKEN,
+      'recruitment',
+    );
     if (!verdict.ok) {
       logger.warn('Tableau de bord du recrutement refusé', { reason: verdict.reason });
       return c.json({ ok: false, reason: verdict.reason }, verdict.status);

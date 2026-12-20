@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { DASHBOARD_PAGE, DASHBOARD_PAGE_POLICY } from '/home/karyl/mastra/src/api/dashboard-page';
 import { RECRUITMENT_PAGE, RECRUITMENT_PAGE_POLICY } from '/home/karyl/mastra/src/api/recruitment-dashboard/recruitment-page';
 import { authorizeDashboard } from '/home/karyl/mastra/src/api/dashboard.route';
+import { signSession } from '/home/karyl/mastra/src/shared/dashboard-login/session';
 import { buildSnapshot } from '/home/karyl/mastra/src/features/dashboard/domain/services/dashboard-snapshot';
 import { buildRecruitmentSnapshot } from '/home/karyl/mastra/src/features/dashboard/domain/recruitment/recruitment-snapshot';
 
@@ -39,7 +40,19 @@ createServer((req, res) => {
   if (url.startsWith('/__scenario/')) { current = url.slice(12); res.writeHead(204); return res.end(); }
   if (url === '/dashboard') return html(DASHBOARD_PAGE, DASHBOARD_PAGE_POLICY);
   if (url === '/dashboard/recruitment') return html(RECRUITMENT_PAGE, RECRUITMENT_PAGE_POLICY);
-  const v = authorizeDashboard(req.headers.authorization, TOKEN);
+  if (req.method === 'POST' && url === '/dashboard/login/request') return json(200, { ok: true });
+  if (req.method === 'POST' && url === '/dashboard/login/verify') {
+    let raw = ''; req.on('data', (c) => { raw += c; });
+    req.on('end', () => {
+      const b = JSON.parse(raw || '{}');
+      if (b.code !== '123456') return json(401, { ok: false, reason: 'bad_code' });
+      const pages = String(b.email).startsWith('manager') ? ['global', 'recruitment', 'observability'] : ['recruitment'];
+      const expiresAt = Date.now() + 3600000;
+      json(200, { ok: true, token: signSession({ email: b.email, pages: pages as never, expiresAt }, TOKEN), pages, expiresAt });
+    });
+    return;
+  }
+  const v = authorizeDashboard(req.headers.authorization, TOKEN, url.startsWith('/dashboard/recruitment') ? 'recruitment' : 'global');
   if (url === '/dashboard/metrics' || url === '/dashboard/recruitment/metrics') {
     if (!v.ok) return json(v.status, { ok: false, reason: v.reason });
     const s = scenario();

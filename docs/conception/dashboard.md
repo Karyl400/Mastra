@@ -111,7 +111,7 @@ quoi voir un fil s'ouvrir et un pic arriver, jamais de quoi lire.
 
 ---
 
-## `api/dashboard.route.ts`
+## `api/dashboard-login/dashboard-authorize.ts`
 
 **Avant `export function authorizeDashboard(`**
 
@@ -125,6 +125,15 @@ Ici, il ouvrirait une route qui rend en un GET l'avancement nominatif du personn
 des messages de chacun : **sans secret, cette page EST une fuite de données RH.** Le refus est donc
 un 503 — « je refuse de servir » — et non un 401, qui suggérerait qu'un jeton existe. Même
 doctrine que `CRON_SECRET`, dont l'absence rendrait la route de remise des rappels publique.
+
+⚠️ LA SESSION PAR EMAIL NE REMPLACE PAS LE JETON, ELLE S'AJOUTE (2026-12-20). Un en-tête qui commence
+par `dsh.` est une session signée (HMAC dérivé de `DASHBOARD_TOKEN`) : expirée ou forgée → 401, valable
+mais sans la page demandée → **403**. Le 403 est distinct du 401 à dessein : la personne EST connue, il
+ne s'agit pas de lui redemander un code. Le jeton unique garde l'accès à tout (secours administrateur).
+La signature porte les pages autorisées : le rôle n'est PAS relu à chaque requête, donc un rôle retiré
+vaut jusqu'à l'expiration (8 h) — il est en revanche relu à la vérification du code.
+
+## `api/dashboard.route.ts`
 
 **Avant `export const dashboardPageRoute = registerApiRoute(DASHBOARD_PATH, {`**
 
@@ -234,3 +243,48 @@ est mémorisé dans `localStorage`, le jeton reste dans `sessionStorage`.
 Les mesures de qualité du suivi (rappels, agenda, avis), sorties du fichier principal pour tenir la
 limite de 100 lignes. « Créneaux réservés » est désormais une mesure dérivée des tables
 `interview_slot` et `interview_offer` : elle était déclarée absente avant le lot C.
+
+---
+
+## `api/dashboard-login/login-handlers.ts`
+
+**Avant `export async function requestReply(`**
+
+⚠️ LA RÉPONSE EST LA MÊME QUE L'ADRESSE SOIT AUTORISÉE OU NON. Un 200 `{ ok: true }` dans tous les cas,
+y compris quand l'envoi de l'email échoue : cet échec n'arrive QUE pour une adresse autorisée, donc le
+laisser voir ferait de la route un annuaire interrogeable. Le 429 tombe AVANT la recherche en annuaire,
+pour la même raison. Seul ce qui ne dépend pas de l'annuaire se voit : adresse mal formée (400), jeton de
+tableau de bord non configuré (503, fail-closed comme le reste).
+
+Trois plafonds par heure : 3 demandes par adresse, 10 par poste, 20 vérifications par poste. Le code lui-même
+se borne seul : 5 essais, puis il est brûlé, même si le sixième est le bon.
+
+---
+
+## `features/dashboard/domain/login/login-access.ts`
+
+**Avant `export function pagesFor(`**
+
+QUI ENTRE, ET À QUOI. Il faut un rôle `manager` ou `recruiter` sur une ligne VIVANTE de l'annuaire
+(ni bot, ni compte désactivé, ni invité), et un domaine de la liste (`DASHBOARD_LOGIN_DOMAINS`, par défaut
+`kissohq.com`). Le recruteur ne voit que le recrutement, le manager voit tout.
+
+`DASHBOARD_ADMIN_EMAILS` n'élargit QUE les pages, jamais l'entrée : une adresse listée sans rôle ne passe
+toujours pas. C'est une option du tableau de bord, pas un droit du produit : l'agent ne la lit jamais et
+`slack_directory.role` ne bouge pas.
+
+⚠️ La frontière porte sur le COMPTE, comme celle de l'autorisation produit : le manager a un second compte
+sur un autre domaine, qui n'entre pas.
+
+---
+
+## `features/dashboard/infrastructure/repositories/login/drizzle-login-code.repository.ts`
+
+**Avant `export class DrizzleLoginCodeRepository`**
+
+LA PRISE EST L'ÉCRITURE, ET ELLE REND UN COMPTE. Le code est consommé par un `DELETE … WHERE email AND
+code_hash` dont on lit `rowsAffected` : deux « Se connecter » simultanés ne peuvent pas réussir tous les
+deux. Seul le HACHÉ du code est stocké (lié à l'adresse), jamais le code. Contrat vérifié sur les DEUX
+implémentations, la Drizzle contre une vraie base libsql.
+
+DDL : `scripts/ddl/dashboard/dashboard-login-codes.sql`, à appliquer AVANT le déploiement.

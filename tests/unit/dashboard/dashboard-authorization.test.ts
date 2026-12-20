@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import { authorizeDashboard } from '../../../src/api/dashboard.route';
+import { signSession } from '../../../src/shared/dashboard-login/session';
 
 const SECRET = 'jeton-de-test-de-trente-deux-caracteres';
 
@@ -54,5 +55,34 @@ describe('authorizeDashboard', () => {
       status: 503,
       reason: 'dashboard_token_not_configured',
     });
+  });
+});
+
+describe('authorizeDashboard avec une session par email', () => {
+  const KEY = 'k'.repeat(40);
+  const make = (
+    pages: Array<'global' | 'recruitment' | 'observability'>,
+    expiresAt = Date.now() + 60_000,
+  ) => `Bearer ${signSession({ email: 'a@kissohq.com', pages, expiresAt }, KEY)}`;
+
+  it('un recruteur entre sur le recrutement et pas sur la page globale', () => {
+    expect(authorizeDashboard(make(['recruitment']), KEY, 'recruitment').ok).toBe(true);
+    expect(authorizeDashboard(make(['recruitment']), KEY, 'global')).toEqual({
+      ok: false,
+      status: 403,
+      reason: 'page_not_allowed',
+    });
+  });
+
+  it('une session expirée ou forgée est refusée en 401', () => {
+    expect(authorizeDashboard(make(['global'], Date.now() - 1), KEY, 'global')).toMatchObject({
+      status: 401,
+    });
+    expect(authorizeDashboard('Bearer dsh.x.y', KEY, 'global')).toMatchObject({ status: 401 });
+  });
+
+  it('le jeton unique garde l’accès à tout', () => {
+    expect(authorizeDashboard(`Bearer ${KEY}`, KEY, 'recruitment').ok).toBe(true);
+    expect(authorizeDashboard(`Bearer ${KEY}`, KEY, 'observability').ok).toBe(true);
   });
 });

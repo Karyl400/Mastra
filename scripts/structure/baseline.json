@@ -147,7 +147,6 @@
       "lines": 264
     },
     "src/api/dashboard.route.ts": {
-      "lines": 101,
       "longFunctions": 1,
       "longest": 26
     },

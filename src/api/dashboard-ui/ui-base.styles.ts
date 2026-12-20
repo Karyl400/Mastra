@@ -16,13 +16,16 @@ export const UI_BASE = String.raw`  * { box-sizing: border-box; }
   .session { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.5rem; }
   .tools { display: none; gap: .5rem; flex-wrap: wrap; }
   body.authed .tools { display: flex; }
-  body.authed .login { display: none; }
+  body.authed .login-box { display: none; }
+  .login-box { display: flex; flex-direction: column; gap: 1rem; width: 100%; max-width: 34rem; }
+  .login[hidden] { display: none; }
+  details.admin { font-size: .875rem; }
   .login { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; width: 100%; max-width: 34rem;
            background: var(--surface); padding: 1rem; border-radius: var(--radius); box-shadow: var(--shadow); }
   .login label { flex: 1 0 100%; font-size: .875rem; font-weight: 600; }
   .login .hint { flex: 1 0 100%; margin: 0; font-size: .875rem; color: var(--muted); }
-  .login .field { flex: 1 1 14rem; display: flex; gap: .5rem; }
-  .login .field input { flex: 1; min-width: 0; }
+  .login .field { flex: 1 1 14rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .login .field input { flex: 1 1 10rem; min-width: 0; }
   
   button, input { font: inherit; font-size: 1rem; color: var(--ink); background: var(--surface);
                   border: 1px solid var(--ctl); border-radius: var(--radius); padding: .5rem 1rem; min-height: 44px; }

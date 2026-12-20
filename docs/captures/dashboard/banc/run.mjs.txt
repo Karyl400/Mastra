@@ -13,11 +13,11 @@ async function open(ctxOpts, path) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && !/401/.test(m.text())) errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/401|403/.test(m.text())) errors.push(m.text()); });
   await page.goto(BASE + path);
   return { ctx, page, errors };
 }
-const login = async (page, token) => { await page.fill('#token', token); await page.click('#go'); };
+const login = async (page, token) => { await page.evaluate(() => { document.querySelector('details.admin').open = true; }); await page.fill('#token', token); await page.click('#go'); };
 
 for (const [slug, path] of [['recruitment', '/dashboard/recruitment'], ['global', '/dashboard']]) {
   await scen('normal');
@@ -51,7 +51,7 @@ for (const [slug, path] of [['recruitment', '/dashboard/recruitment'], ['global'
   check(`${slug}: focus visible sur les boutons`, hasFocusRing);
   const small = await page.evaluate(() => [...document.querySelectorAll('button, input')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).length);
   check(`${slug}: cibles d'au moins 44 px`, small === 0, `(${small} trop petites)`);
-  const noLogin = await page.evaluate(() => getComputedStyle(document.getElementById('auth')).display === 'none');
+  const noLogin = await page.evaluate(() => document.getElementById('auth').offsetParent === null);
   check(`${slug}: formulaire de jeton masqué une fois connecté`, noLogin);
   await page.click('#theme'); await page.waitForTimeout(200);
   await page.screenshot({ path: `${OUT}/${slug}-3b-sombre.png`, fullPage: true });
@@ -86,10 +86,45 @@ for (const [slug, path] of [['recruitment', '/dashboard/recruitment'], ['global'
 await scen('normal');
 for (const [name, vp] of [['mobile', { width: 390, height: 844 }], ['tablette', { width: 820, height: 1100 }]]) {
   const { ctx, page } = await open({ viewport: vp }, '/dashboard/recruitment');
-  await login(page, TOKEN); await page.waitForSelector('.card');
+  await login(page, TOKEN); await page.waitForSelector('body.authed .card:not(.skel)');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   check(`recruitment ${name}: pas de défilement horizontal de la page`, !overflow);
   await page.screenshot({ path: `${OUT}/recruitment-${name}.png`, fullPage: true });
+  await ctx.close();
+}
+
+async function mailLogin(page, email, code) {
+  await page.fill('#email', email); await page.click('#send');
+  await page.waitForSelector('#codeform:not([hidden])');
+  await page.fill('#code', code); await page.click('#verify');
+}
+await scen('normal');
+{
+  const { ctx, page, errors } = await open({ viewport: { width: 1280, height: 900 } }, '/dashboard/recruitment');
+  check('email: formulaire email visible, jeton replié', (await page.locator('#email').isVisible()) && !(await page.locator('#token').isVisible()));
+  await page.fill('#email', 'recruteur@kissohq.com'); await page.click('#send');
+  await page.waitForSelector('#codeform:not([hidden])');
+  check('email: étape du code affichée', (await page.locator('#codehint').innerText()).includes('recruteur@kissohq.com'));
+  await page.fill('#code', '000000'); await page.click('#verify');
+  await page.waitForFunction(() => /invalide/.test(document.getElementById('codehint').textContent));
+  check('email: mauvais code refusé avec un message', (await page.locator('.card').count()) === 0);
+  await page.fill('#code', '123456'); await page.click('#verify');
+  await page.waitForSelector('.card');
+  check('email: le recruteur entre sur le recrutement', (await page.locator('.card').count()) > 5);
+  await page.screenshot({ path: `${OUT}/recruitment-connexion-email.png` });
+  await page.goto(BASE + '/dashboard');
+  await page.waitForFunction(() => /refusé/.test(document.getElementById('state').textContent));
+  check('email: le recruteur est refusé sur la page globale', /accès/.test(await page.locator('main').innerText()));
+  check('email: aucune erreur JS', errors.length === 0, errors.join('|'));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open({ viewport: { width: 1280, height: 900 } }, '/dashboard');
+  await mailLogin(page, 'manager@kissohq.com', '123456');
+  await page.waitForSelector('.card');
+  check('email: le manager entre sur la page globale', (await page.locator('.card').count()) > 5);
+  await page.goto(BASE + '/dashboard/recruitment'); await page.waitForSelector('.card');
+  check('email: le manager entre aussi sur le recrutement', (await page.locator('.card').count()) > 5);
   await ctx.close();
 }
 await browser.close();
