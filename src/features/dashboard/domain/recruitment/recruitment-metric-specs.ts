@@ -1,5 +1,6 @@
 import type { MetricSource, MetricUnit } from '../value-objects/metric';
 import { RECRUITMENT_ABSENT_SPECS } from './recruitment-absent-specs';
+import { RECRUITMENT_FOLLOW_SPECS } from './recruitment-follow-specs';
 import { derived } from './recruitment-source';
 
 export interface RecruitmentMetricSpec {
@@ -46,37 +47,13 @@ export const RECRUITMENT_METRIC_SPECS: readonly RecruitmentMetricSpec[] = [
     source: derived(SENT),
   },
   {
-    key: 'recruitment.reminderRate',
-    label: 'Invitations avec rappel demandé',
-    unit: 'percent',
-    source: derived(SENT),
-  },
-  {
-    key: 'recruitment.reminderDone',
-    label: 'Rappels déjà partis',
-    unit: 'percent',
-    source: derived(SENT, 'Rapporté aux seules invitations qui demandaient un rappel.'),
-  },
-  {
-    key: 'recruitment.calendarRate',
-    label: 'Invitations avec événement Agenda',
+    key: 'recruitment.slots',
+    label: 'Créneaux réservés par les candidats (30 j)',
     unit: 'percent',
     source: derived(
-      SENT,
-      'Reste à 0 tant que les identifiants Google Agenda ne sont pas posés : ce n’est pas une panne.',
+      ['interview_slot', 'interview_offer'],
+      'Rapporté aux créneaux proposés dans la même période.',
     ),
-  },
-  {
-    key: 'recruitment.feedbackRate',
-    label: 'Avis recueillis',
-    unit: 'percent',
-    source: derived(['interview_feedback'], 'Rapporté aux demandes d’avis envoyées.'),
-  },
-  {
-    key: 'recruitment.feedbackDeclined',
-    label: 'Avis refusés par le recruteur',
-    unit: 'count',
-    source: derived(['interview_feedback']),
   },
   {
     key: 'recruitment.positions',
@@ -90,5 +67,6 @@ export const RECRUITMENT_METRIC_SPECS: readonly RecruitmentMetricSpec[] = [
     unit: 'count',
     source: derived(SENT, 'Jours en UTC.'),
   },
+  ...RECRUITMENT_FOLLOW_SPECS,
   ...RECRUITMENT_ABSENT_SPECS,
 ];

@@ -1,3 +1,6 @@
+import { UI_COMMON_SCRIPT } from './dashboard-ui/ui-common.script';
+import { UI_SESSION_SCRIPT } from './dashboard-ui/ui-session.script';
+
 export const DASHBOARD_SCRIPT = String.raw`(function () {
   var FAMILIES = [
     ['onboarding', 'Progression et complétion',
@@ -14,51 +17,11 @@ export const DASHBOARD_SCRIPT = String.raw`(function () {
      "Suivre une cohorte, repérer un pic, voir un fil s'ouvrir. Le flux ne transporte AUCUN contenu de message : horodatage, rôle, agent, longueur, empreinte de la conversation."]
   ];
 
-  var GAPS = {
-    no_mechanism: 'Le produit n’a pas cette fonction',
-    not_persisted: 'Mesuré à l’exécution, écrit nulle part',
-    no_events: 'L’abonnement Slack manque',
-    external_owner: 'La mesure appartient à la plateforme',
-    read_failed: 'Table illisible sur cette base',
-    no_data_yet: 'Rien encore — le produit sait mesurer ceci',
-    not_comparable: 'Compteurs de durées de vie différentes'
-  };
-
-  var UNITS = { percent: ' %', minutes: ' min', ms: ' ms', count: '' };
-
-  var $ = function (id) { return document.getElementById(id); };
+${UI_COMMON_SCRIPT}${UI_SESSION_SCRIPT}
   var timer = null, paused = false;
 
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-    });
-  }
-
-  function card(m) {
-    var r = m.reading;
-    if (r.available) {
-      var warn = r.detail && r.detail.indexOf('incohérent') >= 0;
-      var src = m.source.from.join(' · ') + (m.source.caveat ? ' — ' + m.source.caveat : '');
-      return '<div class="card">'
-        + '<div class="label">' + esc(m.label) + '</div>'
-        + '<div class="value">' + esc(r.value) + (UNITS[m.unit] || '') + '</div>'
-        + (r.detail ? '<div class="detail' + (warn ? ' warn' : '') + '">' + esc(r.detail) + '</div>' : '')
-        + '<div class="src">' + esc(src) + '</div>'
-        + '</div>';
-    }
-    var s = m.source;
-    return '<div class="card gap">'
-      + '<div class="label">' + esc(m.label) + '</div>'
-      + '<div class="value none' + (r.gap === 'no_data_yet' || r.gap === 'not_comparable' ? ' soft' : '') + '">'
-          + esc(GAPS[r.gap] || r.gap) + '</div>'
-      + (s.derived ? '' : '<div class="because">' + esc(s.because)
-          + '<br /><br /><b>Ce qu’il faudrait :</b> ' + esc(s.wouldTake) + '</div>')
-      + '</div>';
-  }
-
   function feedTable(feed) {
-    if (!feed.length) return '<p class="why">Aucun tour dans la fenêtre.</p>';
+    if (!feed.length) return '<div class="state-box">Aucun tour dans la fenêtre. Dès qu’une conversation aura lieu, elle apparaîtra ici.</div>';
     var rows = feed.map(function (e) {
       var d = new Date(e.at);
       return '<tr><td>' + esc(d.toISOString().slice(11, 19)) + '</td>'
@@ -67,65 +30,51 @@ export const DASHBOARD_SCRIPT = String.raw`(function () {
         + '<td>' + esc(e.conversationRef) + '</td>'
         + '<td>' + esc(e.length) + ' car.</td></tr>';
     }).join('');
-    return '<div class="feed"><table><thead><tr>'
-      + '<th>heure (UTC)</th><th>rôle</th><th>agent</th><th>fil</th><th>taille</th>'
+    return '<div class="feed"><table><caption>Derniers tours, sans aucun contenu de message</caption><thead><tr>'
+      + '<th scope="col">Heure (UTC)</th><th scope="col">Rôle</th><th scope="col">Agent</th>'
+      + '<th scope="col">Fil</th><th scope="col">Taille</th>'
       + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function section(f, data) {
+    var metrics = data.metrics.filter(function (m) { return m.family === f[0]; });
+    if (!metrics.length) return '';
+    var html = '<h2>' + esc(f[1]) + '</h2><details class="why"><summary>Comment lire cette section</summary><p>'
+      + f[2] + '</p></details><div class="grid">' + metrics.map(card).join('') + '</div>';
+    return f[0] === 'live' ? html + '<h2>Flux récent</h2>' + feedTable(data.feed) : html;
   }
 
   function render(data) {
     $('win').textContent = data.windowHours;
     $('livewin').textContent = data.liveWindowMinutes;
     $('rail').textContent = 'INSTANTANÉ ' + data.at.slice(0, 19).replace('T', ' ') + ' UTC';
+    var html = data.unreadableTables.length
+      ? '<p class="note"><b>Tables illisibles sur cette base :</b> ' + esc(data.unreadableTables.join(', '))
+        + '. Les mesures qui en dépendent sont marquées indisponibles ; les autres sont intactes.</p>' : '';
+    $('main').innerHTML = html + FAMILIES.map(function (f) { return section(f, data); }).join('');
+  }
 
-    var html = '';
-
-    if (data.unreadableTables.length) {
-      html += '<p class="note"><b>Tables illisibles sur cette base :</b> '
-        + esc(data.unreadableTables.join(', '))
-        + '. Les métriques qui en dépendent sont marquées indisponibles ; les autres sont intactes.</p>';
-    }
-
-    FAMILIES.forEach(function (f) {
-      var metrics = data.metrics.filter(function (m) { return m.family === f[0]; });
-      if (!metrics.length) return;
-      html += '<h2>' + esc(f[1]) + '</h2><p class="why">' + f[2] + '</p>';
-      html += '<div class="grid">' + metrics.map(card).join('') + '</div>';
-      if (f[0] === 'live') {
-        html += '<p class="why">Le flux ci-dessous n’a <b>aucune borne de temps</b>, à la '
-          + 'différence des compteurs : ce sont les derniers tours enregistrés, même anciens. '
-          + 'Aucun contenu de message n’y figure.</p>'
-          + feedTable(data.feed);
-      }
-    });
-
-    $('main').innerHTML = html;
+  function refused(out) {
+    var missing = out.s === 503 && out.b.reason === 'dashboard_token_not_configured';
+    setAuthed(false);
+    setState('bad', missing ? 'Route fermée' : 'Jeton refusé');
+    failure(missing ? 'Le serveur n’a pas de jeton configuré : la route refuse de servir.'
+      : 'Ce jeton n’est pas accepté. Vérifie-le puis réessaie.');
   }
 
   function poll() {
     var token = sessionStorage.getItem('marcel.dashboard');
-    if (!token) { $('state').textContent = 'jeton requis'; $('state').className = 'state'; return; }
-
+    if (!token) { setState('idle', 'Jeton requis'); return; }
+    loading();
     fetch('/dashboard/metrics', { headers: { authorization: 'Bearer ' + token } })
       .then(function (res) { return res.json().then(function (b) { return { s: res.status, b: b }; }); })
       .then(function (out) {
-        if (out.s === 503 && out.b.reason === 'dashboard_token_not_configured') {
-          $('state').className = 'state bad';
-          $('state').textContent = 'DASHBOARD_TOKEN non posé — la route refuse de servir';
-          return;
-        }
-        if (!out.b.ok) {
-          $('state').className = 'state bad';
-          $('state').textContent = 'refusé : ' + out.b.reason;
-          return;
-        }
-        $('state').className = 'state live';
-        $('state').textContent = paused ? 'en pause' : 'en direct';
-        render(out.b);
+        if (out.s === 401 || out.s === 503 && out.b.reason === 'dashboard_token_not_configured') return refused(out);
+        if (!out.b.ok) { setAuthed(true); setState('bad', 'Lecture impossible'); return failure('La lecture a échoué côté serveur. Réessaie dans un instant.'); }
+        setAuthed(true); setState(paused ? 'idle' : 'live', paused ? 'En pause' : 'En direct');
+        render(out.b); stamp();
       })
-      .catch(function (e) {
-        $('state').className = 'state bad';
-        $('state').textContent = 'injoignable : ' + e.message;
-      });
+      .catch(function () { setState('bad', 'Injoignable'); failure('Le serveur ne répond pas. Vérifie ta connexion.'); });
   }
 
   function start() {
@@ -134,26 +83,12 @@ export const DASHBOARD_SCRIPT = String.raw`(function () {
     if (!paused) timer = setInterval(poll, 15000);
   }
 
-  $('go').onclick = function () {
-    var v = $('token').value.trim();
-    if (v) sessionStorage.setItem('marcel.dashboard', v);
-    $('token').value = '';
-    start();
-  };
+  initCommon(start);
   $('pause').onclick = function () {
     paused = !paused;
     $('pause').textContent = paused ? 'Reprendre' : 'Pause';
     start();
   };
-  $('theme').onclick = function () {
-    var root = document.documentElement;
-    var dark = root.getAttribute('data-theme') === 'dark'
-      || (!root.getAttribute('data-theme')
-          && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    root.setAttribute('data-theme', dark ? 'light' : 'dark');
-  };
-  $('token').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('go').click(); });
-
   if (sessionStorage.getItem('marcel.dashboard')) start();
 })();
 `;

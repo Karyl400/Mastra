@@ -146,9 +146,6 @@
     "scripts/verify-vercel-bundle.js": {
       "lines": 264
     },
-    "src/api/dashboard-page.script.ts": {
-      "lines": 159
-    },
     "src/api/dashboard.route.ts": {
       "lines": 101,
       "longFunctions": 1,

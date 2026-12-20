@@ -201,3 +201,30 @@ Même principe que la page d'origine : la coquille est servie sans jeton parce q
 chiffre. Aucun nom ni adresse de candidat n'est affiché, seulement des nombres, et les postes
 (texte saisi par le recruteur) passent par l'échappement. `allowStyleAttributes` n'existe que pour
 la hauteur des barres du graphique.
+
+## `api/dashboard-ui/ui-common.script.ts`
+
+**Avant `export const UI_COMMON_SCRIPT = String.raw`**
+
+Refonte visuelle du 2026-12-20, fondée sur les 123 principes de `REGLES.md` : les deux tableaux
+partagent les mêmes styles (`ui-tokens`, `ui-base`, `ui-cards`) et les mêmes fonctions de cartes
+(ce fichier et `ui-session.script.ts`), pour qu'un même chiffre ait le même aspect partout.
+Une mesure absente n'est plus en rouge : le rouge est réservé à l'erreur réelle, l'absence porte une
+pastille « Non mesuré » en ambre, et l'explication (pourquoi, ce qu'il faudrait) est repliée sous la
+carte. Le chiffre reste le plus gros élément de la carte, la source est repliée.
+
+## `api/dashboard-ui/ui-session.script.ts`
+
+**Avant `export const UI_SESSION_SCRIPT = String.raw`**
+
+Les quatre états sont conçus : chargement (squelette), vide, erreur (avec « Réessayer ») et plein.
+Après un jeton accepté le formulaire disparaît ; un jeton refusé le laisse en place. Le thème choisi
+est mémorisé dans `localStorage`, le jeton reste dans `sessionStorage`.
+
+## `features/dashboard/domain/recruitment/recruitment-follow-specs.ts`
+
+**Avant `export const RECRUITMENT_FOLLOW_SPECS: readonly RecruitmentMetricSpec[] = [`**
+
+Les mesures de qualité du suivi (rappels, agenda, avis), sorties du fichier principal pour tenir la
+limite de 100 lignes. « Créneaux réservés » est désormais une mesure dérivée des tables
+`interview_slot` et `interview_offer` : elle était déclarée absente avant le lot C.

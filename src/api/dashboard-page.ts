@@ -13,21 +13,29 @@ export const DASHBOARD_PAGE = String.raw`<!doctype html>
 ${DASHBOARD_STYLES}</style>
 </head>
 <body>
+<a class="skip" href="#main">Aller au contenu</a>
 <div class="wrap">
   <header>
     <div class="rail" id="rail">EN ATTENTE DU JETON</div>
     <h1>Marcel — activité sur la plateforme</h1>
     <p class="lede">
       Lecture seule, <b>zéro token de modèle</b> : chaque chiffre sort d'une requête SQL. Une
-      mesure que ce produit ne sait pas faire n'affiche pas <span class="rail">0</span> — elle dit
-      pourquoi elle est absente, et ce qu'il faudrait pour l'obtenir.
+      mesure que ce produit ne sait pas faire n'affiche pas zéro : elle dit pourquoi elle est
+      absente, et ce qu'il faudrait pour l'obtenir.
     </p>
     <div class="bar">
-      <input id="token" type="password" placeholder="Jeton du tableau de bord" autocomplete="off" />
-      <button id="go">Ouvrir</button>
-      <button id="pause">Pause</button>
-      <button id="theme">Thème</button>
-      <span class="state" id="state">—</span>
+      <form class="login" id="auth">
+        <label for="token">Jeton du tableau de bord</label>
+        <input id="token" type="password" autocomplete="current-password" required />
+        <button id="go" class="primary" type="submit">Ouvrir</button>
+      </form>
+      <div class="tools">
+        <button id="pause" type="button">Pause</button>
+        <button id="theme" type="button">Thème</button>
+        <button id="logout" type="button">Changer de jeton</button>
+      </div>
+      <span class="status idle" id="state" aria-live="polite">Jeton requis</span>
+      <span class="updated" id="updated"></span>
     </div>
   </header>
 
@@ -35,8 +43,7 @@ ${DASHBOARD_STYLES}</style>
 
   <footer>
     Fenêtre glissante de <span id="win">24</span> h pour l'activité, <span id="livewin">60</span> min
-    pour le direct — c'est <span class="rail">CONVERSATION_TTL_MS</span>, le même TTL qui gouverne
-    déjà la mémoire et le routage collant. Rafraîchissement toutes les 15 s.
+    pour le direct. Rafraîchissement toutes les 15 s.
   </footer>
 </div>
 

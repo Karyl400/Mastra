@@ -24,6 +24,8 @@ export interface RecruitmentFacts {
   readonly feedbackAsked: number;
   readonly feedbackAnswered: number;
   readonly feedbackDeclined: number;
+  readonly slotsOffered: number;
+  readonly slotsBooked: number;
   readonly topPositions: readonly PositionCount[];
   readonly upcomingPerDay: readonly DayCount[];
   readonly unreadableTables: readonly string[];

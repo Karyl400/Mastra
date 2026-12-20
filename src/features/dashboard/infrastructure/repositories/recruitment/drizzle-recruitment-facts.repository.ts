@@ -4,7 +4,7 @@ import {
   type RecruitmentFacts,
   type RecruitmentFactsRepository,
 } from '../../../domain/recruitment/recruitment-facts';
-import { readPendingAndFeedback, readSentRows } from './recruitment-fact-queries';
+import { readPendingAndFeedback, readSentRows, readSlots } from './recruitment-fact-queries';
 import { assemble } from './recruitment-fact-assembly';
 
 export class DrizzleRecruitmentFactsRepository implements RecruitmentFactsRepository {
@@ -16,7 +16,8 @@ export class DrizzleRecruitmentFactsRepository implements RecruitmentFactsReposi
     const unreadable: string[] = [];
     const windowStart = at - RECRUITMENT_WINDOW_DAYS * 24 * 60 * 60 * 1000;
     const sent = await readSentRows(db, at, windowStart, unreadable);
-    const rest = await readPendingAndFeedback(db, windowStart, unreadable);
+    const base = await readPendingAndFeedback(db, windowStart, unreadable);
+    const rest = { ...base, slots: await readSlots(db, windowStart, unreadable) };
     return assemble(at, sent, rest, unreadable);
   }
 }

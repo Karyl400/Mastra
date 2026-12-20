@@ -21,6 +21,17 @@ export async function readSentRows(
   return { totals, positions, days };
 }
 
+export function readSlots(db: DatabaseInstance, windowStart: number, unreadable: string[]) {
+  return readOrMark(['interview_slot', 'interview_offer'], unreadable, () =>
+    db.all<Record<string, number>>(sql`
+      SELECT COUNT(*) AS offered,
+        SUM(CASE WHEN s.status = 'booked' THEN 1 ELSE 0 END) AS booked
+      FROM interview_slot s JOIN interview_offer o ON o.id = s.offer_id
+      WHERE o.created_at >= ${windowStart}
+    `),
+  );
+}
+
 export async function readPendingAndFeedback(
   db: DatabaseInstance,
   windowStart: number,

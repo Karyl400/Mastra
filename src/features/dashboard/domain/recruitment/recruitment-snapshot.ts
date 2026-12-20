@@ -27,6 +27,7 @@ const COUNTS: Record<string, Numeric> = {
 const RATES: Record<string, readonly [Numeric, Numeric]> = {
   'recruitment.reminderRate': ['reminderWanted', 'sentInWindow'],
   'recruitment.reminderDone': ['reminded', 'reminderWanted'],
+  'recruitment.slots': ['slotsBooked', 'slotsOffered'],
   'recruitment.calendarRate': ['calendarLinked', 'sentInWindow'],
   'recruitment.feedbackRate': ['feedbackAnswered', 'feedbackAsked'],
 };

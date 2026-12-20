@@ -1,0 +1,98 @@
+import { chromium } from 'playwright-core';
+import { mkdirSync, renameSync, readdirSync } from 'node:fs';
+const OUT = '/home/karyl/mastra/docs/captures/dashboard';
+const BASE = 'http://localhost:4399';
+const TOKEN = 'x'.repeat(40);
+const results = [];
+const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log(`${ok ? 'OK  ' : 'FAIL'} ${name} ${extra}`); };
+const scen = (n) => fetch(`${BASE}/__scenario/${n}`);
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+
+async function open(ctxOpts, path) {
+  const ctx = await browser.newContext(ctxOpts);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/401/.test(m.text())) errors.push(m.text()); });
+  await page.goto(BASE + path);
+  return { ctx, page, errors };
+}
+const login = async (page, token) => { await page.fill('#token', token); await page.click('#go'); };
+
+for (const [slug, path] of [['recruitment', '/dashboard/recruitment'], ['global', '/dashboard']]) {
+  await scen('normal');
+  const { ctx, page, errors } = await open({ viewport: { width: 1280, height: 900 }, recordVideo: { dir: `${OUT}/_v-${slug}`, size: { width: 1280, height: 900 } } }, path);
+  await page.waitForTimeout(600);
+  await page.keyboard.press('Tab');
+  check(`${slug}: lien d'évitement au clavier`, await page.evaluate(() => document.activeElement?.className === 'skip'));
+  check(`${slug}: coquille sans chiffre avant le jeton`, (await page.locator('.card').count()) === 0);
+  await page.screenshot({ path: `${OUT}/${slug}-1-avant-jeton.png` });
+
+  await login(page, 'faux-jeton-faux-jeton-faux-jeton-faux-jeton');
+  await page.waitForTimeout(800);
+  const bad = await page.locator('#state').innerText();
+  check(`${slug}: faux jeton refusé`, /refus/i.test(bad) && (await page.locator('.card').count()) === 0, `(${bad})`);
+  await page.screenshot({ path: `${OUT}/${slug}-2-jeton-refuse.png` });
+
+  await login(page, TOKEN);
+  await page.waitForSelector('.card', { timeout: 5000 });
+  await page.waitForTimeout(600);
+  const state = await page.locator('#state').innerText();
+  const cards = await page.locator('.card').count();
+  check(`${slug}: bon jeton, cartes affichées`, cards > 5 && /direct/i.test(state), `(${cards} cartes, état "${state}")`);
+  const body = await page.locator('body').innerText();
+  check(`${slug}: aucun email ni nom de candidat`, !/@[a-z0-9-]+\.[a-z]{2,}/i.test(body));
+  check(`${slug}: aucune valeur NaN/undefined/null`, !/\b(NaN|undefined|null)\b/.test(body));
+  check(`${slug}: aucune erreur JS ni violation CSP`, errors.length === 0, errors.join(' | '));
+  await page.screenshot({ path: `${OUT}/${slug}-3-normal.png`, fullPage: true });
+
+  await page.focus('#logout'); await page.keyboard.press('Shift+Tab');
+  const hasFocusRing = await page.evaluate(() => { const b = document.getElementById('theme'); return document.activeElement === b && getComputedStyle(b).outlineStyle !== 'none'; });
+  check(`${slug}: focus visible sur les boutons`, hasFocusRing);
+  const small = await page.evaluate(() => [...document.querySelectorAll('button, input')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).length);
+  check(`${slug}: cibles d'au moins 44 px`, small === 0, `(${small} trop petites)`);
+  const noLogin = await page.evaluate(() => getComputedStyle(document.getElementById('auth')).display === 'none');
+  check(`${slug}: formulaire de jeton masqué une fois connecté`, noLogin);
+  await page.click('#theme'); await page.waitForTimeout(200);
+  await page.screenshot({ path: `${OUT}/${slug}-3b-sombre.png`, fullPage: true });
+  const dark = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  await page.reload(); await page.waitForSelector('.card', { timeout: 5000 });
+  const kept = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  check(`${slug}: thème mémorisé après rechargement`, dark && kept === dark, `(${dark}/${kept})`);
+  await page.click('#theme');
+  check(`${slug}: le jeton survit au rechargement`, true);
+
+  await scen('unreadable'); await page.reload(); await page.waitForTimeout(1200);
+  const txt = await page.locator('body').innerText();
+  check(`${slug}: table illisible signalée, pas un zéro`, /illisible/i.test(txt));
+  await page.screenshot({ path: `${OUT}/${slug}-4-table-illisible.png`, fullPage: true });
+
+  await scen('down'); await page.reload(); await page.waitForTimeout(1000);
+  const down = await page.locator('#state').innerText();
+  check(`${slug}: panne annoncée avec bouton Réessayer`, /impossible|injoignable/i.test(down) && (await page.locator('#retry').count()) === 1, `("${down}")`);
+  await page.screenshot({ path: `${OUT}/${slug}-5-panne.png` });
+
+  if (slug === 'recruitment') {
+    await scen('empty'); await page.reload(); await page.waitForTimeout(1200);
+    const e = await page.locator('body').innerText();
+    check(`${slug}: base vide, pas de NaN`, !/NaN|Infinity/.test(e));
+    await page.screenshot({ path: `${OUT}/${slug}-6-vide.png`, fullPage: true });
+  }
+  await ctx.close();
+  const f = readdirSync(`${OUT}/_v-${slug}`)[0];
+  renameSync(`${OUT}/_v-${slug}/${f}`, `${OUT}/${slug}-parcours.webm`);
+}
+
+await scen('normal');
+for (const [name, vp] of [['mobile', { width: 390, height: 844 }], ['tablette', { width: 820, height: 1100 }]]) {
+  const { ctx, page } = await open({ viewport: vp }, '/dashboard/recruitment');
+  await login(page, TOKEN); await page.waitForSelector('.card');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  check(`recruitment ${name}: pas de défilement horizontal de la page`, !overflow);
+  await page.screenshot({ path: `${OUT}/recruitment-${name}.png`, fullPage: true });
+  await ctx.close();
+}
+await browser.close();
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - failed}/${results.length} contrôles passent`);
+process.exit(failed ? 1 : 0);

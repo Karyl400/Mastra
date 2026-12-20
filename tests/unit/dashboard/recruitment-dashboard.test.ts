@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, afterEach } from 'vitest';
 import { createClient, type Client } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
@@ -30,7 +31,33 @@ async function seed(withFeedback = true) {
       'CREATE TABLE interview_feedback (id text PRIMARY KEY, requester_user_id text NOT NULL, candidate_name text, position text, starts_at integer NOT NULL, asked_at integer NOT NULL, status text NOT NULL, opinion text, answered_at integer)',
     );
   }
+  const ddl = readFileSync('scripts/ddl/interview-booking.sql', 'utf8');
+  for (const statement of ddl.split(';').filter((part) => /CREATE/i.test(part))) {
+    await client.execute(statement);
+  }
   const at = NOW.getTime();
+  const offers: [string, number][] = [
+    ['o-new', at - DAY],
+    ['o-old', at - 60 * DAY],
+  ];
+  for (const [id, createdAt] of offers) {
+    await client.execute({
+      sql: 'INSERT INTO interview_offer (id, requester_user_id, created_at, expires_at) VALUES (?,?,?,?)',
+      args: [id, 'U1', createdAt, createdAt + 7 * DAY],
+    });
+  }
+  const slots: [string, string, string][] = [
+    ['s1', 'o-new', 'booked'],
+    ['s2', 'o-new', 'open'],
+    ['s3', 'o-new', 'open'],
+    ['s4', 'o-old', 'booked'],
+  ];
+  for (const [id, offer, status] of slots) {
+    await client.execute({
+      sql: 'INSERT INTO interview_slot (id, offer_id, starts_at, status) VALUES (?,?,?,?)',
+      args: [id, offer, at + 3 * DAY, status],
+    });
+  }
   const rows: [string, number, number, string, number | null, number | null][] = [
     ['a@x.com', at + 2 * DAY, at - DAY, 'U1', 1, null],
     ['b@x.com', at + 10 * DAY, at - 2 * DAY, 'U2', 1, at - DAY],
@@ -46,6 +73,14 @@ async function seed(withFeedback = true) {
 }
 
 describe('tableau de bord du recrutement', () => {
+  it('compte les créneaux réservés sur ceux proposés dans la fenêtre', async () => {
+    const repo = await seed();
+    const facts = await repo.readFacts(NOW);
+    expect([facts.slotsBooked, facts.slotsOffered]).toEqual([1, 3]);
+    const slots = buildRecruitmentSnapshot(facts).find((m) => m.key === 'recruitment.slots');
+    expect(slots?.reading).toEqual({ available: true, value: 33, detail: '1 / 3' });
+  });
+
   it('compte à partir des tables, sans afficher aucun candidat', async () => {
     const repo = await seed();
     const facts = await repo.readFacts(NOW);
@@ -98,7 +133,6 @@ describe('tableau de bord du recrutement', () => {
         'recruitment.applications',
         'recruitment.candidateReplies',
         'recruitment.noShows',
-        'recruitment.slots',
       ]),
     );
   });

@@ -1,0 +1,54 @@
+import { createServer } from 'node:http';
+import { DASHBOARD_PAGE, DASHBOARD_PAGE_POLICY } from '/home/karyl/mastra/src/api/dashboard-page';
+import { RECRUITMENT_PAGE, RECRUITMENT_PAGE_POLICY } from '/home/karyl/mastra/src/api/recruitment-dashboard/recruitment-page';
+import { authorizeDashboard } from '/home/karyl/mastra/src/api/dashboard.route';
+import { buildSnapshot } from '/home/karyl/mastra/src/features/dashboard/domain/services/dashboard-snapshot';
+import { buildRecruitmentSnapshot } from '/home/karyl/mastra/src/features/dashboard/domain/recruitment/recruitment-snapshot';
+
+const TOKEN = 'x'.repeat(40);
+const now = Date.now();
+let current = 'normal';
+const scenario = () => current;
+
+const rec = (empty: boolean, unreadable: string[]) => ({
+  upcoming: empty ? 0 : 7, next7Days: empty ? 0 : 4, sentInWindow: empty ? 0 : 22,
+  reminderWanted: empty ? 0 : 18, reminded: empty ? 0 : 12, calendarLinked: empty ? 0 : 15,
+  requesters: empty ? 0 : 2, pending: empty ? 0 : 1, feedbackAsked: empty ? 0 : 9,
+  feedbackAnswered: empty ? 0 : 6, feedbackDeclined: empty ? 0 : 1, slotsOffered: empty ? 0 : 9, slotsBooked: empty ? 0 : 4,
+  topPositions: empty ? [] : [{ position: 'Développeur backend', count: 9 }, { position: 'Designer produit', count: 5 }],
+  upcomingPerDay: Array.from({ length: 14 }, (_, i) => ({ day: new Date(now + i * 864e5).toISOString().slice(0, 10), count: empty ? 0 : [0,2,1,0,3,1,0,0,2,0,1,0,0,1][i] })),
+  unreadableTables: unreadable,
+});
+
+const dash = (unreadable: string[]) => ({
+  directoryPeople: 7, directoryLinked: 2, employeeRecords: 3, progressCompleted: 3, interviewsFilled: 1,
+  completionDurationsMs: [600000, 1800000], userTurns: 120, assistantTurns: 118,
+  assistantTurnsFollowedByUser: 70, assistantTurnsAnswerable: 100, distinctUsers: 5,
+  humanReplyDelaysMs: [30000, 90000], modelHandledMessages: 80, agentRuns: 90, agentRunsFailed: 3,
+  injectionsBlocked: 2, requalifiedResponses: 1, latenciesMs: [], toolCallCounts: { sendNotification: 4 },
+  notificationsTotal: 20, notificationsFailed: 1, documentsTotal: 10, documentsDelivered: 9,
+  auditFailures: 0, rateLimited: 2, activeUsers: 3, openConversations: 2,
+  feed: Array.from({ length: 8 }, (_, i) => ({ at: now - i * 60000, kind: (['user','assistant','audit'] as const)[i % 3], agentId: 'recruitmentAgent', action: i % 3 === 2 ? 'AGENT_RUN' : null, conversationRef: 'a1b2c3d4', length: 40 + i })),
+  unreadableTables: unreadable,
+});
+
+createServer((req, res) => {
+  const url = (req.url ?? '').split('?')[0];
+  const html = (body: string, csp: string) => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': csp, 'cache-control': 'no-store' }); res.end(body); };
+  const json = (code: number, body: unknown) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
+  if (url.startsWith('/__scenario/')) { current = url.slice(12); res.writeHead(204); return res.end(); }
+  if (url === '/dashboard') return html(DASHBOARD_PAGE, DASHBOARD_PAGE_POLICY);
+  if (url === '/dashboard/recruitment') return html(RECRUITMENT_PAGE, RECRUITMENT_PAGE_POLICY);
+  const v = authorizeDashboard(req.headers.authorization, TOKEN);
+  if (url === '/dashboard/metrics' || url === '/dashboard/recruitment/metrics') {
+    if (!v.ok) return json(v.status, { ok: false, reason: v.reason });
+    const s = scenario();
+    if (s === 'down') return json(503, { ok: false, reason: 'facts_unavailable' });
+    const unreadable = s === 'unreadable' ? ['sent_interviews'] : [];
+    const base = { ok: true, at: new Date().toISOString(), unreadableTables: unreadable };
+    if (url === '/dashboard/metrics') return json(200, { ...base, windowHours: 24, liveWindowMinutes: 15, metrics: buildSnapshot(dash(unreadable) as never), feed: dash(unreadable).feed });
+    const f = rec(s === 'empty', unreadable);
+    return json(200, { ...base, metrics: buildRecruitmentSnapshot(f as never), upcomingPerDay: f.upcomingPerDay });
+  }
+  res.writeHead(404); res.end();
+}).listen(4399, () => console.log('ready'));

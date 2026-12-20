@@ -32,14 +32,4 @@ export const RECRUITMENT_ABSENT_SPECS: readonly RecruitmentMetricSpec[] = [
       'Un statut ou une colonne dédiée écrite au moment du signalement.',
     ),
   },
-  {
-    key: 'recruitment.slots',
-    label: 'Créneaux réservés par les candidats',
-    unit: 'count',
-    source: absent(
-      'no_mechanism',
-      'Le candidat ne choisit pas son créneau : la date est fixée par le recruteur dans sa demande.',
-      'La réservation par lien (lot suivant), avec retrait du créneau pris.',
-    ),
-  },
 ];

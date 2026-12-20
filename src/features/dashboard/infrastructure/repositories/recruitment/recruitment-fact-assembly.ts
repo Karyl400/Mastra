@@ -4,7 +4,7 @@ import {
   type RecruitmentFacts,
 } from '../../../domain/recruitment/recruitment-facts';
 import { num } from '../dashboard-fact-readers';
-import type { readPendingAndFeedback, readSentRows } from './recruitment-fact-queries';
+import type { readPendingAndFeedback, readSentRows, readSlots } from './recruitment-fact-queries';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -21,7 +21,9 @@ function perDay(now: number, startsAt: readonly number[]): DayCount[] {
 }
 
 type Sent = Awaited<ReturnType<typeof readSentRows>>;
-type Rest = Awaited<ReturnType<typeof readPendingAndFeedback>>;
+type Rest = Awaited<ReturnType<typeof readPendingAndFeedback>> & {
+  slots: Awaited<ReturnType<typeof readSlots>>;
+};
 
 function sentPart(at: number, sent: Sent) {
   const t = sent.totals[0] ?? {};
@@ -46,7 +48,10 @@ function sentPart(at: number, sent: Sent) {
 
 function restPart(rest: Rest) {
   const f = rest.feedback[0] ?? {};
+  const slots = rest.slots[0] ?? {};
   return {
+    slotsOffered: num(slots.offered),
+    slotsBooked: num(slots.booked),
     pending: num(rest.pending[0]?.total),
     feedbackAsked: num(f.asked),
     feedbackAnswered: num(f.answered),
