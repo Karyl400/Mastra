@@ -1,10 +1,29 @@
 export const UI_SESSION_SCRIPT = String.raw`
+  var paused = false, timer = null, pollFn = null, everyMs = 15000, lastHtml = '';
+  var TOKEN_KEY = 'marcel.dashboard', TIMEOUT_MS = 10000;
+
   function setState(kind, text) {
     $('state').className = 'status ' + kind;
     $('state').textContent = text;
   }
 
-  function setAuthed(on) { document.body.classList.toggle('authed', on); $('go').disabled = false; }
+  function setAuthed(on) { document.body.classList.toggle('authed', on); }
+  function setRail(at) { $('rail').textContent = 'Instantané du ' + at.slice(0, 10) + ' à ' + at.slice(11, 16) + ' UTC'; }
+
+  function swap(html) {
+    if (html === lastHtml) return;
+    lastHtml = html;
+    var main = $('main'), keys = {}, y = window.scrollY, focus = document.activeElement;
+    var focusKey = focus && focus.tagName === 'SUMMARY' ? focus.textContent : null;
+    [].forEach.call(main.querySelectorAll('details'), function (d) { keys[d.textContent.slice(0, 40)] = d.open; });
+    main.innerHTML = html;
+    [].forEach.call(main.querySelectorAll('details'), function (d) {
+      var k = d.textContent.slice(0, 40);
+      if (k in keys) d.open = keys[k];
+      if (focusKey !== null && d.firstChild.textContent === focusKey) d.firstChild.focus({ preventScroll: true });
+    });
+    window.scrollTo(0, y);
+  }
 
   function loading() {
     if ($('main').children.length) return;
@@ -14,8 +33,9 @@ export const UI_SESSION_SCRIPT = String.raw`
 
   function failure(text) {
     if (!$('main').querySelector('.card:not(.skel)')) {
-      $('main').innerHTML = '<div class="state-box bad"><p>' + esc(text) + '</p>'
-        + '<button id="retry" class="primary">Réessayer</button></div>';
+      lastHtml = '';
+      $('main').innerHTML = '<div class="state-box bad" role="alert"><p>' + esc(text) + '</p>'
+        + '<button id="retry" class="primary" type="button">Réessayer</button></div>';
       $('retry').onclick = function () { start(); };
     }
   }
@@ -24,6 +44,7 @@ export const UI_SESSION_SCRIPT = String.raw`
     if (!lastAt) return;
     var s = Math.round((Date.now() - lastAt) / 1000);
     $('updated').textContent = 'Mis à jour il y a ' + (s < 60 ? s + ' s' : Math.round(s / 60) + ' min');
+    $('updated').title = new Date(lastAt).toLocaleString('fr-FR');
   }
 
   function applyTheme(mode) {
@@ -32,26 +53,39 @@ export const UI_SESSION_SCRIPT = String.raw`
   }
 
   function toggleTheme() {
-    var root = document.documentElement, t = root.getAttribute('data-theme');
+    var t = document.documentElement.getAttribute('data-theme');
     var dark = t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches);
     applyTheme(dark ? 'light' : 'dark');
   }
 
-  function initCommon(onLogin) {
+  function syncGo() { $('go').disabled = !$('token').value.trim(); }
+
+  function initCommon(poll, ms) {
+    pollFn = poll; everyMs = ms;
     try { var saved = localStorage.getItem('marcel.theme'); if (saved) applyTheme(saved); } catch (e) {}
+    ['input', 'change', 'keyup'].forEach(function (ev) { $('token').addEventListener(ev, syncGo); });
     $('auth').onsubmit = function (e) {
       e.preventDefault();
       var v = $('token').value.trim();
-      if (v) sessionStorage.setItem('marcel.dashboard', v);
-      $('token').value = '';
-      onLogin();
+      if (v) sessionStorage.setItem(TOKEN_KEY, v);
+      $('token').value = ''; syncGo();
+      start();
+    };
+    $('reveal').onclick = function () {
+      var show = $('token').type === 'password';
+      $('token').type = show ? 'text' : 'password';
+      $('reveal').textContent = show ? 'Masquer le jeton' : 'Afficher le jeton';
+    };
+    $('pause').onclick = function () {
+      paused = !paused;
+      $('pause').textContent = paused ? 'Reprendre' : 'Mettre en pause';
+      start();
     };
     $('theme').onclick = toggleTheme;
-    $('logout').onclick = function () {
-      sessionStorage.removeItem('marcel.dashboard');
-      location.reload();
-    };
+    $('logout').onclick = function () { sessionStorage.removeItem(TOKEN_KEY); location.reload(); };
     setInterval(tick, 5000);
+    syncGo();
+    if (sessionStorage.getItem(TOKEN_KEY)) start();
   }
 
   function stamp() { lastAt = Date.now(); tick(); }

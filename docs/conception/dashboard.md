@@ -213,6 +213,12 @@ Une mesure absente n'est plus en rouge : le rouge est réservé à l'erreur rée
 pastille « Non mesuré » en ambre, et l'explication (pourquoi, ce qu'il faudrait) est repliée sous la
 carte. Le chiffre reste le plus gros élément de la carte, la source est repliée.
 
+## `api/dashboard-ui/ui-poll.script.ts`
+
+**Avant `export const UI_POLL_SCRIPT = String.raw`**
+
+Le relevé périodique est écrit une seule fois pour les deux pages. Il borne la requête à 10 s (un squelette de chargement ne doit pas tourner sans fin) et ne parle de « route fermée » que pour le vrai motif (jeton non configuré) : un 503 ordinaire est une panne, pas une fermeture. Le banc l'a prouvé en attrapant la confusion pendant la refonte.
+
 ## `api/dashboard-ui/ui-session.script.ts`
 
 **Avant `export const UI_SESSION_SCRIPT = String.raw`**

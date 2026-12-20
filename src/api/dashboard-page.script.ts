@@ -1,5 +1,6 @@
 import { UI_COMMON_SCRIPT } from './dashboard-ui/ui-common.script';
 import { UI_SESSION_SCRIPT } from './dashboard-ui/ui-session.script';
+import { UI_POLL_SCRIPT } from './dashboard-ui/ui-poll.script';
 
 export const DASHBOARD_SCRIPT = String.raw`(function () {
   var FAMILIES = [
@@ -17,78 +18,51 @@ export const DASHBOARD_SCRIPT = String.raw`(function () {
      "Suivre une cohorte, repérer un pic, voir un fil s'ouvrir. Le flux ne transporte AUCUN contenu de message : horodatage, rôle, agent, longueur, empreinte de la conversation."]
   ];
 
-${UI_COMMON_SCRIPT}${UI_SESSION_SCRIPT}
-  var timer = null, paused = false;
+${UI_COMMON_SCRIPT}${UI_POLL_SCRIPT}${UI_SESSION_SCRIPT}
+  var HERO = ['live.activeUsers', 'live.openConversations', 'onboarding.completionRate', 'engagement.messages'];
+  var KINDS = { user: 'Personne', assistant: 'Marcel', audit: 'Système' };
+  var AGENTS = { onboardingOrchestrator: 'Accueil', notificationAgent: 'Notifications', knowledgeAgent: 'Connaissance', recruitmentAgent: 'Recrutement' };
 
   function feedTable(feed) {
-    if (!feed.length) return '<div class="state-box">Aucun tour dans la fenêtre. Dès qu’une conversation aura lieu, elle apparaîtra ici.</div>';
+    if (!feed.length) return '<div class="state-box">Aucun échange dans la fenêtre. Dès qu’une conversation aura lieu, elle apparaîtra ici.</div>';
     var rows = feed.map(function (e) {
       var d = new Date(e.at);
       return '<tr><td>' + esc(d.toISOString().slice(11, 19)) + '</td>'
-        + '<td class="role-' + esc(e.kind) + '">' + esc(e.kind) + '</td>'
-        + '<td>' + esc(e.agentId || '—') + '</td>'
+        + '<td class="role-' + esc(e.kind) + '">' + esc(KINDS[e.kind] || e.kind) + '</td>'
+        + '<td>' + esc(AGENTS[e.agentId] || e.agentId || '—') + '</td>'
         + '<td>' + esc(e.conversationRef) + '</td>'
-        + '<td>' + esc(e.length) + ' car.</td></tr>';
+        + '<td class="num">' + esc(e.length) + ' car.</td></tr>';
     }).join('');
-    return '<div class="feed"><table><caption>Derniers tours, sans aucun contenu de message</caption><thead><tr>'
+    return '<div class="feed"><table><caption>Derniers échanges, sans aucun contenu de message</caption><thead><tr>'
       + '<th scope="col">Heure (UTC)</th><th scope="col">Rôle</th><th scope="col">Agent</th>'
-      + '<th scope="col">Fil</th><th scope="col">Taille</th>'
+      + '<th scope="col">Fil</th><th scope="col" class="num">Taille</th>'
       + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   function section(f, data) {
-    var metrics = data.metrics.filter(function (m) { return m.family === f[0]; });
+    var metrics = data.metrics.filter(function (m) { return m.family === f[0] && HERO.indexOf(m.key) < 0; });
     if (!metrics.length) return '';
     var html = '<h2>' + esc(f[1]) + '</h2><details class="why"><summary>Comment lire cette section</summary><p>'
       + f[2] + '</p></details><div class="grid">' + metrics.map(card).join('') + '</div>';
-    return f[0] === 'live' ? html + '<h2>Flux récent</h2>' + feedTable(data.feed) : html;
+    return f[0] === 'live' ? html + '<h2>Les derniers échanges</h2>' + feedTable(data.feed) : html;
+  }
+
+  function hero(data) {
+    var cards = HERO.map(function (k) { return data.metrics.filter(function (m) { return m.key === k; })[0]; }).filter(Boolean);
+    return '<h2>En ce moment</h2><p class="section-note">Les quatre mesures à regarder en premier.</p><div class="grid hero">'
+      + cards.map(card).join('') + '</div>';
   }
 
   function render(data) {
     $('win').textContent = data.windowHours;
     $('livewin').textContent = data.liveWindowMinutes;
-    $('rail').textContent = 'INSTANTANÉ ' + data.at.slice(0, 19).replace('T', ' ') + ' UTC';
+    setRail(data.at);
     var html = data.unreadableTables.length
       ? '<p class="note"><b>Tables illisibles sur cette base :</b> ' + esc(data.unreadableTables.join(', '))
         + '. Les mesures qui en dépendent sont marquées indisponibles ; les autres sont intactes.</p>' : '';
-    $('main').innerHTML = html + FAMILIES.map(function (f) { return section(f, data); }).join('');
+    swap(html + hero(data) + FAMILIES.map(function (f) { return section(f, data); }).join(''));
   }
 
-  function refused(out) {
-    var missing = out.s === 503 && out.b.reason === 'dashboard_token_not_configured';
-    setAuthed(false);
-    setState('bad', missing ? 'Route fermée' : 'Jeton refusé');
-    failure(missing ? 'Le serveur n’a pas de jeton configuré : la route refuse de servir.'
-      : 'Ce jeton n’est pas accepté. Vérifie-le puis réessaie.');
-  }
-
-  function poll() {
-    var token = sessionStorage.getItem('marcel.dashboard');
-    if (!token) { setState('idle', 'Jeton requis'); return; }
-    loading();
-    fetch('/dashboard/metrics', { headers: { authorization: 'Bearer ' + token } })
-      .then(function (res) { return res.json().then(function (b) { return { s: res.status, b: b }; }); })
-      .then(function (out) {
-        if (out.s === 401 || out.s === 503 && out.b.reason === 'dashboard_token_not_configured') return refused(out);
-        if (!out.b.ok) { setAuthed(true); setState('bad', 'Lecture impossible'); return failure('La lecture a échoué côté serveur. Réessaie dans un instant.'); }
-        setAuthed(true); setState(paused ? 'idle' : 'live', paused ? 'En pause' : 'En direct');
-        render(out.b); stamp();
-      })
-      .catch(function () { setState('bad', 'Injoignable'); failure('Le serveur ne répond pas. Vérifie ta connexion.'); });
-  }
-
-  function start() {
-    if (timer) clearInterval(timer);
-    poll();
-    if (!paused) timer = setInterval(poll, 15000);
-  }
-
-  initCommon(start);
-  $('pause').onclick = function () {
-    paused = !paused;
-    $('pause').textContent = paused ? 'Reprendre' : 'Pause';
-    start();
-  };
-  if (sessionStorage.getItem('marcel.dashboard')) start();
+  initCommon(function () { pollData('/dashboard/metrics', render); }, 15000);
 })();
 `;

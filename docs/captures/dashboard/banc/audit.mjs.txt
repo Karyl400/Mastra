@@ -1,0 +1,72 @@
+import { chromium } from 'playwright-core';
+const BASE='http://localhost:4399', TOKEN='x'.repeat(40);
+const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const out=[];const check=(n,ok,x='')=>{out.push(ok);console.log(`${ok?'OK  ':'FAIL'} ${n} ${x}`)};
+await fetch(BASE+'/__scenario/normal');
+const SCALE=[0,4,8,12,16,24,32,48,64];
+for(const [slug,path] of [['recruitment','/dashboard/recruitment'],['global','/dashboard']]){
+  const ctx=await browser.newContext({viewport:{width:1280,height:900},bypassCSP:true});const page=await ctx.newPage();
+  const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('response',r=>{if(r.status()===404)errs.push('404 '+r.url())});page.on('pageerror',e=>errs.push(e.message));
+  await page.goto(BASE+path);
+  check(`${slug}: Ouvrir désactivé champ vide`, await page.locator('#go').isDisabled());
+  await page.fill('#token',TOKEN);
+  check(`${slug}: Ouvrir actif après saisie`, await page.locator('#go').isEnabled());
+  await page.click('#reveal');
+  check(`${slug}: afficher le jeton`, (await page.getAttribute('#token','type'))==='text');
+  await page.click('#reveal');
+  check(`${slug}: aide visible sous le champ`, /administrateur/.test(await page.locator('#hint').innerText()));
+  await page.click('#go');await page.waitForSelector('.card');await page.waitForTimeout(500);
+  check(`${slug}: bouton pause présent`, await page.locator('#pause').count()===1);
+  const r=await page.evaluate((SCALE)=>{
+    const all=[...document.querySelectorAll('body *')].filter(e=>e.offsetParent!==null||e.tagName==='SUMMARY');
+    const sizes=new Set(),radii=new Set(),badSpace=new Set(),fams=new Set();
+    let bordBg=0,tiny=0,fixed=0,badLine=0;
+    for(const e of all){const c=getComputedStyle(e);
+      if(e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){sizes.add(c.fontSize);fams.add(c.fontFamily.split(',')[0]);}
+      const rd=parseFloat(c.borderTopLeftRadius);if(rd>0&&rd<100)radii.add(c.borderTopLeftRadius);
+      for(const p of ['paddingTop','paddingRight','paddingBottom','paddingLeft','marginTop','marginBottom','rowGap','columnGap']){const v=parseFloat(c[p]);if(v>0&&e.className!=='src'&&!SCALE.includes(Math.round(v*100)/100))badSpace.add(`${e.tagName.toLowerCase()}.${e.className}:${p}=${v}`);}
+      const hasBorder=['Top','Left'].some(s=>parseFloat(c['border'+s+'Width'])>0&&c['border'+s+'Style']!=='none');
+      const bg=c.backgroundColor!=='rgba(0, 0, 0, 0)';
+      if(hasBorder&&bg&&e.closest('.card, .feed, .chart-box, .login, .state-box'))bordBg++;
+      if(c.position==='fixed'||c.position==='sticky')fixed++;
+      if(['BUTTON','INPUT','SUMMARY','A'].includes(e.tagName)){const b=e.getBoundingClientRect();if(b.height<24||b.width<24)tiny++;}
+      if(e.tagName==='P'){const w=e.getBoundingClientRect().width;const fs=parseFloat(c.fontSize);if(w/fs*1.8>75*1.8&&w/(fs*0.5)>75*1.0&&w>fs*40)badLine++}
+    }
+    const hs=[...document.querySelectorAll('h1,h2,h3,h4')].map(h=>+h.tagName[1]);let skip=0;for(let i=1;i<hs.length;i++)if(hs[i]-hs[i-1]>1)skip++;
+    const th=[...document.querySelectorAll('td.num')].every(td=>getComputedStyle(td).textAlign==='right');
+    return{sizes:[...sizes],radii:[...radii],badSpace:[...badSpace].slice(0,12),nBad:badSpace.size,fams:[...fams],bordBg,tiny,fixed,skip,h1:hs.filter(x=>x===1).length,numRight:th,main:!!document.querySelector('main#main'),
+      widest:Math.max(...[...document.querySelectorAll('p.lede,p.section-note,details.why')].map(e=>e.getBoundingClientRect().width/parseFloat(getComputedStyle(e).fontSize)*0.5))};
+  },SCALE);
+  console.log(JSON.stringify(r));
+  check(`${slug}: ≤ 6 tailles de police`, r.sizes.length<=6, JSON.stringify(r.sizes));
+  check(`${slug}: un seul rayon d'angle`, r.radii.length<=1, JSON.stringify(r.radii));
+  check(`${slug}: espacements sur l'échelle`, r.nBad===0, JSON.stringify(r.badSpace));
+  check(`${slug}: pas de fond + bordure sur surfaces`, r.bordBg===0, `(${r.bordBg})`);
+  check(`${slug}: cibles ≥ 24 px (summary compris)`, r.tiny===0, `(${r.tiny})`);
+  check(`${slug}: aucun élément fixe`, r.fixed===0);
+  check(`${slug}: pas de saut de niveau de titre`, r.skip===0, `(h1=${r.h1})`);
+  check(`${slug}: nombres du tableau à droite`, r.numRight);
+  check(`${slug}: 2 familles de police au plus`, r.fams.length<=2, JSON.stringify(r.fams));
+  // rafraichissement conserve les volets ouverts
+  const d=page.locator('details.src').first();await d.locator('summary').click();
+  const before=await page.evaluate(()=>document.querySelectorAll('details.src[open]').length);
+  await page.evaluate(()=>{window.scrollTo(0,300);document.getElementById('pause').click();document.getElementById('pause').click();});await page.waitForTimeout(700);
+  const after=await page.evaluate(()=>document.querySelectorAll('details.src[open]').length);
+  const y=await page.evaluate(()=>Math.round(window.scrollY));
+  check(`${slug}: rafraîchissement garde volets ouverts et défilement`, before===after&&before>=1&&y>=250, `(${before}/${after}, y=${y})`);
+  // espacement du texte 1.4.12
+  await page.addStyleTag({content:'*{line-height:1.5 !important;letter-spacing:.12em !important;word-spacing:.16em !important} p{margin-bottom:2em !important}'});
+  await page.waitForTimeout(200);
+  check(`${slug}: espacement du texte WCAG 1.4.12 sans débordement`, await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+  check(`${slug}: aucune erreur JS/CSP`, errs.length===0, errs.join('|'));
+  for(const w of [320,640]){await page.setViewportSize({width:w,height:800});await page.waitForTimeout(150);
+    check(`${slug}: pas de défilement horizontal à ${w}px`, await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));}
+  await ctx.close();
+}
+// panne : alerte annoncée
+await fetch(BASE+'/__scenario/down');
+const ctx=await browser.newContext();const p=await ctx.newPage();await p.goto(BASE+'/dashboard');await p.fill('#token',TOKEN);await p.click('#go');await p.waitForTimeout(1200);
+check('panne: message dans un role=alert', await p.locator('[role=alert] #retry, .state-box[role=alert]').count()>=1);
+await fetch(BASE+'/__scenario/normal');
+console.log(out.filter(Boolean).length+'/'+out.length);
+await browser.close();
