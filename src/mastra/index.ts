@@ -19,7 +19,6 @@ import { buildRuntimeDependencies } from './runtime-dependencies';
 import { buildAgentTools } from './agent-tools';
 import { buildAttachmentTools } from './attachment-tools';
 import { runBootChecks } from './boot-checks';
-
 import { slackEventsRoute, slackEventsWorkRoute } from '../api/slack-events.route';
 import { publicRoutes } from '../api/public/public-routes';
 import { remindersDispatchRoute } from '../api/reminders-dispatch.route';
@@ -32,6 +31,7 @@ import { createCallerErrorMiddleware } from '../shared/security/caller-error-map
 import { createToolExecutionGuard } from '../shared/security/tool-execution-guard';
 import { createRequestContextGuard } from '../shared/security/request-context-guard';
 import { createSecurityHeadersMiddleware } from '../shared/security/http-headers';
+import { disabledPagesMiddleware } from '../shared/dashboard-login/enabled-pages';
 import { createAgentApiGuard } from '../shared/security/agent-api-guard';
 import { logger } from '../shared/logger';
 
@@ -95,7 +95,6 @@ const knowledgeAgent = makeKnowledgeAgent({
   findExpertise,
   findPersonByName,
 });
-
 const recruitmentAgent = makeRecruitmentAgent({
   scheduleCandidateInterview,
   cancelCandidateInterview,
@@ -141,6 +140,7 @@ export const mastra = new Mastra({
     ],
     middleware: [
       { path: '*', handler: createSecurityHeadersMiddleware() },
+      { path: '*', handler: disabledPagesMiddleware },
       {
         path: '/api/*',
         handler: createToolExecutionGuard({

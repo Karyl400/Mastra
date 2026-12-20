@@ -1,3 +1,4 @@
+import { enabledPages } from '../../../../shared/dashboard-login/enabled-pages';
 import type { DashboardPage } from '../../../../shared/dashboard-login/pages';
 
 export interface LoginMember {
@@ -12,6 +13,7 @@ export interface LoginMember {
 export interface LoginRules {
   readonly domains: readonly string[];
   readonly admins: readonly string[];
+  readonly pages?: readonly DashboardPage[];
 }
 
 export function parseList(raw: string | undefined): string[] {
@@ -26,6 +28,7 @@ export function rulesFromEnv(env: NodeJS.ProcessEnv = process.env): LoginRules {
   return {
     domains: domains.length ? domains : ['kissohq.com'],
     admins: parseList(env.DASHBOARD_ADMIN_EMAILS),
+    pages: enabledPages(env.DASHBOARD_PAGES),
   };
 }
 
@@ -45,5 +48,9 @@ export function pagesFor(
     return null;
   }
   const wide = member.isManager || admin;
-  return wide ? ['global', 'recruitment', 'observability'] : ['recruitment'];
+  const granted: DashboardPage[] = wide
+    ? ['global', 'recruitment', 'observability']
+    : ['recruitment'];
+  const open = granted.filter((page) => !rules.pages || rules.pages.includes(page));
+  return open.length ? open : null;
 }

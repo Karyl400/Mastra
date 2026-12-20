@@ -11,6 +11,8 @@ export const UI_COMMON_SCRIPT = String.raw`
   var UNITS = { percent: ' %', minutes: ' min', ms: ' ms', count: '' };
   var $ = function (id) { return document.getElementById(id); };
   var lastAt = 0;
+  var HELP = {};
+  var STATE = function () { return null; };
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
@@ -34,14 +36,23 @@ export const UI_COMMON_SCRIPT = String.raw`
       + '</article>';
   }
 
+  function helpLines(m, st) {
+    var h = HELP[m.key];
+    if (!h) return '';
+    var chip = st ? '<span class="chip ' + st.cls + '">' + esc(st.text) + '</span>' : '';
+    return '<p class="help">' + esc(h[0]) + '</p>' + chip
+      + (h[1] && (!st || st.cls !== 'ok') ? '<p class="help todo"><b>À faire :</b> ' + esc(h[1]) + '</p>' : '');
+  }
+
   function card(m) {
     var r = m.reading;
     if (!r.available) return gapCard(m);
     var warn = r.detail && r.detail.indexOf('incohérent') >= 0;
-    return '<article class="card"><h3 class="label">' + esc(m.label) + '</h3>'
+    var st = STATE(m);
+    return '<article class="card' + (st ? ' ' + st.cls : '') + '"><h3 class="label">' + esc(m.label) + '</h3>'
       + '<p class="value">' + esc(r.value) + '<span class="unit">' + (UNITS[m.unit] || '') + '</span></p>'
       + (m.unit === 'percent' ? '<meter min="0" max="100" value="' + esc(r.value) + '" aria-hidden="true"></meter>' : '')
       + (r.detail ? '<p class="detail' + (warn ? ' warn' : '') + '">' + esc(r.detail) + '</p>' : '')
-      + source(m) + '</article>';
+      + helpLines(m, st) + source(m) + '</article>';
   }
 `;

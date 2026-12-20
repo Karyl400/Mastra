@@ -289,3 +289,31 @@ deux. Seul le HACHÉ du code est stocké (lié à l'adresse), jamais le code. Co
 implémentations, la Drizzle contre une vraie base libsql.
 
 DDL : `scripts/ddl/dashboard/dashboard-login-codes.sql`, à appliquer AVANT le déploiement.
+
+---
+
+## `shared/dashboard-login/enabled-pages.ts`
+
+**Avant `export function createDisabledPagesMiddleware`**
+
+N'OUVRIR EN PRODUCTION QUE CE QUI EST DEMANDÉ. `DASHBOARD_PAGES` liste les pages servies (`global`, `recruitment`,
+`observability`) ; vide, tout est servi. Une page désactivée répond 404, page ET mesures : elle n'existe pas, elle
+n'est pas « interdite », ce qui ne renseigne personne sur ce qu'elle contiendrait. Un seul contrôle au niveau du
+serveur plutôt qu'un test par route : une route ajoutée demain est couverte dès que `pageOfPath` la reconnaît.
+`pagesFor` retire aussi les pages désactivées de la session, pour que le jeton ne promette pas ce que le serveur refuse.
+
+⚠️ Le jeton maître ne contourne pas ce 404 : une page désactivée l'est pour tout le monde.
+
+---
+
+## `api/recruitment-dashboard/recruitment-state.script.ts`
+
+**Avant `export const RECRUITMENT_STATE_SCRIPT`**
+
+LE SENS SE LIT AVANT LE TEXTE. Chaque carte porte une pastille (« Bien », « Moyen », « Faible », « À valider »)
+et un liseré de couleur ; le bandeau du haut dit en une phrase si quelque chose demande de l'attention. Seul le
+niveau « Faible » (et une invitation en attente) compte dans le bandeau : « Moyen » reste visible sans alarmer.
+
+⚠️ Les seuils (70 % et 40 %) sont des REPÈRES de lecture posés par le produit, pas des objectifs métier : ils
+n'ont aucune source externe. La ligne « À faire » n'apparaît que sur une carte qui n'est pas au vert.
+La couleur n'est jamais seule : la pastille la double d'un mot, et le liseré est une ombre interne (pas de bordure).

@@ -2,9 +2,12 @@ import { UI_COMMON_SCRIPT } from '../dashboard-ui/ui-common.script';
 import { UI_SESSION_SCRIPT } from '../dashboard-ui/ui-session.script';
 import { UI_POLL_SCRIPT } from '../dashboard-ui/ui-poll.script';
 import { UI_LOGIN_SCRIPT } from '../dashboard-ui/ui-login.script';
+import { RECRUITMENT_HELP } from './recruitment-help';
+import { RECRUITMENT_STATE_SCRIPT } from './recruitment-state.script';
 
 export const RECRUITMENT_SCRIPT = String.raw`(function () {
-${UI_COMMON_SCRIPT}${UI_POLL_SCRIPT}${UI_LOGIN_SCRIPT}${UI_SESSION_SCRIPT}
+${UI_COMMON_SCRIPT}${RECRUITMENT_STATE_SCRIPT}${UI_POLL_SCRIPT}${UI_LOGIN_SCRIPT}${UI_SESSION_SCRIPT}
+  Object.assign(HELP, ${JSON.stringify(RECRUITMENT_HELP)});
   var DAYS = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
   var GROUPS = [
     ['En ce moment', 'Ce qui demande de l’attention aujourd’hui.', true,
@@ -51,14 +54,14 @@ ${UI_COMMON_SCRIPT}${UI_POLL_SCRIPT}${UI_LOGIN_SCRIPT}${UI_SESSION_SCRIPT}
     data.metrics.forEach(function (m) { byKey[m.key] = m; });
     var missing = data.metrics.filter(function (m) { return !m.reading.available && !m.source.derived; });
     var n = total(data.upcomingPerDay);
-    var html = data.unreadableTables.length
-      ? '<p class="note"><b>Tables illisibles :</b> ' + esc(data.unreadableTables.join(', ')) + '.</p>' : '';
+    var html = brief(data.metrics) + (data.unreadableTables.length
+      ? '<p class="note"><b>Certaines données sont momentanément illisibles</b> (' + esc(data.unreadableTables.join(', ')) + '). Les chiffres concernés peuvent manquer ; réessaie dans quelques minutes.</p>' : '');
     html += group(GROUPS[0], byKey)
       + '<h2>' + n + ' entretien' + (n > 1 ? 's' : '') + ' dans les 14 prochains jours</h2>'
-      + '<p class="section-note">Entretiens déjà confirmés, jours en UTC. Aujourd’hui est en couleur pleine.</p>'
+      + '<p class="section-note">Chaque barre est un jour, le chiffre au-dessus est le nombre d’entretiens confirmés. Aujourd’hui est en couleur pleine. Les jours sont en heure universelle (UTC).</p>'
       + bars(data.upcomingPerDay) + group(GROUPS[1], byKey) + group(GROUPS[2], byKey);
     if (missing.length) {
-      html += '<details class="absent" open><summary><h2>Ce que ce produit ne mesure pas encore (' + missing.length
+      html += '<details class="absent" open><summary><h2>Ce que cette page ne sait pas encore mesurer (' + missing.length
         + ')</h2></summary><div class="grid">' + missing.map(card).join('') + '</div></details>';
     }
     swap(html);
