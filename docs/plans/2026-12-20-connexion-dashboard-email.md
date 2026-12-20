@@ -56,3 +56,5 @@ Connexion Google ou Slack : écartée, elle demande de nouveaux identifiants à 
 3. Option côté tableau de bord uniquement (le produit et ses rôles Slack ne changent pas) : la variable
    `DASHBOARD_ADMIN_EMAILS` liste des adresses qui voient les deux pages, quel que soit leur rôle.
    Vide, personne n'a ce passe-droit. Ce n'est pas un droit produit : l'agent ne la lit jamais.
+4. Relevé de l'annuaire (2026-12-20) : Nazer A. et Mistourath IDI ont une adresse `kissohq.com` ; Karyl SOUMAILA
+   (recruteuse) a une adresse Gmail. Les adresses de `DASHBOARD_ADMIN_EMAILS` sont donc exemptées de la règle de domaine.

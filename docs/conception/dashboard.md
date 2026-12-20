@@ -270,7 +270,8 @@ QUI ENTRE, ET À QUOI. Il faut un rôle `manager` ou `recruiter` sur une ligne V
 `kissohq.com`). Le recruteur ne voit que le recrutement, le manager voit tout.
 
 `DASHBOARD_ADMIN_EMAILS` n'élargit QUE les pages, jamais l'entrée : une adresse listée sans rôle ne passe
-toujours pas. C'est une option du tableau de bord, pas un droit du produit : l'agent ne la lit jamais et
+toujours pas. En revanche une adresse listée est exemptée de la règle de domaine : la personne qui tient le tableau
+doit pouvoir entrer avec l'adresse que l'annuaire connaît d'elle, même hors `kissohq.com`. C'est une option du tableau de bord, pas un droit du produit : l'agent ne la lit jamais et
 `slack_directory.role` ne bouge pas.
 
 ⚠️ La frontière porte sur le COMPTE, comme celle de l'autorisation produit : le manager a un second compte

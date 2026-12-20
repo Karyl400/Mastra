@@ -39,10 +39,11 @@ export function pagesFor(
   rules: LoginRules,
 ): DashboardPage[] | null {
   const domain = email.split('@')[1] ?? '';
+  const admin = rules.admins.includes(email);
   const role = member?.isManager || member?.isRecruiter;
-  if (!member || !role || !isLive(member) || !rules.domains.includes(domain)) {
+  if (!member || !role || !isLive(member) || !(admin || rules.domains.includes(domain))) {
     return null;
   }
-  const wide = member.isManager || rules.admins.includes(email);
+  const wide = member.isManager || admin;
   return wide ? ['global', 'recruitment', 'observability'] : ['recruitment'];
 }

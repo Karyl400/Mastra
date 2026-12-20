@@ -58,6 +58,12 @@ describe('qui peut se connecter, et à quoi', () => {
     expect(pagesFor('k@kissohq.com', base, admin)).toBeNull();
   });
 
+  it('une adresse de la liste administrateur est exemptée de la règle de domaine', () => {
+    const admin = { ...rules, admins: ['k@gmail.com'] };
+    expect(pagesFor('k@gmail.com', { ...base, isRecruiter: true }, admin)).toContain('global');
+    expect(pagesFor('autre@gmail.com', { ...base, isRecruiter: true }, admin)).toBeNull();
+  });
+
   it('lit les variables sans casse ni espaces, avec kissohq.com par défaut', () => {
     expect(parseList(' A@X.com , b@x.com ,')).toEqual(['a@x.com', 'b@x.com']);
     expect(rulesFromEnv({}).domains).toEqual(['kissohq.com']);
