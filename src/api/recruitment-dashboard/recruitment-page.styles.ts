@@ -22,7 +22,7 @@ export const CHART_STYLES = `
   .brief p { margin: .25rem 0 0; }
   .brief.ok { box-shadow: var(--shadow), inset 8px 0 0 #2e7d5b; } .brief.ok .ico { color: #2e7d5b; }
   .brief.attn { box-shadow: var(--shadow), inset 8px 0 0 #b26a00; } .brief.attn .ico { color: #b26a00; }
-  .card.ok { box-shadow: var(--shadow), inset 0 4px 0 #2e7d5b; } .card.mid, .card.attn { box-shadow: var(--shadow), inset 0 4px 0 #b26a00; }
+  .card.ok { box-shadow: var(--shadow), inset 0 4px 0 #2e7d5b; } .card.mid { box-shadow: var(--shadow), inset 0 4px 0 #5b7a99; } .card.attn { box-shadow: var(--shadow), inset 0 4px 0 #b26a00; }
   .chip { display: inline-block; font-size: .75rem; font-weight: 700; padding: .25rem .5rem; border-radius: 999px; margin-top: .5rem; }
-  .chip.ok { background: #dff2e8; color: #14503a; } .chip.mid, .chip.attn { background: #fdebc8; color: #6b3f00; }
+  .chip.ok { background: #dff2e8; color: #14503a; } .chip.mid { background: #e3eaf2; color: #2c405a; } .chip.attn { background: #fdebc8; color: #6b3f00; }
 `;

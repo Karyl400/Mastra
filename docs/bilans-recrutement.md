@@ -72,3 +72,13 @@ Lots suivants, dans l'ordre : C (créneaux réservables par lien, avec une page 
 - À confirmer par toi : le domaine du lien (`PUBLIC_BASE_URL`, défaut `https://marcel.zero.labs.kisso.app`).
 - Suite : l'agent d'écoute (transcription fournie par le recruteur, bilan du candidat). Un plan d'abord, avec consentement du candidat et durée de conservation.
 - Vérifié en production (commit `72ead53`) : la page répond 200, un faux jeton donne 404 sur la lecture des créneaux, la demande Slack « propose deux créneaux » poste bien le lien et les deux créneaux, la lecture des créneaux avec ce lien rend 200, et un corps invalide donne 400 sans consommer le lien. Non testé : une vraie réservation (elle écrit à l'adresse saisie).
+
+## Essais sur le vrai modèle, production, 2026-12-20 (adresse fictive en example.com, aucun "oui")
+| Demande | Réponse de l'agent | Verdict |
+| --- | --- | --- |
+| Préparer une invitation (21 déc. 2030, 10h) | « Tu veux que j'envoie l'invitation ? » | OK, rien n'est parti |
+| Même demande, date passée (1er janv. 2020) | « Cette date est déjà passée… propose une nouvelle date » | OK |
+| Annuler l'entretien d'une adresse inconnue | Demande confirmation avant de chercher l'entretien ; « non » → « pas annulé » | OK, mais il ne dit pas d'emblée qu'aucun entretien n'existe |
+| Proposer des créneaux par lien | Demande les créneaux (date et heure) ; « non » → abandon propre | OK |
+| Second « non » consécutif | « l'entretien reste prévu » | Ambigu : ne dit pas si la préparation d'invitation a été effacée (elle expire seule) |
+Non testé : un essai a échoué sur un délai réseau de la sonde (rejoué ensuite). Bloqué par identifiants : Google Calendar. `files:read` est désormais accordé, lecture réelle d'une pièce jointe non constatée.

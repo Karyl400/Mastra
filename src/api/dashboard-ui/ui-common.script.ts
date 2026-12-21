@@ -20,11 +20,6 @@ export const UI_COMMON_SCRIPT = String.raw`
     });
   }
 
-  function source(m) {
-    var text = m.source.from.join(' · ') + (m.source.caveat ? ' — ' + m.source.caveat : '');
-    return '<details class="src"><summary>Source</summary><p>' + esc(text) + '</p></details>';
-  }
-
   function gapCard(m) {
     var r = m.reading, s = m.source, g = GAPS[r.gap] || ['Non mesuré', r.gap];
     var soft = r.gap === 'no_data_yet' || r.gap === 'not_comparable';
@@ -53,6 +48,6 @@ export const UI_COMMON_SCRIPT = String.raw`
       + '<p class="value">' + esc(r.value) + '<span class="unit">' + (UNITS[m.unit] || '') + '</span></p>'
       + (m.unit === 'percent' ? '<meter min="0" max="100" value="' + esc(r.value) + '" aria-hidden="true"></meter>' : '')
       + (r.detail ? '<p class="detail' + (warn ? ' warn' : '') + '">' + esc(r.detail) + '</p>' : '')
-      + helpLines(m, st) + source(m) + '</article>';
+      + helpLines(m, st) + '</article>';
   }
 `;
