@@ -11,3 +11,4 @@ export * from './dashboard/schema-dashboard-login';
 export * from './schema-slack';
 export * from './schema-rate-limit';
 export * from './schema-knowledge';
+export * from './mission/schema-mission';
