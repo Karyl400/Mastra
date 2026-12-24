@@ -1,5 +1,9 @@
 export type RoutedAgentId =
-  'onboardingOrchestrator' | 'notificationAgent' | 'knowledgeAgent' | 'recruitmentAgent';
+  | 'onboardingOrchestrator'
+  | 'notificationAgent'
+  | 'knowledgeAgent'
+  | 'recruitmentAgent'
+  | 'researchAgent';
 
 export const ROUTING_EXEMPLARS: Record<RoutedAgentId, readonly string[]> = {
   onboardingOrchestrator: [
@@ -49,5 +53,20 @@ export const ROUTING_EXEMPLARS: Record<RoutedAgentId, readonly string[]> = {
     "Envoie l'invitation à l'entretien de recrutement",
     'Propose un créneau à un candidat externe',
     "Un entretien d'embauche avec Sam le 12, à 9h",
+  ],
+  researchAgent: [
+    "Quel temps fait-il à Abidjan aujourd'hui ?",
+    'Trouve-moi le cours actuel du franc CFA face à l’euro',
+    'Cherche les horaires du vol Cotonou Paris de demain',
+    'Quelle est la dernière version stable de Node.js ?',
+    "Qui a gagné le match d'hier soir ?",
+    'Donne-moi la capitale du Burkina Faso et sa population',
+    'Quelles sont les nouveautés de la dernière mise à jour de Slack ?',
+    "Que dit la loi béninoise sur la durée d'un contrat d'essai ?",
+    'Look up le fuseau horaire de Nairobi',
+    'Combien coûte un abonnement Notion pour une petite équipe ?',
+    'Quel est le taux de change de la livre sterling ce matin ?',
+    'Donne-moi le résultat du dernier match de la CAN',
+    "Quelle est l'actualité du jour sur l'économie africaine ?",
   ],
 };

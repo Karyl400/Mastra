@@ -1,9 +1,11 @@
 import { logger } from '../../../../shared/logger';
 import {
   createEmbeddingRouter,
+  keywordRouter,
   type EmbeddingRouter,
 } from '../../application/services/embedding-router';
 import type { RouteEmbedder } from '../../domain/ports/route-embedder.port';
+import { buildSemanticRouterFromEnv } from './local-route-embedder';
 
 const MODEL = 'models/gemini-embedding-001';
 const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/${MODEL}:batchEmbedContents`;
@@ -55,6 +57,10 @@ export function createGeminiRouteEmbedder(apiKey: string): RouteEmbedder {
 }
 
 export function buildEmbeddingRouterFromEnv(): EmbeddingRouter | undefined {
+  const local = buildSemanticRouterFromEnv(keywordRouter);
+  if (local) {
+    return local;
+  }
   const apiKey = process.env.GOOGLE_GEMINI_API_KEY;
   if (process.env.ROUTING_EMBEDDINGS !== 'on' || !apiKey) {
     return undefined;

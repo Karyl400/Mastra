@@ -1,3 +1,4 @@
+import { webSearchEnabled } from '../../../../../shared/agent-capabilities';
 import { explainRoute } from '../agent-routing';
 import type { RouteDecision } from './route-decision';
 import { pickSource, seenScores, type Scores } from './route-pick';
@@ -27,7 +28,8 @@ export function decideHybridRoute(
   stickyAgentId?: string,
 ): RouteDecision {
   const keyword = explainRoute(text, stickyAgentId);
-  const seen = seenScores(scores, stickyAgentId as RoutedAgentId | undefined);
+  const usable = webSearchEnabled() ? scores : { ...scores, researchAgent: -1 };
+  const seen = seenScores(usable, stickyAgentId as RoutedAgentId | undefined);
   const source = pickSource(keyword.tier, seen);
   const chosen = {
     keyword_tier: keyword.agentId,

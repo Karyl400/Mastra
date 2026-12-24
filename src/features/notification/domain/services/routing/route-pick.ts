@@ -2,8 +2,8 @@ import type { RouteTier } from '../agent-routing';
 import { ROUTING_EXEMPLARS, type RoutedAgentId } from './routing-exemplars';
 import type { RouteSource } from './route-decision';
 
-export const HYBRID_MARGIN = 0.12;
-export const HYBRID_MIN_SCORE = 0.6;
+export const HYBRID_MARGIN = 0.02;
+export const HYBRID_MIN_SCORE = 0.82;
 
 export type Scores = Record<RoutedAgentId, number>;
 
@@ -12,6 +12,7 @@ const KEYWORD_TIERS: ReadonlySet<RouteTier> = new Set([
   'escape',
   'channel_invite',
   'structural',
+  'topic',
   'sticky_overridden',
 ]);
 

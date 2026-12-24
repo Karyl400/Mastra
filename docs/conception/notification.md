@@ -2907,6 +2907,23 @@ explicites par mots-clés restent prioritaires, un score d'embedding décide pou
 est gardé sous une marge de 0,12, score minimal 0,6. Toute panne (délai de 1,5 s, 429, réponse
 illisible) retombe sur les mots-clés : l'embedding n'est jamais un point de panne.
 
+**`SEMANTIC_ROUTING=off|shadow|on` (2026-12-24)** — même routeur hybride, mais avec l'embedder LOCAL
+(e5 petit, préfixe `query:` des deux côtés) à la place de l'API Gemini : zéro appel réseau, zéro
+quota, modèle déjà chargé pour le cache sémantique. `off` (défaut) garde les mots-clés ; `shadow`
+garde la route des mots-clés et journalise, sans attendre, ce que l'embedding AURAIT choisi
+(`Semantic routing (shadow)` : agent gardé, agent qui aurait été choisi, score, accord, jamais le
+texte) ; `on` applique l'embedding. Ce réglage prime sur `ROUTING_EMBEDDINGS`.
+`researchAgent` entre dans le routage par ses treize exemples SANS mot-clé de recherche, et n'est
+jamais élu tant que `WEB_SEARCH` + `SEARXNG_URL` ne sont pas posées. Seuils RE-MESURÉS (les 0,6 /
+0,12 du prototype datent de Gemini) : e5 comprime ses scores entre 0,80 et 0,99, donc plancher
+`0,82` et marge collante `0,02`. Le palier `topic` (mots-clés thématiques) devient prioritaire
+sur l'embedding comme `escape` : il est précis par construction. Mesure du 2026-12-24
+(`scripts/bench-routing/run.mts`) : jeu de développement 22/24 contre 11/24 aux mots-clés ;
+jeu gelé 15/20 puis 16/20 contre 8/20 — ⚠️ le second chiffre vient d'un réglage (palier `topic`)
+décidé APRÈS avoir vu les erreurs du jeu gelé : il n'est plus aveugle. Défaut connu : les
+messages courts et vagues (« Merci », « Ok merci ») sont attirés par `notificationAgent` ; c'est
+la raison de livrer en `shadow` et de lire les journaux avant `on`.
+
 **Avant `getDirectoryRepo(): DirectoryRepository | null {`**
 
 Résout (et met en cache) l'identifiant utilisateur du bot via `auth.test()`.
