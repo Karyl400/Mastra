@@ -53,7 +53,7 @@ changement.
 
 ## `features/recruitment/application/services/confirm-pending-email.ts`
 
-**Avant `export interface ConfirmPendingEmailDeps {`**
+**Avant `export async function confirmPendingEmail(`**
 
 Le « oui » — le seul acte IRRÉVERSIBLE du produit.
 

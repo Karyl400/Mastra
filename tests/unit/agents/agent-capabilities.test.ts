@@ -65,6 +65,7 @@ describe('AGENT_TOOLS — cohérence avec le routage par capacité', () => {
       'notificationAgent',
       'onboardingOrchestrator',
       'recruitmentAgent',
+      'researchAgent',
     ]);
   });
 

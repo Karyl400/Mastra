@@ -9,7 +9,7 @@ export const INTERVIEW_LINK_DOMAINS: readonly string[] = [
   'kissohq.slack.com',
 ];
 
-export const COMPANY_NAME = 'Kisso Industries';
+export const CANDIDATE_EMAIL_COMPANY = 'Kisso Industries';
 
 export interface InterviewEmailInput {
   readonly candidateName?: string;
@@ -25,7 +25,7 @@ export interface InterviewEmail {
 }
 
 export function buildInterviewEmail(input: InterviewEmailInput): InterviewEmail {
-  const subject = `Entretien ${COMPANY_NAME} — ${input.schedule.shortLabel}`;
+  const subject = `Entretien ${CANDIDATE_EMAIL_COMPANY} - ${input.schedule.shortLabel}`;
 
   const name = input.candidateName?.trim();
   const lines: string[] = [name ? `Bonjour ${name},` : 'Bonjour,', ''];
@@ -47,7 +47,7 @@ export function buildInterviewEmail(input: InterviewEmailInput): InterviewEmail 
     lines.push(`Merci de nous confirmer votre présence en écrivant à ${input.replyTo.trim()}.`);
   }
 
-  lines.push('', 'À bientôt,', `L'équipe ${COMPANY_NAME}`);
+  lines.push('', 'À bientôt,', `L'équipe ${CANDIDATE_EMAIL_COMPANY}`);
 
   return { subject, body: lines.join('\n') };
 }

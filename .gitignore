@@ -38,3 +38,7 @@ coverage
 
 # Arbres de référence des bancs d’équivalence (scripts/equivalence/)
 /.equivalence/
+
+# Pages de documentation par sous-dossier (non versionnées)
+src/**/code.md
+src/**/explication.md

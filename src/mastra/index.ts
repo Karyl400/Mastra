@@ -18,6 +18,8 @@ import { createMastraAgent } from '../infrastructure/agent-runtimes/mastra/mastr
 import { buildRuntimeDependencies } from './runtime-dependencies';
 import { buildAgentTools } from './agent-tools';
 import { buildAttachmentTools } from './attachment-tools';
+import { buildWebSearchTools } from './web-search-wiring';
+import { makeResearchAgent } from '../features/research/application/agents/research-agent';
 import { runBootChecks } from './boot-checks';
 import { slackEventsRoute, slackEventsWorkRoute } from '../api/slack-events.route';
 import { publicRoutes } from '../api/public/public-routes';
@@ -32,7 +34,7 @@ import { createToolExecutionGuard } from '../shared/security/tool-execution-guar
 import { createRequestContextGuard } from '../shared/security/request-context-guard';
 import { createSecurityHeadersMiddleware } from '../shared/security/http-headers';
 import { disabledPagesMiddleware } from '../shared/dashboard-login/enabled-pages';
-import { createAgentApiGuard } from '../shared/security/agent-api-guard';
+import { agentApiGuardHooks, createAgentApiGuard } from './logged-agent-api-guard';
 import { logger } from '../shared/logger';
 
 const databaseUrl = runBootChecks();
@@ -103,6 +105,8 @@ const recruitmentAgent = makeRecruitmentAgent({
 });
 const { readAttachment } = buildAttachmentTools();
 const documentReaderAgent = makeDocumentReaderAgent({ readAttachment });
+const { searchWeb } = buildWebSearchTools();
+const researchAgent = makeResearchAgent({ searchWeb });
 
 const employeeOnboardingWorkflow = createEmployeeOnboardingWorkflow({
   employeeRepo: deps.employeeRepo,
@@ -120,6 +124,7 @@ export const mastra = new Mastra({
     knowledgeAgent: createMastraAgent(knowledgeAgent),
     recruitmentAgent: createMastraAgent(recruitmentAgent),
     documentReaderAgent: createMastraAgent(documentReaderAgent),
+    researchAgent: createMastraAgent(researchAgent),
   },
   workflows: {
     employeeOnboardingWorkflow,
@@ -156,14 +161,7 @@ export const mastra = new Mastra({
       },
       {
         path: '/api/*',
-        handler: createAgentApiGuard({
-          onRefused: (types) =>
-            logger.error("Tentative d'extraction du prompt refusée sur /api/agents", {
-              types: types.join(','),
-            }),
-          onRedacted: (what) =>
-            logger.warn('Fuite de configuration rédigée sur /api/agents', { what }),
-        }),
+        handler: createAgentApiGuard(agentApiGuardHooks),
       },
       {
         path: '/api/*',

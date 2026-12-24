@@ -20,7 +20,7 @@ describe('buildReminderEmail', () => {
       location: 'Cotonou, bureau 3',
       replyTo: 'nazer@kissohq.com',
     });
-    expect(email.subject).toMatch(/^Rappel — entretien Kisso Industries/);
+    expect(email.subject).toMatch(/^Rappel - entretien Kisso Industries/);
     expect(email.body).toContain('Bonjour Jean DUPONT,');
     expect(email.body).toContain('rappel');
     expect(email.body).toContain(schedule.humanReadable);

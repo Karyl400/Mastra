@@ -1,5 +1,14 @@
 [
-  {"name": "@mastra/core", "reason": "Via @modelcontextprotocol/server ; aucun serveur MCP n'est exposé. Se ferme avec la montée de Mastra (lot dédié, validé par npm run eval)."},
-  {"name": "@modelcontextprotocol/server", "reason": "Transitif de @mastra/core ; aucun serveur MCP n'est exposé."},
-  {"name": "zod", "reason": "Aucun correctif en 3.x ; migration vers Zod 4 dans le lot de montée de Mastra. Entrées bornées (modèle ou appelant authentifié)."}
+  {
+    "name": "@mastra/core",
+    "reason": "Via @modelcontextprotocol/server ; aucun serveur MCP n'est exposé. Se ferme avec la montée de Mastra (lot dédié, validé par npm run eval)."
+  },
+  {
+    "name": "@modelcontextprotocol/server",
+    "reason": "Transitif de @mastra/core ; aucun serveur MCP n'est exposé."
+  },
+  {
+    "name": "zod",
+    "reason": "Aucun correctif en 3.x ; migration vers Zod 4 dans le lot de montée de Mastra. Entrées bornées (modèle ou appelant authentifié)."
+  }
 ]

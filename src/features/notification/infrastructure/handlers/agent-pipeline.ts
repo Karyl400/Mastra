@@ -32,12 +32,13 @@ import { logResponseShape, logSanitizerVerdicts } from './agent-run-logs';
 import { callAgentModel } from './agent-model-call';
 import { threadKey } from '../../../../shared/observability/thread-key';
 import { countUngroundedEntities } from '../../../../shared/observability/ungrounded-entities';
-import { requalifyClaims } from './claim-requalification';
+import { requalifyTurn } from './turn/phantom-requalification';
 import { composeAnswer } from './response-notices';
 import { finalAnswer } from './turn/confirmation-line';
 import { measureTurn } from './agent-turn-timings';
 import { reportAgentTurn } from './agent-turn-epilogue';
-import { managerOnlyRefusal } from '../../domain/services/manager-only-agents';
+import { answerWithoutModel, shortcutAnswer } from './turn/answer-without-model';
+import { learnFromTurn } from './cache/semantic-cache-learn';
 import type { EvidenceSources } from './answer-fact-check';
 
 function tryGetAgent(self: SlackHandlerInternals, agentId: string) {
@@ -145,6 +146,7 @@ async function reportServed(
       now: Date.now(),
     }),
   });
+  await learnFromTurn(self, ctx, state, { answer, ...report });
 }
 
 async function publishAnswer(
@@ -181,8 +183,8 @@ async function publishAnswer(
 
   const toolCalls = response.toolCalls?.map((call) => call.name) ?? null;
   const acted = readLoanDelivered(requestContext) !== undefined;
-  const { unsupportedClaim, deliveryPromise } = requalifyClaims(
-    { toolCalls, acted, answer },
+  const { unsupportedClaim, deliveryPromise, phantom } = requalifyTurn(
+    { toolCalls, acted, answer, pendingExists: Boolean(pendingEmailReminder) },
     { agentId, channel, conversationId },
   );
 
@@ -195,7 +197,6 @@ async function publishAnswer(
   });
 
   state.phase = 'post';
-  const excerptCoverage = readExcerptCoverage(requestContext);
 
   state.postStartedAt = Date.now();
   await progress.resolve(
@@ -208,9 +209,10 @@ async function publishAnswer(
       deliveryPromise,
       notes: [
         shape.truncated ? MODEL_TRUNCATED_NOTICE : undefined,
-        excerptCoverage,
+        readExcerptCoverage(requestContext),
         pendingEmailReminder,
         onboardingReminder,
+        phantom,
       ],
     }),
   );
@@ -254,18 +256,9 @@ export async function runAgentTurn(
     slackUserId: user ?? null,
   });
 
-  const refusal = managerOnlyRefusal(agentId, ctx.accessLevel);
-  if (refusal) {
-    logger.info('Agent réservé au manager — refus sans appel de modèle', { agentId, channel });
-    await remember(self, {
-      conversationId,
-      role: 'assistant',
-      content: refusal,
-      agentId,
-      slackUserId: null,
-    });
-    await ctx.progress.resolve(refusal);
-    return 'served';
+  const shortcut = await shortcutAnswer(self, ctx, state, agentId);
+  if (shortcut) {
+    return answerWithoutModel(self, ctx, { agentId, remember }, shortcut);
   }
 
   state.phase = 'generate';

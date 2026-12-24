@@ -1,4 +1,10 @@
-import { AGENT_TOOLS, agentHasTool } from '../../../../shared/agent-capabilities';
+import { asksForAScheduledReminder } from './routing/reminder-pattern';
+import {
+  AGENT_TOOLS,
+  agentHasTool,
+  WEB_SEARCH_PATTERN,
+  webSearchEnabled,
+} from '../../../../shared/agent-capabilities';
 
 const ESCAPE_INTENTS: ReadonlyArray<readonly [agentId: string, keywords: readonly string[]]> = [
   ['recruitmentAgent', ['candidat', 'candidate', 'recrutement', 'entretien']],
@@ -38,10 +44,6 @@ const KNOWLEDGE_TOPICS = ['résume', 'résumé', 'resume', 'resumé'] as const;
 // eslint-disable-next-line security/detect-unsafe-regex
 const CHANNEL_TOKEN_PATTERN = /<#[CG][A-Z0-9]{2,}(?:\|[^>]*)?>/i;
 
-function asksForAScheduledReminder(lowerText: string): boolean {
-  return REMINDER_ADDRESSEE.test(lowerText) && WHEN_MARKER.test(lowerText);
-}
-
 const APOS = "['’`´]";
 const LB = '(?<![\\p{L}])';
 const RB = '(?![\\p{L}])';
@@ -57,32 +59,6 @@ const CHANNEL_MENTION =
 function asksForAChannelInvite(lowerText: string): boolean {
   return INVITE_VERB.test(lowerText) && CHANNEL_MENTION.test(lowerText);
 }
-
-const REMINDER_ADDRESSEE = new RegExp(`${LB}rappelle[\\s-](?:moi|lui|nous|leur|les)${RB}`, 'iu');
-
-const WHEN_WORDS = [
-  'demain',
-  'apres-demain',
-  'après-demain',
-  'lundi',
-  'mardi',
-  'mercredi',
-  'jeudi',
-  'vendredi',
-  'samedi',
-  'dimanche',
-  'ce soir',
-  'cet apres-midi',
-  'cet après-midi',
-  'la semaine prochaine',
-  'le mois prochain',
-] as const;
-
-// eslint-disable-next-line security/detect-non-literal-regexp
-const WHEN_MARKER = new RegExp(
-  `${LB}(?:${WHEN_WORDS.join('|')}|dans \\d+|le \\d{1,2}|\\d{1,2}h|\\d{4}-\\d{2}-\\d{2})`,
-  'iu',
-);
 
 const EXPERTISE_QUESTION_PATTERN = new RegExp(
   `${LB}qui\\s+(?:s${APOS}?\\s?occupe|g[eè]re|conna[iî]t|sait|ma[iî]trise|travaille|s${APOS}?y\\s+conna[iî]t)${RB}` +
@@ -229,6 +205,9 @@ function routeFromSticky(
   if (!KNOWN_AGENT_IDS.has(stickyAgentId)) {
     return undefined;
   }
+  if (stickyAgentId === 'researchAgent' && !webSearchEnabled()) {
+    return undefined;
+  }
   if (topic === undefined) {
     return { agentId: stickyAgentId, tier: 'sticky', requiredTool: null };
   }
@@ -251,16 +230,22 @@ function routeFromTopic(topic: TopicBand, lowerText: string): RouteExplanation {
   };
 }
 
-export function explainRoute(text: string, stickyAgentId?: string): RouteExplanation {
-  const lowerText = (text ?? '').toLowerCase();
-
+function routeEarly(lowerText: string): RouteExplanation | undefined {
   if (asksForAScheduledReminder(lowerText)) {
     return { agentId: 'notificationAgent', tier: 'reminder', requiredTool: 'scheduleReminder' };
   }
+  if (webSearchEnabled() && WEB_SEARCH_PATTERN.test(lowerText)) {
+    return { agentId: 'researchAgent', tier: 'escape', requiredTool: 'searchWeb' };
+  }
+  return findEscape(lowerText);
+}
 
-  const escape = findEscape(lowerText);
-  if (escape) {
-    return escape;
+export function explainRoute(text: string, stickyAgentId?: string): RouteExplanation {
+  const lowerText = (text ?? '').toLowerCase();
+
+  const early = routeEarly(lowerText);
+  if (early) {
+    return early;
   }
 
   if (asksForAChannelInvite(lowerText)) {

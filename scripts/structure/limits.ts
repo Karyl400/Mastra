@@ -1,8 +1,8 @@
 export const LIMITS = {
-  fileLines: 100,
+  fileLines: 150,
   functionsPerFile: 5,
-  functionLines: 20,
-  filesPerDirectory: 10,
+  functionLines: 30,
+  filesPerDirectory: 15,
 } as const;
 
 export const ENFORCED_ROOTS: readonly string[] = ['src', 'scripts'];

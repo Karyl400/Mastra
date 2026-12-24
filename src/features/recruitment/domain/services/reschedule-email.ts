@@ -1,5 +1,5 @@
 import type { InterviewSchedule } from '../value-objects/interview-schedule';
-import { COMPANY_NAME, type InterviewEmail } from './interview-email';
+import { CANDIDATE_EMAIL_COMPANY, type InterviewEmail } from './interview-email';
 
 export interface RescheduleEmailInput {
   readonly candidateName?: string;
@@ -23,13 +23,13 @@ function rescheduleLines(input: RescheduleEmailInput): string[] {
     ...(contact ? ['', `Merci de nous confirmer votre présence en écrivant à ${contact}.`] : []),
     '',
     'Nous vous prions de nous excuser pour ce changement.',
-    `L'équipe ${COMPANY_NAME}`,
+    `L'équipe ${CANDIDATE_EMAIL_COMPANY}`,
   ];
 }
 
 export function buildRescheduleEmail(input: RescheduleEmailInput): InterviewEmail {
   return {
-    subject: `Entretien ${COMPANY_NAME} déplacé — ${input.next.shortLabel}`,
+    subject: `Entretien ${CANDIDATE_EMAIL_COMPANY} déplacé - ${input.next.shortLabel}`,
     body: rescheduleLines(input).join('\n'),
   };
 }

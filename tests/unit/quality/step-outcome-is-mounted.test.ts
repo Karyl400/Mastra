@@ -46,6 +46,7 @@ describe('tout agent pose la marque d’issue sur ses outils', () => {
       'notification/application/agents/notification-agent.ts',
       'onboarding/application/agents/onboarding-orchestrator.ts',
       'recruitment/application/agents/recruitment-agent.ts',
+      'research/application/agents/research-agent.ts',
     ]);
   });
 

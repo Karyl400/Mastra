@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, index, blob } from 'drizzle-orm/sqlite-core';
 
 export const channelMessages = sqliteTable(
   'channel_messages',
@@ -61,3 +61,46 @@ export const attachmentTexts = sqliteTable(
 );
 
 export type AttachmentTextRow = typeof attachmentTexts.$inferSelect;
+
+export const attachmentChunks = sqliteTable(
+  'attachment_chunks',
+  {
+    id: text('id').primaryKey(),
+    documentId: text('document_id').notNull(),
+    ownerSlackUserId: text('owner_slack_user_id').notNull(),
+    conversationKey: text('conversation_key').notNull(),
+    documentTitle: text('document_title').notNull(),
+    section: text('section').notNull(),
+    ordinal: integer('ordinal').notNull(),
+    text: text('text').notNull(),
+    indexed: text('indexed').notNull(),
+    embedding: blob('embedding', { mode: 'buffer' }).notNull(),
+    expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [
+    index('idx_attachment_chunks_conversation').on(table.conversationKey),
+    index('idx_attachment_chunks_owner').on(table.ownerSlackUserId),
+    index('idx_attachment_chunks_expires_at').on(table.expiresAt),
+  ],
+);
+
+export type AttachmentChunkRow = typeof attachmentChunks.$inferSelect;
+
+export const semanticCache = sqliteTable(
+  'semantic_cache',
+  {
+    id: text('id').primaryKey(),
+    scope: text('scope').notNull(),
+    question: text('question').notNull(),
+    embedding: blob('embedding', { mode: 'buffer' }).notNull(),
+    answer: text('answer').notNull(),
+    hits: integer('hits').notNull().default(0),
+    expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [
+    index('idx_semantic_cache_scope').on(table.scope),
+    index('idx_semantic_cache_expires_at').on(table.expiresAt),
+  ],
+);
+
+export type SemanticCacheRow = typeof semanticCache.$inferSelect;

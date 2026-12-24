@@ -1,12 +1,12 @@
-import type { EmailBody } from '../../../notification/domain/services/email-body';
 import { logger } from '../../../../shared/logger';
-import {
-  attachInterviewDocument,
-  type AttachmentLoader,
-} from './attachment/attach-interview-document';
-import type { InterviewAttachment } from './attachment/interview-attachment';
-import type { InterviewCalendar } from './calendar/google-calendar';
-import type { InterviewCalendarEditor } from './calendar/google-calendar-editor';
+import { attachInterviewDocument } from './attachment/attach-interview-document';
+export {
+  SEND_FAILED_REPLY,
+  expiredReply,
+  type ConfirmOutcome,
+  type ConfirmPendingEmailDeps,
+} from './pending-email/confirm-contract';
+import type { ConfirmOutcome, ConfirmPendingEmailDeps } from './pending-email/confirm-contract';
 import * as invite from './pending-email/render-pending-email';
 import { parseInterviewSchedule } from '../../domain/value-objects/interview-schedule';
 import {
@@ -14,47 +14,14 @@ import {
   type PendingInterviewEmail,
 } from '../../domain/ports/pending-email.repository';
 
-export interface ConfirmPendingEmailDeps {
-  readonly pending: {
-    find(conversationId: string): Promise<PendingInterviewEmail | null>;
-    save(pending: PendingInterviewEmail): Promise<void>;
-    clear(conversationId: string): Promise<number>;
-  };
-  readonly sendEmail: (
-    to: string,
-    subject: string,
-    body: EmailBody,
-    attachments?: InterviewAttachment[],
-  ) => Promise<unknown>;
-  readonly attachment?: AttachmentLoader;
-  readonly calendar?: InterviewCalendar;
-  readonly calendarEditor?: InterviewCalendarEditor;
-  readonly now?: () => Date;
-}
-
-export type ConfirmOutcome =
-  | { readonly kind: 'sent'; readonly reply: string; readonly calendarEventId?: string }
-  | { readonly kind: 'cancelled'; readonly reply: string }
-  | { readonly kind: 'not_yours'; readonly reply: string }
-  | { readonly kind: 'expired'; readonly reply: string }
-  | { readonly kind: 'failed'; readonly reply: string }
-  | { readonly kind: 'already_settled'; readonly reply: string };
-
 export const NOT_YOURS_REPLY =
   'Cet email a été préparé par quelqu’un d’autre — c’est à cette personne de le confirmer.';
 
 export const CANCELLED_REPLY =
   'D’accord, je ne l’envoie pas. Rien n’est parti. Redemande-le-moi quand tu veux.';
 
-export const SEND_FAILED_REPLY =
-  'Je n’ai pas réussi à envoyer cet email — rien n’est parti. Réessaie dans un instant en me redisant « oui ».';
-
 export const ALREADY_SETTLED_REPLY =
   'Cet email a déjà été tranché — il n’y a plus rien en attente de mon côté.';
-
-export function expiredReply(): string {
-  return 'Cette date n’est plus valide, donc rien n’est parti. Redemande-moi l’invitation avec une nouvelle date.';
-}
 
 export function sentReply(pending: PendingInterviewEmail, humanReadableDate: string): string {
   const nom = pending.candidateName?.trim();

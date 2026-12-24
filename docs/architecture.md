@@ -1,5 +1,7 @@
 # Architecture de Marcel (Kisso Onboarding)
 
+> ⚠️ **Mise à jour 2026-12-24** : l'hébergement de référence est Dokploy (ADR-011). Depuis ce document ont été ajoutés : l'agent `documentReaderAgent` (lecture de documents, recherche par passages), l'agent `researchAgent` (recherche Internet via SearXNG), le cache sémantique, la réservation de créneaux par lien (`/reserver/<jeton>`), le tableau de bord de recrutement (`/dashboard/recruitment`, connexion par code email) et la feature `recruitment` étendue (créneaux, retours d'entretien, bilans). Les trois dernières fonctions optionnelles sont éteintes par défaut. Le `README.md` à la racine porte l'état courant ; ce fichier garde sa date de rédaction.
+
 > État au 2026-12-11. Vue d'ensemble : ce qui est fait, comment, pourquoi, et ce qui a été écarté.
 > Le détail du *pourquoi* de chaque feature vit dans `docs/conception/` ; les décisions datées dans
 > `docs/adr/` (ADR-010 remplace les ADR 001–005). Les comptes ci-dessous se recalculent dans le code

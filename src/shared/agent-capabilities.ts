@@ -34,6 +34,7 @@ export const AGENT_TOOLS: Readonly<Record<string, readonly string[]>> = {
     'offerInterviewSlots',
   ],
   documentReaderAgent: ['readAttachment'],
+  researchAgent: ['searchWeb'],
 };
 
 export type { ToolEffect };
@@ -49,6 +50,7 @@ export const TOOL_EFFECTS: Readonly<Record<string, ToolEffect>> = {
   searchKnowledge: 'read',
   getNotificationHistory: 'read',
   readAttachment: 'read',
+  searchWeb: 'read',
 
   generateDocument: 'write-external',
   sendNotification: 'write-external',
@@ -82,3 +84,10 @@ export function toolsWithEffect(effect: ToolEffect | 'write'): readonly string[]
 export function isActingTool(toolName: string): boolean {
   return TOOL_EFFECTS[toolName] !== 'read';
 }
+
+export function webSearchEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.WEB_SEARCH === 'on' && Boolean(env.SEARXNG_URL);
+}
+
+export const WEB_SEARCH_PATTERN =
+  /(?<!\p{L})(?:(?:sur|via)\s+(?:le\s+(?:web|net)|internet|google)|recherche\s+(?:web|internet))(?!\p{L})/u;

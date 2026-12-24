@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { breaksRules, fileDebt } from './file-debt';
 import { functionUnits } from './function-units';
-import { LIMITS, type FileDebt, type StructureReport } from './limits';
+import { CODE_FILE, LIMITS, type FileDebt, type StructureReport } from './limits';
 import { codeFiles, listDirectories } from './source-files';
 
 function debtsOf(paths: readonly string[]): Record<string, FileDebt> {
@@ -15,7 +15,11 @@ function debtsOf(paths: readonly string[]): Record<string, FileDebt> {
 
 export function measureStructure(roots: readonly string[]): StructureReport {
   const listings = roots.flatMap((root) => listDirectories(root));
-  const crowded = listings
+  const counted = listings.map((dir) => ({
+    path: dir.path,
+    files: dir.files.filter((file) => CODE_FILE.test(file)),
+  }));
+  const crowded = counted
     .filter((dir) => dir.files.length > LIMITS.filesPerDirectory)
     .sort((a, b) => a.path.localeCompare(b.path));
   return {

@@ -1,8 +1,10 @@
 import { logger } from '../../../../shared/logger';
-import type { AttachmentTextRepository } from '../../domain/ports/attachment-text.repository';
+export interface ExpiringStore {
+  pruneExpired(now: Date): Promise<number>;
+}
 
 export async function pruneAttachmentTexts(
-  repository: AttachmentTextRepository,
+  repository: ExpiringStore,
   now: Date = new Date(),
 ): Promise<number | null> {
   try {

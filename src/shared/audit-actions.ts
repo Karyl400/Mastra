@@ -8,6 +8,7 @@ export const AUDIT_ACTIONS = {
   remindersDispatch: 'REMINDERS_DISPATCH',
   shortCircuit: 'SHORT_CIRCUIT',
   toolCall: 'TOOL_CALL',
+  semanticCache: 'SEMANTIC_CACHE',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

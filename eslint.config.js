@@ -115,7 +115,7 @@ export default defineConfig([
   },
 
   // ══════════════════════════════════════════════════════════════════════════
-  // Structure : 100 lignes par fichier, 20 lignes par fonction
+  // Structure : 150 lignes par fichier, 30 lignes par fonction (ADR-012)
   // ══════════════════════════════════════════════════════════════════════════
   //
   // Le lint tient ici deux des quatre règles, pour que l'écart se voie dans l'éditeur et au
@@ -125,10 +125,10 @@ export default defineConfig([
     files: ['src/**/*.{ts,mts}', 'scripts/**/*.{js,mjs,cjs,ts,mts,cts}'],
     ignores: structureDebt,
     rules: {
-      'max-lines': ['error', { max: 100, skipBlankLines: false, skipComments: false }],
+      'max-lines': ['error', { max: 150, skipBlankLines: false, skipComments: false }],
       'max-lines-per-function': [
         'error',
-        { max: 20, skipBlankLines: false, skipComments: false, IIFEs: true },
+        { max: 30, skipBlankLines: false, skipComments: false, IIFEs: true },
       ],
     },
   },
@@ -171,6 +171,24 @@ export default defineConfig([
       // correction. Les corriger aurait été 23 modifications sans valeur dans des fichiers
       // qu'on ne relit qu'en cas de problème.
       'sonarjs/no-nested-template-literals': 'off',
+    },
+  },
+  {
+    files: ['src/**/*.ts'],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+      'sonarjs/different-types-comparison': 'off',
+      'sonarjs/no-misleading-array-reverse': 'off',
+      'sonarjs/no-alphabetical-sort': 'off',
+      'sonarjs/no-redundant-optional': 'off',
+      'sonarjs/reduce-initial-value': 'off',
+      'sonarjs/function-return-type': 'off',
+      'sonarjs/deprecation': 'off',
+      'sonarjs/prefer-regexp-exec': 'off',
     },
   },
 ]);

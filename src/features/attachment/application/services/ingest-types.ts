@@ -3,6 +3,7 @@ import type { AttachmentTextRepository } from '../../domain/ports/attachment-tex
 import type { AttachmentKind } from '../../domain/services/attachment-policy';
 import type { SlackFileInfo } from '../../domain/services/file-intake';
 import type { FileIngestFailure } from '../../domain/services/intake-replies';
+import type { PassageIndexDeps } from './index-passages';
 
 export interface IngestInput {
   readonly file: SlackFileInfo;
@@ -19,6 +20,7 @@ export interface IngestDeps {
   >;
   readonly extractor: AttachmentTextExtractor;
   readonly repository: AttachmentTextRepository;
+  readonly index?: PassageIndexDeps;
   readonly now?: () => Date;
 }
 

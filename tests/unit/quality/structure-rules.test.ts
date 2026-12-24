@@ -79,11 +79,11 @@ describe('mesure des règles — contrôles positifs', () => {
   });
 
   it('reconnaît chacun des trois écarts de fichier', () => {
-    const long = `function f() {\n${'  step();\n'.repeat(25)}}\n`;
+    const long = `function f() {\n${'  step();\n'.repeat(35)}}\n`;
     const many = Array.from({ length: 6 }, (_, i) => `function f${i}() {}`).join('\n');
-    expect(fileDebt(long, functionUnits('a.ts', long))).toEqual({ longFunctions: 1, longest: 27 });
+    expect(fileDebt(long, functionUnits('a.ts', long))).toEqual({ longFunctions: 1, longest: 37 });
     expect(fileDebt(many, functionUnits('b.ts', many))).toEqual({ functions: 6 });
-    expect(fileDebt('x\n'.repeat(101), [])).toEqual({ lines: 101 });
+    expect(fileDebt('x\n'.repeat(151), [])).toEqual({ lines: 151 });
   });
 
   it('le cliquet distingue aggravé, amélioré et inchangé', () => {

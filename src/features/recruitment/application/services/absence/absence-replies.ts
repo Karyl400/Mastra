@@ -1,7 +1,7 @@
+import { FEEDBACK_RETENTION_PHRASE } from '../../../domain/services/feedback-texts';
 import type { PendingInterviewEmail } from '../../../domain/ports/pending-email.repository';
 
-export const ABSENCE_NOTED_REPLY =
-  'Noté : candidat absent. Cet avis sera effacé six mois après l’entretien.';
+export const ABSENCE_NOTED_REPLY = `Noté : candidat absent. Cet avis sera effacé ${FEEDBACK_RETENTION_PHRASE} après l’entretien.`;
 
 export const ABSENCE_KEPT_REPLY = 'D’accord, je n’écris pas au candidat. Rien n’est parti.';
 

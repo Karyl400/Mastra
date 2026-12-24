@@ -1,5 +1,5 @@
 import type { InterviewSchedule } from '../value-objects/interview-schedule';
-import { COMPANY_NAME, type InterviewEmail } from './interview-email';
+import { CANDIDATE_EMAIL_COMPANY, type InterviewEmail } from './interview-email';
 
 export interface ReminderEmailInput {
   readonly candidateName?: string;
@@ -24,13 +24,13 @@ function reminderLines(input: ReminderEmailInput): string[] {
     ...(contact ? ['', `En cas d'empêchement, merci d'écrire à ${contact}.`] : []),
     '',
     'À bientôt,',
-    `L'équipe ${COMPANY_NAME}`,
+    `L'équipe ${CANDIDATE_EMAIL_COMPANY}`,
   ];
 }
 
 export function buildReminderEmail(input: ReminderEmailInput): InterviewEmail {
   return {
-    subject: `Rappel — entretien ${COMPANY_NAME} — ${input.schedule.shortLabel}`,
+    subject: `Rappel - entretien ${CANDIDATE_EMAIL_COMPANY} - ${input.schedule.shortLabel}`,
     body: reminderLines(input).join('\n'),
   };
 }

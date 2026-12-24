@@ -8,7 +8,7 @@ import {
   expiredReply,
   type ConfirmOutcome,
   type ConfirmPendingEmailDeps,
-} from '../confirm-pending-email';
+} from './confirm-contract';
 import type { PendingInterviewEmail } from '../../../domain/ports/pending-email.repository';
 import type { InterviewSchedule } from '../../../domain/value-objects/interview-schedule';
 

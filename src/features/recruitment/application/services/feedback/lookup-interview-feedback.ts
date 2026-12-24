@@ -2,7 +2,10 @@ import type {
   InterviewFeedback,
   InterviewFeedbackArchive,
 } from '../../../domain/ports/interview-feedback.repository';
-import { FEEDBACK_NONE_FOUND } from '../../../domain/services/feedback-texts';
+import {
+  FEEDBACK_NONE_FOUND,
+  FEEDBACK_RETENTION_PHRASE,
+} from '../../../domain/services/feedback-texts';
 import { frenchDayLabel } from '../../../../../shared/french-datetime';
 
 export const MAX_FEEDBACK_LINES = 5;
@@ -25,7 +28,7 @@ export async function lookupInterviewFeedback(
     return FEEDBACK_NONE_FOUND;
   }
   return [
-    'Voici les avis enregistrés (effacés six mois après l’entretien) :',
+    `Voici les avis enregistrés (effacés ${FEEDBACK_RETENTION_PHRASE} après l’entretien) :`,
     ...visible.map(lineOf),
   ].join('\n');
 }

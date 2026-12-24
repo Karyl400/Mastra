@@ -5,6 +5,7 @@ import { capForStorage } from '../../domain/services/text-parts';
 import { detectAttachmentKind } from '../../domain/services/content-signature';
 import { expiryOf } from '../../domain/services/attachment-policy';
 import { storedFilename } from '../../domain/services/stored-filename';
+import { indexPassages } from './index-passages';
 
 type Extraction =
   | {
@@ -61,6 +62,9 @@ export async function ingestAttachment(
     await deps.repository.save(record);
   } catch {
     return { ok: false, reason: 'storage_failed' };
+  }
+  if (deps.index) {
+    await indexPassages(deps.index, record).catch(() => 0);
   }
   return { ok: true, kind: read.kind, truncated: record.truncated };
 }

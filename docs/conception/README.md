@@ -22,6 +22,10 @@ nulle part le jour où il a été écrit. Les 5 424 ont été normalisées le 20
 | [`notification.md`](notification.md) | Routage Slack, limitation de débit, court-circuits, transports |
 | [`onboarding.md`](onboarding.md) | Parcours d'accueil, entretien, email de bienvenue |
 | [`attachment.md`](attachment.md) | Lecture de documents déposés (tranche 1 : agent, outil, dépôt, purge) |
+| [`dashboard.md`](dashboard.md) | Tableau de bord : les mesures dérivées et celles sans source |
+| [`observability.md`](observability.md) | Signaux lus dans le journal d'audit |
+| [`knowledge-loan.md`](knowledge-loan.md) | Prêt d'extraits de canaux à un autre agent |
+| [`semantic-cache.md`](semantic-cache.md) | Cache sémantique : admission, seuil, vérification, mode ombre |
 | [`recruitment.md`](recruitment.md) | Préparation d'un email d'entretien candidat |
 | [`shared.md`](shared.md) | Garde-fous de sécurité, chaîne de modèles, logger, contexte |
 | [`plateforme.md`](plateforme.md) | Routes HTTP, câblage Mastra, base de données |

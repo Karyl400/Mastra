@@ -841,7 +841,7 @@ complété.
 
 ## `features/notification/domain/services/agent-routing.ts`
 
-**Avant `import { AGENT_TOOLS, agentHasTool } from '../../../../shared/agent-capabilities';`**
+**Avant `import { asksForAScheduledReminder } from './routing/reminder-pattern';`**
 
 Routage message → agent : les quatre paliers, et les listes qui les gouvernent.
 
@@ -2866,15 +2866,6 @@ Déduplication partagée. `undefined` = pas encore construite, `null` = désacti
 Probabilité de purge par message. Injectable UNIQUEMENT pour rendre les tests
 déterministes (0 = jamais, 1 = toujours) — en production c'est le défaut qui vaut.
 
-**Avant `readonly requesterNames = new LRUCache<string, RequesterIdentity>({`**
-
-Cache des noms d'affichage Slack, par instance.
-
-Un `users.info` par message coûterait un aller-retour réseau sur le chemin de fond de
-CHAQUE tour, pour une donnée qui ne change qu'exceptionnellement. Une chaîne vide
-mémorise un échec — et l'échec doit être mis en cache comme le succès, sinon un
-workspace qui refuse l'annuaire paie l'appel indéfiniment.
-
 **Avant `private readonly botToken: string;`**
 
  Conservé pour construire paresseusement la source d'annuaire (apprentissage au fil de l'eau).
@@ -4169,7 +4160,7 @@ modèle à imiter le démenti, et coûterait ses tokens à chaque tour suivant �
 budget quotidien de ≈ 19 messages.
 ### `src/features/notification/infrastructure/handlers/agent-pipeline.ts`
 
-**Avant `const excerptCoverage = readExcerptCoverage(requestContext);`**
+**Avant `state.postStartedAt = Date.now();`**
 
 ⚠️ `progress.resolve` directement, et non plus un passe-plat qui recevait un
 
@@ -8129,7 +8120,9 @@ tous, le test rougit au lieu que le raccourci prive quelqu'un d'une capacité r�
 
 ### `src/features/notification/infrastructure/handlers/agent-pipeline.ts`
 
-**Avant `const refusal = managerOnlyRefusal(agentId, ctx.accessLevel);`**
+**Avant `const shortcut = await shortcutAnswer(self, ctx, state, agentId);`**
+
+Depuis le 2026-12-24 ce point porte DEUX réponses sans modèle, dans cet ordre : le refus réservé au manager, puis le cache sémantique (éteint tant que `SEMANTIC_CACHE` est absent). Le refus passe toujours avant le cache : un refus de droits ne doit jamais être contourné par une réponse déjà en mémoire. Le cache ne sert que si le fil est vierge, sans note d'accueil ni agent imposé (voir `docs/conception/semantic-cache.md`).
 
 Placé après l'enregistrement du tour `user` et avant tout appel de modèle : la mémoire du fil
 reste cohérente (la question et sa réponse y figurent), et aucun token n'est dépensé. Le budget
@@ -8363,3 +8356,34 @@ pas sur le nom. Toute erreur LÈVE : l'invitation ne part pas sans la pièce ann
 
 Rassemble les dépendances de la confirmation, dont le chargeur de fichier Slack, pour que `pending-email.ts`
 ne grossisse pas (ADR-008).
+
+## `src/features/notification/infrastructure/handlers/turn/phantom-requalification.ts`
+
+**Avant `export function phantomConfirmationNotice(`**
+
+Mesuré en production le 2026-12-22 (campagne de recrutement) : l'agent demande « Tu confirmes l'envoi ? » sans avoir appelé l'outil qui prépare l'email. Aucune préparation n'existe, donc un « oui » ne déclencherait rien, et la personne croit avoir tout validé. Non déterministe : la même phrase donne l'aperçu complet une fois sur deux.
+
+Fermé par du code, pas par une consigne. Le démenti est accolé à la réponse, jamais bloquant, et n'entre pas en mémoire. Il se tait si un outil agissant a tourné, si une confirmation est réellement en attente (`pendingEmailReminder`), ou si la trace est illisible. Limité à `recruitmentAgent` : les autres agents peuvent poser une question qui contient « confirmes » sans engager de « oui » en base.
+
+## `src/features/notification/domain/services/claims/phantom-confirmation.ts`
+
+**Avant `export function detectPhantomConfirmation(`**
+
+Liste fermée de formulations de demande de « oui » (« réponds oui », « tu confirmes », « confirmes-tu »). Les motifs lisent le texte plié (sans accent, minuscules), comme `claim-reconciliation.ts`.
+
+## `src/features/knowledge/infrastructure/providers/author-label.ts`
+
+**Avant `export async function readAuthorLabel(`**
+
+Un nom d'auteur illisible garde l'identifiant brut, mais l'échec est maintenant journalisé en `debug` au lieu d'un `catch {}` muet. Extrait pour que l'adaptateur ne grossisse pas (ADR-008).
+
+## `features/notification/infrastructure/handlers/cache/handler-caches.ts`
+
+**Avant `export function newRequesterNameCache(): LRUCache<string, RequesterIdentity> {`**
+
+Cache des noms d'affichage Slack, par instance.
+
+Un `users.info` par message coûterait un aller-retour réseau sur le chemin de fond de
+CHAQUE tour, pour une donnée qui ne change qu'exceptionnellement. Une chaîne vide
+mémorise un échec — et l'échec doit être mis en cache comme le succès, sinon un
+workspace qui refuse l'annuaire paie l'appel indéfiniment.

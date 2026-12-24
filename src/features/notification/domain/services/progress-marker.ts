@@ -23,6 +23,11 @@ export const PROGRESS_MARKER_VARIANTS: Readonly<Record<string, readonly string[]
     'Je regarde ce que dit le document…',
     'Une seconde, je le parcours…',
   ],
+  researchAgent: [
+    'Je cherche sur le web…',
+    'Je regarde ce qu’on trouve en ligne…',
+    'Une seconde, je fais une recherche…',
+  ],
 };
 
 export function progressMarkerText(agentId: string | undefined, seed: string | undefined): string {

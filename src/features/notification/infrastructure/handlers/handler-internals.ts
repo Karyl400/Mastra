@@ -26,6 +26,7 @@ import type { startProgress } from '../providers/slack-progress';
 import type { SlackMessageEvent } from './slack-event.types';
 import type { InterviewStepInput } from './interview-journey';
 import type { AttachmentTurnPort } from '../../../attachment/application/services/attachment-turn';
+import type { SemanticCache } from '../../../semantic-cache/application/services/semantic-cache';
 
 type ProfileLookup = (key: string) => Promise<ProfileSnapshot | null>;
 export type ProfileRepositoryPort = { findByEmail: ProfileLookup; findById?: ProfileLookup };
@@ -58,6 +59,7 @@ export interface SlackEventsHandlerOptions {
   knowledgeErasure?: KnowledgeErasurePort | null;
   notificationRepository?: NotificationRepository | null;
   attachmentTurn?: AttachmentTurnPort | null;
+  semanticCache?: SemanticCache | null;
   now?: () => Date;
 }
 
@@ -120,6 +122,7 @@ export interface SlackHandlerInternals {
   readonly knowledgeErasure: KnowledgeErasurePort | null | undefined;
   readonly sendEmail: SendEmailPort | undefined;
   readonly attachmentTurn: AttachmentTurnPort | null | undefined;
+  readonly semanticCache: SemanticCache | null | undefined;
   readonly audit: AuditSink;
   readonly now: () => Date;
   teamIdWarningEmitted: boolean;

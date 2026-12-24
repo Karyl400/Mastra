@@ -55,6 +55,7 @@
     "@ai-sdk/google": "^4.0.48",
     "@ai-sdk/groq": "^4.0.24",
     "@ai-sdk/mistral": "^4.0.25",
+    "@huggingface/transformers": "^4.3.2",
     "@libsql/client": "^0.17.4",
     "@mastra/core": "^1.57.0",
     "@mastra/deployer-vercel": "^1.2.13",

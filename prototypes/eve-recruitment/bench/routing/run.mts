@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
-import { embedAll, embedOne, stats } from './embed';
+import { embedAll, embedOne, PROVIDER, stats } from './embed';
 import { DEV } from './dev';
 import { EXEMPLARS, type AgentId } from './exemplars';
 import { HOLDOUT } from './holdout';
@@ -8,8 +8,11 @@ import { MUST, type Case } from './must';
 import { embeddingOnly, hybrid, keywordOnly, scoresFor, type Tuning, type Vectors } from './router';
 
 const env = readFileSync(new URL('../../../../.env', import.meta.url), 'utf8');
-const apiKey = env.match(/^GOOGLE_GEMINI_API_KEY=(.*)$/m)![1].replace(/["']/g, '');
-const FROZEN = new URL('./frozen.json', import.meta.url);
+const apiKey = (env.match(/^GOOGLE_GEMINI_API_KEY=(.*)$/m)?.[1] ?? '').replace(/["']/g, '');
+const FROZEN = new URL(
+  PROVIDER === 'gemini' ? './frozen.json' : `./frozen.${PROVIDER}.json`,
+  import.meta.url,
+);
 const stage = process.argv[2] ?? 'dev';
 
 const pct = (n: number, d: number) => `${((100 * n) / d).toFixed(1)}% (${n}/${d})`;

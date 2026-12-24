@@ -14,4 +14,5 @@ export interface AgentTurnState {
   route?: RouteExplanation | null;
   decision?: RouteDecision | null;
   turn?: TurnSnapshot;
+  cacheShadow?: { answer: string; similarity: number };
 }

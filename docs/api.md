@@ -1,5 +1,7 @@
 # Endpoints HTTP
 
+> ⚠️ **Mise à jour 2026-12-24** : l'hébergement de référence est Dokploy (ADR-011). Depuis ce document ont été ajoutés : l'agent `documentReaderAgent` (lecture de documents, recherche par passages), l'agent `researchAgent` (recherche Internet via SearXNG), le cache sémantique, la réservation de créneaux par lien (`/reserver/<jeton>`), le tableau de bord de recrutement (`/dashboard/recruitment`, connexion par code email) et la feature `recruitment` étendue (créneaux, retours d'entretien, bilans). Les trois dernières fonctions optionnelles sont éteintes par défaut. Le `README.md` à la racine porte l'état courant ; ce fichier garde sa date de rédaction.
+
 > ⚠️ **Mise à jour 2026-12-11** : le service tourne aussi sur Dokploy (processus Node, sans portier d'ACK) — voir `docs/adr/011-hebergement-dokploy.md`. Ce qui suit décrit le mode Vercel.
 
 > Source de vérité : `server.apiRoutes` dans `src/mastra/index.ts`. Un fichier posé dans

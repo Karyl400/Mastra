@@ -1,5 +1,6 @@
 import { CleanWebClient, type WebClient } from '../providers/outbound/clean-web-client';
 import { LRUCache } from 'lru-cache';
+import { newRequesterNameCache, newSeenEventsCache } from './cache/handler-caches';
 import type { Mastra } from '@mastra/core';
 import { logger } from '../../../../shared/logger';
 import { keywordRouter, type EmbeddingRouter } from '../../application/services/embedding-router';
@@ -24,7 +25,6 @@ import type { SlackEventDedupRepository } from '../../domain/ports/slack-event-d
 import { DrizzleSlackEventDedupRepository } from '../repositories/drizzle-slack-event-dedup.repository';
 import { SlackRateLimiter } from '../services/slack-rate-limiter';
 import { writeAuditLog } from '../../../../infrastructure/audit/audit-log';
-import type { RequesterIdentity } from '../../domain/services/context-preamble';
 import type { OnboardingInterviewRepository } from '../../../onboarding/domain/ports/onboarding-interview.repository';
 import type { PendingInterviewEmailRepository } from '../../../recruitment/domain/ports/pending-email.repository';
 import type { KnowledgeIngestionPort } from '../../../knowledge/application/services/knowledge-ingestion.service';
@@ -41,6 +41,7 @@ import { DEFAULT_PRUNE_PROBABILITY } from './conversation-memory';
 import { DEFAULT_IN_FLIGHT_GRACE_MS } from './event-dedup';
 import { buildAccessGuard } from './access-guard.factory';
 import { buildRateLimiter } from './rate-limiter.factory';
+import type { SemanticCache } from '../../../semantic-cache/application/services/semantic-cache';
 import type { AttachmentTurnPort } from '../../../attachment/application/services/attachment-turn';
 
 export class SlackHandlerCore {
@@ -65,11 +66,7 @@ export class SlackHandlerCore {
   private guard: SlackAccessGuard | null | undefined;
   private limiter: SlackRateLimiter | null | undefined;
   readonly pruneProbability: number;
-  readonly requesterNames = new LRUCache<string, RequesterIdentity>({
-    max: 500,
-    ttl: 12 * 60 * 60 * 1000,
-    allowStale: false,
-  });
+  readonly requesterNames = newRequesterNameCache();
   private readonly botToken: string;
   readonly audit: AuditSink;
   readonly pendingEmailRepo: PendingInterviewEmailRepository | null | undefined;
@@ -79,6 +76,7 @@ export class SlackHandlerCore {
   readonly notificationRepo: NotificationRepository | null | undefined;
   readonly sendEmail: SendEmailPort | undefined;
   readonly attachmentTurn: AttachmentTurnPort | null | undefined;
+  readonly semanticCache: SemanticCache | null | undefined;
   readonly embeddingRouter: EmbeddingRouter = buildEmbeddingRouterFromEnv() ?? keywordRouter;
 
   constructor(botToken: string, mastra: Mastra, options: SlackEventsHandlerOptions = {}) {
@@ -96,6 +94,7 @@ export class SlackHandlerCore {
     this.pendingEmailRepo = options.pendingEmailRepository;
     this.now = options.now ?? (() => new Date());
     ({ sendEmail: this.sendEmail, attachmentTurn: this.attachmentTurn } = options);
+    this.semanticCache = options.semanticCache;
     this.knowledgeIngestion = options.knowledgeIngestion;
     this.knowledgeErasure = options.knowledgeErasure;
     this.notificationRepo = options.notificationRepository;
@@ -107,10 +106,7 @@ export class SlackHandlerCore {
     this.guard = options.accessGuard;
     this.limiter = options.rateLimiter;
     this.pruneProbability = options.pruneProbability ?? DEFAULT_PRUNE_PROBABILITY;
-    this.seenEvents = new LRUCache<string, DedupEntry>({
-      max: options.dedupMax ?? 1000,
-      ttl: options.dedupTtlMs ?? 10 * 60 * 1000,
-    });
+    this.seenEvents = newSeenEventsCache(options);
   }
 
   getDedupRepo(): SlackEventDedupRepository | null {

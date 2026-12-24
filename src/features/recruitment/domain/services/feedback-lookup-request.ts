@@ -21,7 +21,7 @@ export function parseFeedbackLookup(text: string): string | null {
   while (rest.endsWith('?')) {
     rest = rest.slice(0, -1).trimEnd();
   }
-  rest = withoutPrefix(withoutPrefix(rest, LEADERS), ['les ']);
+  rest = withoutPrefix(withoutPrefix(rest, LEADERS), ['les ', "l'"]);
   if (!rest.startsWith('avis ')) {
     return null;
   }

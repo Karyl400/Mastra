@@ -15,9 +15,8 @@ import { pruneKnowledge } from '../features/knowledge/application/services/prune
 import { DrizzleMessageArchiveRepository } from '../features/knowledge/infrastructure/repositories/drizzle-message-archive.repository';
 import { DrizzleKnowledgeFactRepository } from '../features/knowledge/infrastructure/repositories/drizzle-knowledge-fact.repository';
 import { constantTimeEquals } from '../shared/security/api-auth';
-import { DrizzleAttachmentTextRepository } from '../features/attachment/infrastructure/repositories/drizzle-attachment-text.repository';
 import { sweepRecruitment } from './cron/recruitment-sweep';
-import { pruneAttachmentTexts } from '../features/attachment/application/services/prune-attachment-texts';
+import { sweepAttachments } from './cron/attachment-sweep';
 
 export function authorizeCron(
   header: string | undefined,
@@ -111,7 +110,7 @@ export const remindersDispatchRoute = registerApiRoute(REMINDER_DISPATCH_PATH, {
       });
 
       const recruitment = await sweepRecruitment(botToken);
-      const attachments = await pruneAttachmentTexts(new DrizzleAttachmentTextRepository());
+      const attachments = await sweepAttachments();
 
       await healthTrace;
       return c.json({

@@ -1,4 +1,4 @@
-import { COMPANY_NAME, type InterviewEmail } from '../interview-email';
+import { CANDIDATE_EMAIL_COMPANY, type InterviewEmail } from '../interview-email';
 
 export interface AbsenceEmailInput {
   readonly candidateName?: string;
@@ -19,13 +19,13 @@ function absenceLines(input: AbsenceEmailInput): string[] {
       : 'Si le poste vous intéresse toujours, répondez à ce message et nous conviendrons d’une autre date.',
     '',
     'Si ce n’est plus le cas, vous pouvez ignorer ce message.',
-    `L'équipe ${COMPANY_NAME}`,
+    `L'équipe ${CANDIDATE_EMAIL_COMPANY}`,
   ];
 }
 
 export function buildAbsenceEmail(input: AbsenceEmailInput): InterviewEmail {
   return {
-    subject: `Entretien ${COMPANY_NAME} du ${input.missedDayLabel} — souhaitez-vous le reprogrammer ?`,
+    subject: `Entretien ${CANDIDATE_EMAIL_COMPANY} du ${input.missedDayLabel} - souhaitez-vous le reprogrammer ?`,
     body: absenceLines(input).join('\n'),
   };
 }

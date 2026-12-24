@@ -12,6 +12,7 @@ import {
   type VisibleChannelsOptions,
 } from '../../domain/ports/channel-history.port';
 import { toUnavailable, toUnprovable } from './slack-channel-errors';
+import { readAuthorLabel } from './author-label';
 
 const MEMBER_PAGE_SIZE = 1000;
 const MAX_MEMBER_PAGES = 5;
@@ -231,12 +232,10 @@ export class SlackChannelHistoryAdapter implements ChannelHistoryPort {
       const authorIds = [...new Set(raw.map((m) => m.authorId).filter((id): id is string => !!id))];
 
       for (const authorId of authorIds) {
-        try {
-          const name = await this.resolveDisplayName(authorId);
-          if (name) {
-            labels.set(authorId, name);
-          }
-        } catch {}
+        const name = await readAuthorLabel(this.resolveDisplayName, authorId);
+        if (name) {
+          labels.set(authorId, name);
+        }
       }
     }
 

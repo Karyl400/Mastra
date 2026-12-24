@@ -132,6 +132,8 @@ describe('Règle de dépendance — la couche domain ne dépend de rien', () => 
       'observability',
       'onboarding',
       'recruitment',
+      'research',
+      'semantic-cache',
     ]);
     // ⚠️ `questionnaire` a été SUPPRIMÉE du dépôt le 2026-08-14. Elle était retirée du
     // registre Mastra depuis le matin, puis devenue ENTIÈREMENT orpheline quand le câblage

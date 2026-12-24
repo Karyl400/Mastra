@@ -20,10 +20,10 @@ function summary(report: StructureReport): string {
   const long = debts.reduce((total, debt) => total + (debt.longFunctions ?? 0), 0);
   return [
     `fichiers hors règles : ${debts.length}`,
-    `  au-dessus de 100 lignes : ${count('lines')}`,
+    `  au-dessus de 150 lignes : ${count('lines')}`,
     `  plus de 5 fonctions : ${count('functions')}`,
-    `fonctions au-dessus de 20 lignes : ${long}`,
-    `dossiers au-dessus de 10 fichiers : ${Object.keys(report.directories).length}`,
+    `fonctions au-dessus de 30 lignes : ${long}`,
+    `dossiers au-dessus de 15 fichiers : ${Object.keys(report.directories).length}`,
   ].join('\n');
 }
 

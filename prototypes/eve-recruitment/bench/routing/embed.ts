@@ -2,7 +2,30 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const MODEL = 'models/gemini-embedding-001';
 const URL_BASE = `https://generativelanguage.googleapis.com/v1beta/${MODEL}`;
-const CACHE = new URL('./.vectors.json', import.meta.url);
+const LOCAL_MODEL = process.env.EMBED_LOCAL_MODEL;
+export const PROVIDER = LOCAL_MODEL ? LOCAL_MODEL.replace(/[^a-z0-9]+/gi, '_') : 'gemini';
+const CACHE = new URL(
+  LOCAL_MODEL ? `./.vectors.${PROVIDER}.json` : './.vectors.json',
+  import.meta.url,
+);
+
+type Extractor = (t: string[], o: object) => Promise<{ tolist(): number[][] }>;
+let extractor: Promise<Extractor> | undefined;
+
+async function embedLocal(texts: string[]): Promise<number[][]> {
+  const { pipeline } = await import('@huggingface/transformers');
+  extractor ??= pipeline('feature-extraction', LOCAL_MODEL!, {
+    dtype: 'q8',
+  }) as unknown as Promise<Extractor>;
+  const run = await extractor;
+  stats.calls += 1;
+  const prefix = process.env.EMBED_PREFIX ?? 'query: ';
+  const out = await run(
+    texts.map((t) => prefix + t),
+    { pooling: 'mean', normalize: true },
+  );
+  return out.tolist();
+}
 const DIMS = 768;
 const BATCH = 100;
 
@@ -22,6 +45,7 @@ function normalize(values: number[]): number[] {
 }
 
 async function embedBatch(texts: string[], apiKey: string): Promise<number[][]> {
+  if (LOCAL_MODEL) return embedLocal(texts);
   const requests = texts.map((text) => ({
     model: MODEL,
     content: { parts: [{ text }] },

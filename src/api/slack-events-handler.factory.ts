@@ -19,6 +19,7 @@ import { DrizzleMessageArchiveRepository } from '../features/knowledge/infrastru
 import { DrizzleKnowledgeFactRepository } from '../features/knowledge/infrastructure/repositories/drizzle-knowledge-fact.repository';
 import { buildAttachmentTurn, withAttachmentErasure } from '../mastra/attachment-tools';
 import { createEmailProvider } from '../features/notification/infrastructure/providers/email-provider.factory';
+import { buildSemanticCache } from '../mastra/semantic-cache-wiring';
 
 let cachedHandler: SlackEventsHandler | undefined;
 let cachedMastra: Mastra | undefined;
@@ -52,6 +53,7 @@ export function getSlackEventsHandler(mastra: Mastra): SlackEventsHandler {
       pendingEmailRepository: new DrizzleRecruitmentRecords(),
       notificationRepository: new DrizzleNotificationRepository(),
       attachmentTurn: buildAttachmentTurn(botToken),
+      semanticCache: buildSemanticCache(),
       knowledgeErasure: withAttachmentErasure(new KnowledgeErasureService(stores)),
       knowledgeIngestion: new KnowledgeIngestionService({
         ...stores,

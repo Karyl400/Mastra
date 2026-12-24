@@ -1,5 +1,5 @@
 import type { InterviewSchedule } from '../value-objects/interview-schedule';
-import { COMPANY_NAME, type InterviewEmail } from './interview-email';
+import { CANDIDATE_EMAIL_COMPANY, type InterviewEmail } from './interview-email';
 
 export interface CancellationEmailInput {
   readonly candidateName?: string;
@@ -17,13 +17,13 @@ function cancellationLines(input: CancellationEmailInput): string[] {
     ...(contact ? ['', `Pour toute question, vous pouvez écrire à ${contact}.`] : []),
     '',
     'Nous vous prions de nous excuser pour ce changement.',
-    `L'équipe ${COMPANY_NAME}`,
+    `L'équipe ${CANDIDATE_EMAIL_COMPANY}`,
   ];
 }
 
 export function buildCancellationEmail(input: CancellationEmailInput): InterviewEmail {
   return {
-    subject: `Annulation de l'entretien ${COMPANY_NAME} — ${input.schedule.shortLabel}`,
+    subject: `Annulation de l'entretien ${CANDIDATE_EMAIL_COMPANY} - ${input.schedule.shortLabel}`,
     body: cancellationLines(input).join('\n'),
   };
 }
