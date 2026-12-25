@@ -67,6 +67,7 @@ describe('les CINQ outils agissants sont couverts par un garde de run', () => {
     // Prouvé par « deux appels de suite » dans tests/unit/notification/invite-to-channel.test.ts.
     expect([...toolsWithEffect('write')]).toEqual([
       'cancelCandidateInterview',
+      'cancelMission',
       'generateDocument',
       'inviteToChannel',
       'offerInterviewSlots',
@@ -74,6 +75,7 @@ describe('les CINQ outils agissants sont couverts par un garde de run', () => {
       'scheduleCandidateInterview',
       'scheduleReminder',
       'sendNotification',
+      'startMission',
       'updateOnboardingStatus',
     ]);
   });

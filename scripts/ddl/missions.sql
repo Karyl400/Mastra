@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS missions (
   channel TEXT NOT NULL,
   thread_ts TEXT,
   goal TEXT NOT NULL,
+  access_level TEXT NOT NULL,
   status TEXT NOT NULL,
   result TEXT,
   error TEXT,

@@ -34,6 +34,7 @@ import { AGENT_TOOLS } from '../../../src/shared/agent-capabilities';
  */
 
 const WIRING_FILE = resolve(__dirname, '../../..', 'src/mastra/index.ts');
+const ASSISTANT_WIRING_FILE = resolve(__dirname, '../../..', 'src/mastra/assistant-wiring.ts');
 
 /**
  * Extrait `{ agentId: [outils] }` des appels `const <id> = make<Agent>({ … })` de `index.ts`.
@@ -70,8 +71,9 @@ function wiringFromIndex(): Record<string, string[]> {
   const found: Record<string, string[]> = {};
 
   const registered = registeredAgentIds(source);
+  const wiringSource = `${source}\n${readFileSync(ASSISTANT_WIRING_FILE, 'utf-8')}`;
 
-  for (const match of source.matchAll(/const (\w+) = make(\w+)\(\{([^}]*)\}\)/g)) {
+  for (const match of wiringSource.matchAll(/const (\w+) = make(\w+)\(\{([^}]*)\}\)/g)) {
     const id = match[1]!;
     // ⚠️ Ce filtre portait sur `AGENT_TOOLS`, et c'était un désarmement : un agent CÂBLÉ mais
     // absent de cette table était silencieusement ignoré, donc invisible aux trois détecteurs

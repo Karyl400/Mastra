@@ -181,10 +181,12 @@ describe('effets à trois valeurs (A6)', () => {
   it('classe les écritures internes à part', () => {
     expect([...toolsWithEffect('write-internal')].sort()).toEqual([
       'cancelCandidateInterview',
+      'cancelMission',
       'offerInterviewSlots',
       'rescheduleCandidateInterview',
       'scheduleCandidateInterview',
       'scheduleReminder',
+      'startMission',
       'updateOnboardingStatus',
     ]);
   });

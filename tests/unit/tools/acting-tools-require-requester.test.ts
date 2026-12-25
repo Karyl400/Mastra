@@ -10,6 +10,8 @@ import { makeOfferInterviewSlots } from '../../../src/features/recruitment/appli
 import { makeRescheduleCandidateInterview } from '../../../src/features/recruitment/application/tools/reschedule-candidate-interview';
 import { makeCancelCandidateInterview } from '../../../src/features/recruitment/application/tools/cancel-candidate-interview';
 import { makeScheduleCandidateInterview as makeScheduleCandidateInterviewSpec } from '../../../src/features/recruitment/application/tools/schedule-candidate-interview';
+import { makeStartMission } from '../../../src/features/mission/application/tools/start-mission';
+import { makeCancelMission } from '../../../src/features/mission/application/tools/cancel-mission';
 import { OnboardingStatus } from '../../../src/shared/types';
 import { toMastraTool } from '../../../src/infrastructure/agent-runtimes/mastra/to-mastra-tool';
 
@@ -107,6 +109,16 @@ const BUILDERS: Record<string, (spy: () => never) => Built> = {
   offerInterviewSlots: (spy) => ({
     tool: toMastraTool(makeOfferInterviewSlots({ chat: spy(), offers: spy() } as never)) as never,
     input: { slots: ['2099-01-01T09:00'] },
+  }),
+  startMission: (spy) => ({
+    tool: toMastraTool(
+      makeStartMission({ store: spy(), queue: spy(), wake: () => undefined } as never),
+    ) as never,
+    input: { goal: 'Surveille les offres concurrentes' },
+  }),
+  cancelMission: (spy) => ({
+    tool: toMastraTool(makeCancelMission({ store: spy(), control: spy() } as never)) as never,
+    input: {},
   }),
   inviteToChannel: (spy) => ({
     tool: makeInviteToChannel(spy()) as never,

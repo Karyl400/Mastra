@@ -17,6 +17,7 @@ const mission = (id: string, over: Partial<Mission> = {}): Mission => ({
   channel: 'C1',
   threadTs: '1.1',
   goal: 'Veille',
+  accessLevel: 'full',
   status: 'queued',
   result: null,
   error: null,

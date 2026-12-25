@@ -18,8 +18,7 @@ import { createMastraAgent } from '../infrastructure/agent-runtimes/mastra/mastr
 import { buildRuntimeDependencies } from './runtime-dependencies';
 import { buildAgentTools } from './agent-tools';
 import { buildAttachmentTools } from './attachment-tools';
-import { buildWebSearchTools } from './web-search-wiring';
-import { makeResearchAgent } from '../features/research/application/agents/research-agent';
+import { buildAssistantAgents } from './assistant-wiring';
 import { runBootChecks } from './boot-checks';
 import { slackEventsRoute, slackEventsWorkRoute } from '../api/slack-events.route';
 import { publicRoutes } from '../api/public/public-routes';
@@ -105,8 +104,7 @@ const recruitmentAgent = makeRecruitmentAgent({
 });
 const { readAttachment } = buildAttachmentTools();
 const documentReaderAgent = makeDocumentReaderAgent({ readAttachment });
-const { searchWeb } = buildWebSearchTools();
-const researchAgent = makeResearchAgent({ searchWeb });
+const { researchAgent, missionAgent } = buildAssistantAgents();
 
 const employeeOnboardingWorkflow = createEmployeeOnboardingWorkflow({
   employeeRepo: deps.employeeRepo,
@@ -125,6 +123,7 @@ export const mastra = new Mastra({
     recruitmentAgent: createMastraAgent(recruitmentAgent),
     documentReaderAgent: createMastraAgent(documentReaderAgent),
     researchAgent: createMastraAgent(researchAgent),
+    missionAgent: createMastraAgent(missionAgent),
   },
   workflows: {
     employeeOnboardingWorkflow,

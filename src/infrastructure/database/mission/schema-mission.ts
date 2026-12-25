@@ -8,6 +8,7 @@ export const missions = sqliteTable(
     channel: text('channel').notNull(),
     threadTs: text('thread_ts'),
     goal: text('goal').notNull(),
+    accessLevel: text('access_level').notNull(),
     status: text('status').notNull(),
     result: text('result'),
     error: text('error'),

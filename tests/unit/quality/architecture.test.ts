@@ -128,6 +128,7 @@ describe('Règle de dépendance — la couche domain ne dépend de rien', () => 
       'document',
       'employee',
       'knowledge',
+      'mission',
       'notification',
       'observability',
       'onboarding',

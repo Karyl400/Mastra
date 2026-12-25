@@ -28,3 +28,9 @@ export function admitMission(input: AdmissionInput): MissionRefusal | null {
   }
   return null;
 }
+
+const ALLOWED_LEVELS: readonly string[] = ['full', 'recruiter'];
+
+export function mayStartMission(level: string | undefined): boolean {
+  return level !== undefined && ALLOWED_LEVELS.includes(level);
+}

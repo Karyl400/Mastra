@@ -35,6 +35,7 @@ export const AGENT_TOOLS: Readonly<Record<string, readonly string[]>> = {
   ],
   documentReaderAgent: ['readAttachment'],
   researchAgent: ['searchWeb'],
+  missionAgent: ['startMission', 'missionStatus', 'cancelMission'],
 };
 
 export type { ToolEffect };
@@ -51,6 +52,9 @@ export const TOOL_EFFECTS: Readonly<Record<string, ToolEffect>> = {
   getNotificationHistory: 'read',
   readAttachment: 'read',
   searchWeb: 'read',
+  missionStatus: 'read',
+  startMission: 'write-internal',
+  cancelMission: 'write-internal',
 
   generateDocument: 'write-external',
   sendNotification: 'write-external',

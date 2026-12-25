@@ -43,6 +43,7 @@ describe('tout agent pose la marque d’issue sur ses outils', () => {
     expect(factories.map((file) => relative(FEATURES, file))).toEqual([
       'attachment/application/agents/document-reader-agent.ts',
       'knowledge/application/agents/knowledge-agent.ts',
+      'mission/application/agents/mission-agent.ts',
       'notification/application/agents/notification-agent.ts',
       'onboarding/application/agents/onboarding-orchestrator.ts',
       'recruitment/application/agents/recruitment-agent.ts',

@@ -62,6 +62,7 @@ describe('AGENT_TOOLS — cohérence avec le routage par capacité', () => {
     expect(Object.keys(AGENT_TOOLS).sort()).toEqual([
       'documentReaderAgent',
       'knowledgeAgent',
+      'missionAgent',
       'notificationAgent',
       'onboardingOrchestrator',
       'recruitmentAgent',

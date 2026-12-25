@@ -1,10 +1,6 @@
 import { asksForAScheduledReminder } from './routing/reminder-pattern';
-import {
-  AGENT_TOOLS,
-  agentHasTool,
-  WEB_SEARCH_PATTERN,
-  webSearchEnabled,
-} from '../../../../shared/agent-capabilities';
+import { routeAssistantIntent } from './routing/assistant-route';
+import { AGENT_TOOLS, agentHasTool, webSearchEnabled } from '../../../../shared/agent-capabilities';
 
 const ESCAPE_INTENTS: ReadonlyArray<readonly [agentId: string, keywords: readonly string[]]> = [
   ['recruitmentAgent', ['candidat', 'candidate', 'recrutement', 'entretien']],
@@ -234,10 +230,7 @@ function routeEarly(lowerText: string): RouteExplanation | undefined {
   if (asksForAScheduledReminder(lowerText)) {
     return { agentId: 'notificationAgent', tier: 'reminder', requiredTool: 'scheduleReminder' };
   }
-  if (webSearchEnabled() && WEB_SEARCH_PATTERN.test(lowerText)) {
-    return { agentId: 'researchAgent', tier: 'escape', requiredTool: 'searchWeb' };
-  }
-  return findEscape(lowerText);
+  return routeAssistantIntent(lowerText) ?? findEscape(lowerText);
 }
 
 export function explainRoute(text: string, stickyAgentId?: string): RouteExplanation {

@@ -8,6 +8,7 @@ export interface Mission {
   channel: string;
   threadTs: string | null;
   goal: string;
+  accessLevel: string;
   status: MissionStatus;
   result: string | null;
   error: string | null;

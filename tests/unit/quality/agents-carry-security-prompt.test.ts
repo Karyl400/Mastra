@@ -8,6 +8,7 @@ import { makeNotificationAgent } from '../../../src/features/notification/applic
 import { makeKnowledgeAgent } from '../../../src/features/knowledge/application/agents/knowledge-agent';
 import { makeDocumentReaderAgent } from '../../../src/features/attachment/application/agents/document-reader-agent';
 import { makeRecruitmentAgent } from '../../../src/features/recruitment/application/agents/recruitment-agent';
+import { makeMissionAgent } from '../../../src/features/mission/application/agents/mission-agent';
 import { makeResearchAgent } from '../../../src/features/research/application/agents/research-agent';
 import { ModelFactSummarizer } from '../../../src/features/knowledge/infrastructure/services/model-fact-summarizer.service';
 
@@ -94,6 +95,10 @@ const EXERCISED: ReadonlyArray<readonly [string, () => Pick<Agent, 'getInstructi
   [
     'src/features/research/application/agents/research-agent.ts',
     () => instructed(makeResearchAgent({})),
+  ],
+  [
+    'src/features/mission/application/agents/mission-agent.ts',
+    () => instructed(makeMissionAgent({})),
   ],
   [
     'src/features/knowledge/infrastructure/services/model-fact-summarizer.service.ts',
