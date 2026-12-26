@@ -19,6 +19,10 @@ function brief(goal: string): string {
 
 function raceAbort<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {
+    if (signal.aborted) {
+      reject(new Error('mission aborted'));
+      return;
+    }
     signal.addEventListener('abort', () => reject(new Error('mission aborted')), { once: true });
     work.then(resolve, reject);
   });

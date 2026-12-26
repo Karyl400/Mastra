@@ -10,5 +10,17 @@
   {
     "name": "zod",
     "reason": "Aucun correctif en 3.x ; migration vers Zod 4 dans le lot de montée de Mastra. Entrées bornées (modèle ou appelant authentifié)."
+  },
+  {
+    "name": "sanitize-html",
+    "reason": "Épinglé à 2.17.5 : 2.19.0 exige htmlparser2 12, module ES seul que le bundle Vercel refuse de require() (verify:bundle en échec, vérifié le 2026-12-26). Usage : allowedTags vide, tout balisage est retiré ; aucune balise n’est jamais autorisée en sortie."
+  },
+  {
+    "name": "htmlparser2",
+    "reason": "Transitif de sanitize-html, voir son entrée. Entrées bornées par la longueur des messages."
+  },
+  {
+    "name": "domutils",
+    "reason": "Transitif de sanitize-html, voir son entrée. Entrées bornées par la longueur des messages."
   }
 ]
